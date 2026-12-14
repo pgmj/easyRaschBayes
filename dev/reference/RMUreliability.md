@@ -69,7 +69,7 @@ estimating reliability using Bayesian Measurement Uncertainty. PsyArXiv.
 # \donttest{
 library(brms)
 #> Loading required package: Rcpp
-#> Loading 'brms' package (version 2.23.0). Useful instructions
+#> Loading 'brms' package (version 2.24.1). Useful instructions
 #> can be found by typing help('brms'). A more detailed introduction
 #> to the package is available through vignette('brms_overview').
 #> 

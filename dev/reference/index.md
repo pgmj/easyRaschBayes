@@ -12,6 +12,8 @@
   : Summarize and Plot Item-Restscore Associations
 - [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_icc.md)
   : Item Characteristic Curves with Class Intervals
+- [`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
+  : PAV-Adjusted Calibration Plot of Response Category Events
 - [`fit_statistic_pcm()`](https://pgmj.github.io/easyRaschBayes/dev/reference/fit_statistic_pcm.md)
   : Posterior Predictive Item Fit Statistic for Bayesian IRT Models
 - [`fit_statistic_rm()`](https://pgmj.github.io/easyRaschBayes/dev/reference/fit_statistic_rm.md)
@@ -73,7 +75,8 @@
 ## Many-Facet Models
 
 Use `facet_var` in infit_statistic(), item_restscore_statistic(),
-q3_statistic() and plot_residual_pca() for fit with raters.
+q3_statistic(), plot_residual_pca() and plot_calibration() for fit with
+raters.
 
 - [`facet_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/facet_parameters.md)
   : Facet Parameters from a Many-Facet Rasch Model
@@ -104,5 +107,7 @@ q3_statistic() and plot_residual_pca() for fit with raters.
   : Relative Measurement Uncertainty Reliability for the Hurdle PCM
 - [`plot_icc_hpcm()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_icc_hpcm.md)
   : Item Characteristic Curves with Class Intervals for Hurdle PCM
+- [`plot_calibration_hpcm()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration_hpcm.md)
+  : PAV-Adjusted Calibration Plot for the Hurdle Partial Credit Model
 - [`plot_targeting_hpcm()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_targeting_hpcm.md)
   : Person-Item Targeting Plot for the Hurdle Partial Credit Model

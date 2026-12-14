@@ -364,6 +364,51 @@ flatter than the model curve, above it in the middle and below it at the
 top, which is what underfit looks like. `q2` and `q4` are slightly
 steeper than the curve.
 
+### Calibration of the response categories
+
+[`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
+checks the predicted probabilities of the events “response in category k
+or higher”, one panel per item and event ([Säilynoja et al.
+2025](#ref-sailynoja_recommendations_2025)). The observed 0/1 events are
+smoothed against the predicted probabilities with isotonic regression
+(PAV), which gives the conditional event probability. A calibrated item
+gives a curve close to the diagonal. The grey band shows where the
+curves of data simulated from the model fall.
+
+By default the predictions are leave-one-out (LOO) predictions.
+In-sample predictions use each response in the estimate of its own
+person’s location, and in simulations they made correct models look
+miscalibrated (curves steeper than the diagonal), while an item with low
+discrimination looked best. With LOO the curves of correct models were
+close to the diagonal. See
+[`?plot_calibration`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
+for the numbers.
+
+``` r
+
+plot_calibration(fit_pcm, ndraws_use = 500)
+#> Error in `plot_calibration()`:
+#> ! could not find function "plot_calibration"
+```
+
+A curve flatter than the diagonal means that the model’s predictions are
+too extreme for that event, as for an item that discriminates less than
+the model assumes. A curve steeper than the diagonal means the opposite.
+The curves of `q8` and `q9` are below the diagonal at high predictions
+for the two upper events, so persons with high locations use the top
+categories of these items less often than predicted. `q3` is above the
+diagonal at low predictions for the lowest event. These three items are
+the ones that underfit by infit. The curves of `q2` and `q4` are steeper
+than the diagonal for the lowest event, which agrees with their overfit.
+As with infit, misfit is relative: items that discriminate less make the
+others look steeper.
+
+`by = "pooled"` gives one panel per event with all items together, and
+`output = "data"` returns the curves, the band and the share of
+responses outside it. The band is pointwise, so some points of a correct
+model fall outside it. Read the shape of the curve rather than single
+points.
+
 ### Residual PCA
 
 [`plot_residual_pca()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_pca.md)
@@ -383,10 +428,10 @@ pca$eigenvalue
 pca$plot
 ```
 
-![\*\*Figure 5.\*\* \*Loadings on the first residual contrast and item
+![\*\*Figure 6.\*\* \*Loadings on the first residual contrast and item
 locations\*](figures/pcm-pca-1.png)
 
-**Figure 5.** *Loadings on the first residual contrast and item
+**Figure 6.** *Loadings on the first residual contrast and item
 locations*
 
 `ppp` in `pca$eigenvalue` is the proportion of draws where the observed
@@ -442,9 +487,9 @@ q3_results$summary
 q3_results$plot
 ```
 
-![\*\*Figure 6.\*\* \*Q3 residual correlations\*](figures/pcm-q3-1.png)
+![\*\*Figure 7.\*\* \*Q3 residual correlations\*](figures/pcm-q3-1.png)
 
-**Figure 6.** *Q3 residual correlations*
+**Figure 7.** *Q3 residual correlations*
 
 In the plot, the grey distributions are the replicated Q3 and the points
 are the observed Q3. The observed values vary little across draws,
@@ -486,10 +531,10 @@ never the highest is never the most likely response at any location.
 plot_ipf(fit_pcm, theta_range = c(-5, 5))
 ```
 
-![\*\*Figure 7.\*\* \*Item category probability
+![\*\*Figure 8.\*\* \*Item category probability
 functions\*](figures/pcm-ipf-1.png)
 
-**Figure 7.** *Item category probability functions*
+**Figure 8.** *Item category probability functions*
 
 [`item_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/item_parameters.md)
 reports the thresholds, and whether they are in order:
@@ -586,9 +631,9 @@ dif$summary
 dif$plot
 ```
 
-![\*\*Figure 8.\*\* \*DIF by gender\*](figures/pcm-dif-1.png)
+![\*\*Figure 9.\*\* \*DIF by gender\*](figures/pcm-dif-1.png)
 
-**Figure 8.** *DIF by gender*
+**Figure 9.** *DIF by gender*
 
 `rope = 0` reports the posteriors without a region of practical
 equivalence. Whether a DIF of a given size matters depends on how the
@@ -604,10 +649,10 @@ item response and group within total-score strata:
 plot_icc(fit_pcm, dif_var = gender, dif_data = df_pcm)
 ```
 
-![\*\*Figure 9.\*\* \*Conditional ICCs by
+![\*\*Figure 10.\*\* \*Conditional ICCs by
 gender\*](figures/pcm-dif-icc-1.png)
 
-**Figure 9.** *Conditional ICCs by gender*
+**Figure 10.** *Conditional ICCs by gender*
 
 The difference in latent means between men and women (impact) is small
 and uncertain, about 0.08 logits with an interval from -0.26 to 0.42.
@@ -639,10 +684,10 @@ thresholds, are marked in red with the posterior probability of that.
 plot_targeting(fit_pcm, category_labels = resp_labels)
 ```
 
-![\*\*Figure 10.\*\* \*Person-item
+![\*\*Figure 11.\*\* \*Person-item
 targeting\*](figures/pcm-targeting-1.png)
 
-**Figure 10.** *Person-item targeting*
+**Figure 11.** *Person-item targeting*
 
 The person locations (mean 0.45, SD 1.23) overlap the thresholds well.
 This sample was selected to have few respondents without symptoms, see
@@ -761,10 +806,10 @@ hist(ppar$person_estimates$eap, col = "lightblue", main = "",
      xlab = "Person location (EAP)")
 ```
 
-![\*\*Figure 11.\*\* \*Distribution of person locations
+![\*\*Figure 12.\*\* \*Distribution of person locations
 (EAP)\*](figures/pcm-ppar-1.png)
 
-**Figure 11.** *Distribution of person locations (EAP)*
+**Figure 12.** *Distribution of person locations (EAP)*
 
 ## References
 
@@ -807,6 +852,10 @@ Theory.” *Applied Psychological Measurement* 33 (7): 519–37.
 Müller, Marianne. 2020. “Item Fit Statistics for Rasch Analysis: Can We
 Trust Them?” *Journal of Statistical Distributions and Applications* 7
 (1): 5. <https://doi.org/10.1186/s40488-020-00108-7>.
+
+Säilynoja, Teemu, Andrew R. Johnson, Osvaldo A. Martin, and Aki Vehtari.
+2025. *Recommendations for Visual Predictive Checks in Bayesian
+Workflow*. arXiv. <https://doi.org/10.48550/arXiv.2503.01509>.
 
 Yen, Wendy M. 1984. “Effects of Local Item Dependence on the Fit and
 Equating Performance of the Three-Parameter Logistic Model.” *Applied

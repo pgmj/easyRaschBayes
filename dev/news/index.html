@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9001</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,28 +39,34 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.0.9001" id="easyraschbayes-0409001">easyRaschBayes 0.4.0.9001<a class="anchor" aria-label="anchor" href="#easyraschbayes-0409001"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.4.0.9002" id="easyraschbayes-0409002">easyRaschBayes 0.4.0.9002<a class="anchor" aria-label="anchor" href="#easyraschbayes-0409002"></a></h2>
 <div class="section level3">
-<h3 id="new-features-0-4-0-9001">New features<a class="anchor" aria-label="anchor" href="#new-features-0-4-0-9001"></a></h3>
-<ul><li>Many-facet Rasch models: <code><a href="../reference/infit_statistic.html">infit_statistic()</a></code>, <code><a href="../reference/item_restscore_statistic.html">item_restscore_statistic()</a></code>, <code><a href="../reference/q3_statistic.html">q3_statistic()</a></code> and <code><a href="../reference/plot_residual_pca.html">plot_residual_pca()</a></code> get a <code>facet_var</code> argument (for example <code>facet_var = rater</code>). Each item x rater combination is treated as an item. <code>infit_statistic(by = "item")</code> or <code>by = "facet"</code> pools over raters or items. Q3 output gets a <code>pair_type</code> column and leaves out cell pairs that no person shares. <code><a href="../reference/infit_post.html">infit_post()</a></code> and <code><a href="../reference/item_restscore_post.html">item_restscore_post()</a></code> keep the item and facet columns, and <code><a href="../reference/q3_post.html">q3_post()</a></code> keeps <code>pair_type</code>. A warning flags rating designs that do not connect all raters and items. A message notes when the model has a person x rater (halo) term, since the conditional methods then assess fit after the halo is accounted for.</li>
+<h3 id="new-features-0-4-0-9002">New features<a class="anchor" aria-label="anchor" href="#new-features-0-4-0-9002"></a></h3>
+<ul><li>
+<code><a href="../reference/dif_statistic.html">dif_statistic()</a></code>: new <code>anchor_items</code> argument defines DIF relative to the named items instead of the mean of all items. It is applied to the posterior draws, so the model is not refitted for it. For <code>dif_type = "non-uniform"</code>, a new <code>spacing</code> element compares the distances between adjacent thresholds across groups, which needs no anchor. The summary gets an <code>anchor</code> column. Results with the default anchor are unchanged.</li>
+<li>Many-facet Rasch models: <code><a href="../reference/infit_statistic.html">infit_statistic()</a></code>, <code><a href="../reference/item_restscore_statistic.html">item_restscore_statistic()</a></code>, <code><a href="../reference/q3_statistic.html">q3_statistic()</a></code> and <code><a href="../reference/plot_residual_pca.html">plot_residual_pca()</a></code> get a <code>facet_var</code> argument (for example <code>facet_var = rater</code>). Each item x rater combination is treated as an item. <code>infit_statistic(by = "item")</code> or <code>by = "facet"</code> pools over raters or items. Q3 output gets a <code>pair_type</code> column and leaves out cell pairs that no person shares. <code><a href="../reference/infit_post.html">infit_post()</a></code> and <code><a href="../reference/item_restscore_post.html">item_restscore_post()</a></code> keep the item and facet columns, and <code><a href="../reference/q3_post.html">q3_post()</a></code> keeps <code>pair_type</code>. A warning flags rating designs that do not connect all raters and items. A message notes when the model has a person x rater (halo) term, since the conditional methods then assess fit after the halo is accounted for.</li>
 <li>
 <code><a href="../reference/facet_parameters.html">facet_parameters()</a></code>: locations (severity) of the facet elements, for example raters, with the number of ratings, observed average and fair average rating. With <code>draws = TRUE</code> the draws can go to <code><a href="../reference/RMUreliability.html">RMUreliability()</a></code>.</li>
 <li>
 <code><a href="../reference/contr_sum_zero.html">contr_sum_zero()</a></code>: orthonormal sum-to-zero contrasts, which give every level of a fixed factor the same prior variance (unlike <code><a href="https://rdrr.io/r/stats/contrast.html" class="external-link">contr.sum()</a></code>).</li>
 <li>New vignette “Many-Facet Rasch Models with easyRaschBayes”.</li>
+<li>
+<code><a href="../reference/plot_calibration.html">plot_calibration()</a></code> and <code><a href="../reference/plot_calibration_hpcm.html">plot_calibration_hpcm()</a></code>: PAV-adjusted calibration plots (Säilynoja et al., 2025) of the events “response in category k or higher”, by item, pooled, or by rater (<code>facet_var</code>), with a band from replicated data. LOO predictions are the default (<code>loo = TRUE</code>), since in-sample predictions make correct models look miscalibrated. <code>output = "data"</code> returns the curves.</li>
 <li>The conditional methods of <code><a href="../reference/infit_statistic.html">infit_statistic()</a></code>, <code><a href="../reference/item_restscore_statistic.html">item_restscore_statistic()</a></code> and <code><a href="../reference/q3_statistic.html">q3_statistic()</a></code> are faster and use far less memory when persons answer only some items (planned missing data, many-facet designs). Results for complete data are unchanged. With missing responses the replicated data differ only by simulation noise.</li>
 <li>
 <code><a href="../reference/q3_post.html">q3_post()</a></code> and the theta method of <code><a href="../reference/q3_statistic.html">q3_statistic()</a></code> are faster with many item pairs.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="bug-fixes-0-4-0-9001">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-4-0-9001"></a></h3>
-<ul><li>Item parameters from models with fixed item effects and an intercept now respect the contrasts of the item factor. Before, treatment coding was assumed. With other contrasts (for example <code><a href="https://rdrr.io/r/stats/contrast.html" class="external-link">contr.sum()</a></code>) the functions stopped with an error, or, for item labels with spaces or punctuation, returned wrong item locations. Treatment-coded models are unchanged.</li>
+<h3 id="bug-fixes-0-4-0-9002">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-4-0-9002"></a></h3>
+<ul><li>
+<code><a href="../reference/posterior_to_prior.html">posterior_to_prior()</a></code> no longer writes an item prior for a covariate whose name starts with the item variable’s name, such as <code>item_order</code> in <code>y ~ 0 + item + item_order + (1 | id)</code>. Item effects are now matched by their exact names. Other models are unchanged.</li>
+<li>Item parameters from models with fixed item effects and an intercept now respect the contrasts of the item factor. Before, treatment coding was assumed. With other contrasts (for example <code><a href="https://rdrr.io/r/stats/contrast.html" class="external-link">contr.sum()</a></code>) the functions stopped with an error, or, for item labels with spaces or punctuation, returned wrong item locations. Treatment-coded models are unchanged.</li>
 <li>Fixed item effects are matched by their exact parameter names. Before, a covariate whose name starts with the item variable name (for example <code>item_order</code> next to <code>item</code>) was read as an item effect: the functions stopped with an error, or, for item labels with spaces or punctuation, returned wrong item locations. For contrasts set by <code>options(contrasts = ...)</code> instead of on the factor, the same option must be set when the functions are run. If the names fit both that option and treatment coding, the functions stop with an error. Other results are unchanged.</li>
 <li>
 <code><a href="../reference/item_restscore_statistic.html">item_restscore_statistic()</a></code> failed when a person with a total score of 0 had a pattern of missing responses that no other person had. Results for other data are unchanged.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="documentation-0-4-0-9001">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-4-0-9001"></a></h3>
+<h3 id="documentation-0-4-0-9002">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-4-0-9002"></a></h3>
 <ul><li>Help pages and vignettes now say that a p-value “flags misfit less often than its nominal level” instead of calling it “conservative”.</li>
 <li>Percent signs in the <code><a href="../reference/q3_statistic.html">q3_statistic()</a></code> and <code><a href="../reference/q3_post.html">q3_post()</a></code> help pages were shown with a backslash.</li>
 </ul></div>

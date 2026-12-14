@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9001</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -880,6 +880,35 @@ Pareto k values are above 0.7, so the approximation is reliable. The
 gain holds for every item, and is largest for <code>q1</code> and
 smallest for <code>q9</code>, the item most people do not report at
 all.</p>
+<p>PAV-adjusted calibration plots <span class="citation">(<a href="#ref-sailynoja_recommendations_2025">Säilynoja et al.
+2025</a>)</span> show where the predictions differ. Both models predict
+the same events, “response in category k or higher”, so their curves can
+be compared directly. The PCM’s events are labelled from 2, since its
+response is coded from 1. <code>by = "pooled"</code> puts all items in
+one panel per event. The predictions are leave-one-out (LOO)
+predictions, the default.</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_calibration.html">plot_calibration</a></span><span class="op">(</span><span class="va">fit_pcm</span>, by <span class="op">=</span> <span class="st">"pooled"</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error in `plot_calibration()`:</span></span>
+<span><span class="co">#&gt; ! could not find function "plot_calibration"</span></span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_calibration_hpcm.html">plot_calibration_hpcm</a></span><span class="op">(</span><span class="va">fit_hpcm</span>, by <span class="op">=</span> <span class="st">"pooled"</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Error in `plot_calibration_hpcm()`:</span></span>
+<span><span class="co">#&gt; ! could not find function "plot_calibration_hpcm"</span></span></code></pre></div>
+<p>The PCM’s curve for the highest event is below the diagonal at high
+predictions: the PCM predicts the highest category too often for persons
+it places high. Its curve for the lowest event, any symptom reported, is
+above the diagonal in the middle. The hurdle model’s curves are close to
+the diagonal and mostly inside the band, and the highest event is only
+slightly below it. The first event checks the hurdle submodel, and the
+higher events check the two submodels together. <code>by = "item"</code>
+(the default) gives the same check for each item.</p>
+<p>With in-sample predictions (<code>loo = FALSE</code>), both models’
+curves were steeper than the diagonal and many points were outside the
+band. In-sample predictions use each response to estimate its own
+person’s location. With 9 responses per person, and two locations per
+person in the hurdle model, this makes both models look
+miscalibrated.</p>
 </div>
 <div class="section level2 unnumbered">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -913,6 +942,11 @@ Symptom Severity as Unique Indicators of Psychopathology:
 <span>An</span> Application of Multidimensional Zero-Inflated and Hurdle
 Graded Response Models.”</span> <em>Educational and Psychological
 Measurement</em> 82 (5): 938–66. <a href="https://doi.org/10.1177/00131644211061820" class="external-link">https://doi.org/10.1177/00131644211061820</a>.
+</div>
+<div id="ref-sailynoja_recommendations_2025" class="csl-entry">
+Säilynoja, Teemu, Andrew R. Johnson, Osvaldo A. Martin, and Aki Vehtari.
+2025. <em>Recommendations for Visual Predictive Checks in
+<span>Bayesian</span> Workflow</em>. arXiv. <a href="https://doi.org/10.48550/arXiv.2503.01509" class="external-link">https://doi.org/10.48550/arXiv.2503.01509</a>.
 </div>
 <div id="ref-watts_covariation_2026" class="csl-entry">
 Watts, Ashley L., Adon F. G. Rosen, Ashley L. Greene, et al. 2026.

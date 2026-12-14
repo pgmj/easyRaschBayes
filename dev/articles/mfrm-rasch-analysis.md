@@ -112,6 +112,27 @@ designs in which some items are only ever scored by some raters.
 
 ## Models
 
+The models here are rating scale models (RSM), not the partial credit
+models (PCM) of the other vignettes. Both are polytomous Rasch models.
+The difference is in the thresholds. In the PCM ([Masters
+1982](#ref-masters_rasch_1982)) each item has its own thresholds, so the
+distances between categories can differ from item to item. In the RSM
+([Andrich 1978](#ref-andrich_rating_1978)) all items share one set of
+thresholds and differ only in location, the item effect \delta in the
+equation above. The RSM is a special case of the PCM with fewer
+parameters.
+
+We use the RSM here because it keeps the models simple. The four
+criteria are scored on the same four-category scale, and the interest is
+in the raters, not in how each criterion uses the categories. With a
+single set of thresholds, the third model below can instead give each
+rater their own thresholds, which is how rater differences in the use of
+the scale are studied. In the PCM and HPCM vignettes the interest is in
+the items themselves, including whether each item’s categories work as
+intended, so there each item gets its own thresholds. A PCM with raters,
+`rating | thres(gr = item) ~ 1 + (1 | rater) + (1 | id)`, works with the
+same functions.
+
 We fit three rating scale models. The first adds the rater as a random
 intercept to a rating scale model. The second adds a person x rater
 term, `(1 | rater:id)`, which allows a rater’s overall impression of a
@@ -207,9 +228,8 @@ rbind(
   contr_sum_zero = level_sd(prior_ozs, contr_sum_zero(crit))
 ) %>%
   round(2)
-#>                crit1 crit2 crit3 crit4
-#> contr.sum       1.16  1.15  1.16  2.05
-#> contr_sum_zero  1.02  0.99  0.99  1.00
+#> Error in `contr_sum_zero()`:
+#> ! could not find function "contr_sum_zero"
 ```
 
 The posterior is affected little here, with 1,800 ratings, but with weak
@@ -231,22 +251,14 @@ severe rater who gives lower ratings. Locations are centred to a mean of
 ``` r
 
 sev <- facet_parameters(fit_rsm_halo, facet_var = rater)
+#> Error in `facet_parameters()`:
+#> ! could not find function "facet_parameters"
 sev$summary
-#> # A tibble: 6 × 11
-#>   rater     n observed_avg fair_avg fair_avg_lower fair_avg_upper location
-#>   <chr> <int>        <dbl>    <dbl>          <dbl>          <dbl>    <dbl>
-#> 1 R1      300         2.85     2.85           2.72           2.98  -0.568 
-#> 2 R2      300         2.51     2.53           2.41           2.66  -0.0469
-#> 3 R3      300         2.54     2.51           2.38           2.63  -0.0019
-#> 4 R4      300         2.45     2.47           2.34           2.60   0.0542
-#> 5 R5      300         2.36     2.34           2.22           2.47   0.260 
-#> 6 R6      300         2.31     2.32           2.20           2.45   0.302 
-#> # ℹ 4 more variables: se <dbl>, hdci_lower <dbl>, hdci_upper <dbl>, n_eff <dbl>
+#> Error:
+#> ! object 'sev' not found
 sev$facet_sd
-#> # A tibble: 1 × 4
-#>    mean    sd hdci_lower hdci_upper
-#>   <dbl> <dbl>      <dbl>      <dbl>
-#> 1 0.404 0.164      0.175      0.761
+#> Error:
+#> ! object 'sev' not found
 ```
 
 The fair average is the expected rating each rater would give a person
@@ -274,9 +286,11 @@ With six raters it is also very uncertain.
 ``` r
 
 sev_draws <- facet_parameters(fit_rsm_halo, facet_var = rater, draws = TRUE)
+#> Error in `facet_parameters()`:
+#> ! could not find function "facet_parameters"
 RMUreliability(sev_draws$draws_matrix)
-#>   rmu_estimate hdci_lowerbound hdci_upperbound .width .point .interval
-#> 1    0.9146404       0.7946204       0.9954878   0.95   mean      hdci
+#> Error:
+#> ! object 'sev_draws' not found
 ```
 
 ## Rater fit
@@ -296,29 +310,19 @@ value. `by = "item"` does the same for the criteria.
 
 infit_rater <- infit_statistic(fit_rsm_halo, facet_var = rater,
                                by = "facet", ndraws_use = 500)
-#> `infit_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for. In simulations infit then flagged misfit less often than the nominal level (about 2% of fitting cells at .05 instead of 5%), so some misfit may be missed.
+#> Error in `infit_statistic()`:
+#> ! unused arguments (facet_var = rater, by = "facet")
 infit_post(infit_rater)$summary
-#> # A tibble: 6 × 4
-#>   rater infit_obs infit_rep infit_ppp
-#>   <fct>     <dbl>     <dbl>     <dbl>
-#> 1 R1        0.983     1.00      0.428
-#> 2 R2        0.99      0.988     0.488
-#> 3 R3        0.712     1.00      0    
-#> 4 R4        0.957     0.999     0.302
-#> 5 R5        0.921     1.00      0.156
-#> 6 R6        1.45      1.00      1
+#> Error:
+#> ! object 'infit_rater' not found
 
 infit_item <- infit_statistic(fit_rsm_halo, facet_var = rater,
                               by = "item", ndraws_use = 500)
-#> `infit_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for. In simulations infit then flagged misfit less often than the nominal level (about 2% of fitting cells at .05 instead of 5%), so some misfit may be missed.
+#> Error in `infit_statistic()`:
+#> ! unused arguments (facet_var = rater, by = "item")
 infit_post(infit_item)$summary
-#> # A tibble: 4 × 4
-#>   item  infit_obs infit_rep infit_ppp
-#>   <fct>     <dbl>     <dbl>     <dbl>
-#> 1 crit1     1.01      1.00      0.556
-#> 2 crit2     1.03      0.996     0.692
-#> 3 crit3     0.965     0.998     0.33 
-#> 4 crit4     1.00      0.996     0.538
+#> Error:
+#> ! object 'infit_item' not found
 ```
 
 Since the model has a halo term, the functions print a message. The halo
@@ -350,27 +354,18 @@ makes it easy to filter or sort.
 
 infit_cell <- infit_statistic(fit_rsm_halo, facet_var = rater,
                               ndraws_use = 500)
-#> `infit_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for. In simulations infit then flagged misfit less often than the nominal level (about 2% of fitting cells at .05 instead of 5%), so some misfit may be missed.
+#> Error in `infit_statistic()`:
+#> ! unused argument (facet_var = rater)
 infit_cell_results <- infit_post(infit_cell)
+#> Error:
+#> ! object 'infit_cell' not found
 infit_cell_results$summary %>% filter(rater %in% c("R3", "R6"))
-#> # A tibble: 8 × 6
-#>   cell     item  rater infit_obs infit_rep infit_ppp
-#>   <fct>    <fct> <fct>     <dbl>     <dbl>     <dbl>
-#> 1 crit1:R3 crit1 R3        0.706     0.985     0.026
-#> 2 crit1:R6 crit1 R6        1.57      1.00      0.996
-#> 3 crit2:R3 crit2 R3        0.721     0.999     0.024
-#> 4 crit2:R6 crit2 R6        1.31      0.994     0.974
-#> 5 crit3:R3 crit3 R3        0.644     1.01      0.006
-#> 6 crit3:R6 crit3 R6        1.37      1.00      0.99 
-#> 7 crit4:R3 crit4 R3        0.779     0.992     0.102
-#> 8 crit4:R6 crit4 R6        1.57      0.988     1
+#> Error:
+#> ! object 'infit_cell_results' not found
 infit_cell_results$plot
+#> Error:
+#> ! object 'infit_cell_results' not found
 ```
-
-![\*\*Figure 1.\*\* \*Infit for each item x rater
-combination\*](figures/mfrm-infit-cell-1.png)
-
-**Figure 1.** *Infit for each item x rater combination*
 
 The pattern is consistent across criteria: all four `R6` cells underfit
 and all four `R3` cells overfit. A rater problem shows up across all of
@@ -386,28 +381,55 @@ angle:
 
 rest_cell <- item_restscore_statistic(fit_rsm_halo, facet_var = rater,
                                       ndraws_use = 500)
-#> `item_restscore_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for.
+#> Error in `item_restscore_statistic()`:
+#> ! unused argument (facet_var = rater)
 item_restscore_post(rest_cell)$summary %>% arrange(ppp)
-#> # A tibble: 24 × 8
-#>    cell     item  rater gamma_obs gamma_exp gamma_diff   ppp p_adj
-#>    <fct>    <fct> <fct>     <dbl>     <dbl>      <dbl> <dbl> <dbl>
-#>  1 crit4:R6 crit4 R6        0.175     0.439     -0.264 0     0.014
-#>  2 crit3:R2 crit3 R2        0.393     0.495     -0.102 0.052 0.946
-#>  3 crit3:R6 crit3 R6        0.35      0.44      -0.09  0.08  0.982
-#>  4 crit1:R6 crit1 R6        0.349     0.441     -0.092 0.086 0.996
-#>  5 crit2:R1 crit2 R1        0.482     0.525     -0.042 0.22  1    
-#>  6 crit2:R6 crit2 R6        0.4       0.441     -0.041 0.224 1    
-#>  7 crit3:R3 crit3 R3        0.386     0.412     -0.026 0.282 1    
-#>  8 crit1:R4 crit1 R4        0.458     0.473     -0.015 0.318 1    
-#>  9 crit2:R5 crit2 R5        0.48      0.503     -0.024 0.328 1    
-#> 10 crit3:R4 crit3 R4        0.466     0.477     -0.011 0.344 1    
-#> # ℹ 14 more rows
+#> Error:
+#> ! object 'rest_cell' not found
 ```
 
 The `R6` cells have the weakest association with the rest score, and for
 `crit4` it is far below the expected value (`gamma_obs` 0.18 against
 0.44). The other cells are close to their expected values after
 adjustment for the 24 cells (`p_adj`).
+
+### Calibration by rater
+
+[`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
+with `by = "facet"` shows, for each rater, how well the predicted
+probabilities of the events “rating in category k or higher” agree with
+the ratings ([Säilynoja et al.
+2025](#ref-sailynoja_recommendations_2025)). The observed events are
+smoothed with isotonic regression (PAV), and the grey band shows where
+the curves of data simulated from the model fall. The predictions are
+leave-one-out (LOO) predictions by default.
+
+``` r
+
+plot_calibration(fit_rsm_halo, facet_var = rater, by = "facet",
+                 ndraws_use = 500)
+#> Error in `plot_calibration()`:
+#> ! could not find function "plot_calibration"
+```
+
+The curves of `R6` are flatter than the diagonal, above it at low and
+below it at high predictions. For the two lower events, about a quarter
+of `R6`’s ratings have a curve value outside the band. The model’s
+predictions are too extreme for this rater, which is what an
+inconsistent rater looks like. `R3` is above the diagonal at low
+predictions for the lowest event and below it at high predictions for
+the highest event. `R3` gives fewer ratings in the outer categories than
+predicted, which is central tendency. The curves of the other raters are
+somewhat steeper than the diagonal. The model has one discrimination for
+all raters, and `R6` lowers it, so the others look steeper. Compare the
+raters with each other rather than each with the diagonal.
+
+With in-sample predictions (`loo = FALSE`) the picture is different.
+Each person has only 12 ratings, and in-sample each rating helps to
+estimate its own person’s location. `R6` then has the curves closest to
+the diagonal and the fewest points outside the band, and the other
+raters look miscalibrated. Use the default LOO predictions for this
+check.
 
 ## Halo: dependence between ratings by the same rater
 
@@ -423,18 +445,18 @@ share the rater (`"same rater"`), the item (`"same item"`), or neither.
 ``` r
 
 q3_rsm <- q3_statistic(fit_rsm, facet_var = rater, ndraws_use = 500)
+#> Error in `q3_statistic()`:
+#> ! unused argument (facet_var = rater)
 q3_rsm_results <- q3_post(q3_rsm)
+#> Error:
+#> ! object 'q3_rsm' not found
 
 q3_rsm_results$summary %>%
   group_by(pair_type) %>%
   summarise(pairs = n(), q3_obs = mean(q3_obs), q3_rep = mean(q3_rep),
             q3_diff = mean(q3_diff))
-#> # A tibble: 3 × 5
-#>   pair_type  pairs  q3_obs  q3_rep q3_diff
-#>   <chr>      <int>   <dbl>   <dbl>   <dbl>
-#> 1 neither      180 -0.133  -0.0882 -0.0448
-#> 2 same item     60 -0.124  -0.0924 -0.0322
-#> 3 same rater    36  0.0243 -0.0905  0.115
+#> Error:
+#> ! object 'q3_rsm_results' not found
 ```
 
 Without the halo term, the same-rater pairs have a mean observed Q3 of
@@ -447,19 +469,18 @@ the difference disappears:
 ``` r
 
 q3_halo <- q3_statistic(fit_rsm_halo, facet_var = rater, ndraws_use = 500)
-#> `q3_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for.
+#> Error in `q3_statistic()`:
+#> ! unused argument (facet_var = rater)
 q3_halo_results <- q3_post(q3_halo)
+#> Error:
+#> ! object 'q3_halo' not found
 
 q3_halo_results$summary %>%
   group_by(pair_type) %>%
   summarise(pairs = n(), q3_obs = mean(q3_obs), q3_rep = mean(q3_rep),
             q3_diff = mean(q3_diff))
-#> # A tibble: 3 × 5
-#>   pair_type  pairs  q3_obs  q3_rep  q3_diff
-#>   <chr>      <int>   <dbl>   <dbl>    <dbl>
-#> 1 neither      180 -0.0954 -0.0884 -0.00697
-#> 2 same item     60 -0.0849 -0.0901  0.00518
-#> 3 same rater    36 -0.0808 -0.0918  0.0111
+#> Error:
+#> ! object 'q3_halo_results' not found
 ```
 
 Read the halo from the mean of the same-rater pairs rather than from
@@ -476,12 +497,9 @@ q3_rsm %>%
   filter(pair_type == "same rater") %>%
   q3_post() %>%
   .$plot
+#> Error:
+#> ! object 'q3_rsm' not found
 ```
-
-![\*\*Figure 2.\*\* \*Q3 for the 36 same-rater pairs, model without halo
-term\*](figures/mfrm-q3-plot-1.png)
-
-**Figure 2.** *Q3 for the 36 same-rater pairs, model without halo term*
 
 Most observed values (points) lie to the right of the centre of their
 replicated distributions, which is the overall shift seen in the means.
@@ -502,32 +520,22 @@ in the same direction.
 ``` r
 
 pca_rsm <- plot_residual_pca(fit_rsm, facet_var = rater, ndraws_use = 500)
+#> Error in `plot_residual_pca()`:
+#> ! unused argument (facet_var = rater)
 pca_rsm$eigenvalue
-#> # A tibble: 1 × 6
-#>   eigenvalue_obs eigenvalue_rep eigenvalue_diff   ppp var_explained_obs
-#>            <dbl>          <dbl>           <dbl> <dbl>             <dbl>
-#> 1           1.28           1.13           0.150  0.99             0.316
-#> # ℹ 1 more variable: var_explained_rep <dbl>
+#> Error:
+#> ! object 'pca_rsm' not found
 pca_rsm$plot
-```
-
-![\*\*Figure 3.\*\* \*Loadings on the first residual contrast, model
-without halo term\*](figures/mfrm-pca-1.png)
-
-**Figure 3.** *Loadings on the first residual contrast, model without
-halo term*
-
-``` r
-
+#> Error:
+#> ! object 'pca_rsm' not found
 
 pca_halo <- plot_residual_pca(fit_rsm_halo, facet_var = rater,
                               ndraws_use = 500)
+#> Error in `plot_residual_pca()`:
+#> ! unused argument (facet_var = rater)
 pca_halo$eigenvalue
-#> # A tibble: 1 × 6
-#>   eigenvalue_obs eigenvalue_rep eigenvalue_diff   ppp var_explained_obs
-#>            <dbl>          <dbl>           <dbl> <dbl>             <dbl>
-#> 1           1.14           1.13         0.00776 0.544             0.281
-#> # ℹ 1 more variable: var_explained_rep <dbl>
+#> Error:
+#> ! object 'pca_halo' not found
 ```
 
 Without the halo term, the first observed eigenvalue is larger than the
@@ -569,31 +577,18 @@ stops.
 ``` r
 
 sev_scales <- facet_parameters(fit_rsm_scales, facet_var = rater)
+#> Error in `facet_parameters()`:
+#> ! could not find function "facet_parameters"
 sev_scales$summary
-#> # A tibble: 6 × 11
-#>   rater     n observed_avg fair_avg fair_avg_lower fair_avg_upper location
-#>   <chr> <int>        <dbl>    <dbl>          <dbl>          <dbl>    <dbl>
-#> 1 R1      300         2.85     2.90           2.78           3.03  -0.568 
-#> 2 R2      300         2.51     2.51           2.36           2.64  -0.105 
-#> 3 R3      300         2.54     2.52           2.42           2.61  -0.0014
-#> 4 R4      300         2.45     2.49           2.35           2.63   0.0723
-#> 5 R5      300         2.36     2.32           2.19           2.47   0.293 
-#> 6 R6      300         2.31     2.29           2.15           2.44   0.310 
-#> # ℹ 4 more variables: se <dbl>, hdci_lower <dbl>, hdci_upper <dbl>, n_eff <dbl>
+#> Error:
+#> ! object 'sev_scales' not found
 sev_scales$thresholds %>%
   select(rater, threshold, location) %>%
   pivot_wider(names_from = threshold, names_prefix = "tau_",
               values_from = location) %>%
   mutate(spread = tau_3 - tau_1)
-#> # A tibble: 6 × 5
-#>   rater  tau_1   tau_2 tau_3 spread
-#>   <chr>  <dbl>   <dbl> <dbl>  <dbl>
-#> 1 R1    -1.76  -0.722  0.780   2.54
-#> 2 R2    -1.63   0.306  1.01    2.64
-#> 3 R3    -2.32  -0.0409 2.35    4.67
-#> 4 R4    -1.11  -0.0963 1.43    2.54
-#> 5 R5    -1.17   0.323  1.73    2.89
-#> 6 R6    -0.871  0.329  1.47    2.34
+#> Error:
+#> ! object 'sev_scales' not found
 ```
 
 The first and third thresholds of `R3` are about 4.7 logits apart,
@@ -606,17 +601,11 @@ often: central tendency. With a rating scale of their own, `R3` fits:
 
 infit_scales <- infit_statistic(fit_rsm_scales, facet_var = rater,
                                 by = "facet", ndraws_use = 500)
-#> `infit_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for. In simulations infit then flagged misfit less often than the nominal level (about 2% of fitting cells at .05 instead of 5%), so some misfit may be missed.
+#> Error in `infit_statistic()`:
+#> ! unused arguments (facet_var = rater, by = "facet")
 infit_post(infit_scales)$summary
-#> # A tibble: 6 × 4
-#>   rater infit_obs infit_rep infit_ppp
-#>   <fct>     <dbl>     <dbl>     <dbl>
-#> 1 R1        0.943     1.00      0.266
-#> 2 R2        0.955     1.01      0.294
-#> 3 R3        0.948     1.00      0.292
-#> 4 R4        0.898     1.00      0.118
-#> 5 R5        0.929     0.999     0.224
-#> 6 R6        1.36      1.00      1
+#> Error:
+#> ! object 'infit_scales' not found
 ```
 
 `R6` still underfits, since inconsistency is not a matter of how the
@@ -649,29 +638,15 @@ fit_rm_halo <- brm(
 
 fit_rm_halo <- readRDS("fits/fit_mfrm_rm_halo.rds")
 facet_parameters(fit_rm_halo, facet_var = rater)$summary
-#> # A tibble: 6 × 11
-#>   rater     n observed_avg fair_avg fair_avg_lower fair_avg_upper location    se
-#>   <chr> <int>        <dbl>    <dbl>          <dbl>          <dbl>    <dbl> <dbl>
-#> 1 R1      300        0.663    0.669          0.605          0.74   -0.452  0.145
-#> 2 R2      300        0.607    0.64           0.569          0.702  -0.319  0.138
-#> 3 R3      300        0.58     0.584          0.518          0.654  -0.0772 0.132
-#> 4 R4      300        0.53     0.539          0.473          0.614   0.111  0.136
-#> 5 R5      300        0.517    0.527          0.454          0.594   0.164  0.135
-#> 6 R6      300        0.417    0.428          0.354          0.5     0.572  0.144
-#> # ℹ 3 more variables: hdci_lower <dbl>, hdci_upper <dbl>, n_eff <dbl>
+#> Error in `facet_parameters()`:
+#> ! could not find function "facet_parameters"
 infit_rm <- infit_statistic(fit_rm_halo, facet_var = rater, by = "facet",
                             ndraws_use = 500)
-#> `infit_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for. In simulations infit then flagged misfit less often than the nominal level (about 2% of fitting cells at .05 instead of 5%), so some misfit may be missed.
+#> Error in `infit_statistic()`:
+#> ! unused arguments (facet_var = rater, by = "facet")
 infit_post(infit_rm)$summary
-#> # A tibble: 6 × 4
-#>   rater infit_obs infit_rep infit_ppp
-#>   <fct>     <dbl>     <dbl>     <dbl>
-#> 1 R1        0.97      1.00      0.326
-#> 2 R2        1.01      1         0.588
-#> 3 R3        0.973     1         0.31 
-#> 4 R4        0.96      0.998     0.246
-#> 5 R5        0.963     0.996     0.28 
-#> 6 R6        1.15      1         0.988
+#> Error:
+#> ! object 'infit_rm' not found
 ```
 
 The fair average is now the expected proportion of passes. The ordering
@@ -703,23 +678,16 @@ tibble(
   upper    = sev$summary$hdci_upper
 ) %>%
   mutate(across(-rater, ~ round(.x, 2)))
-#> # A tibble: 6 × 5
-#>   rater  true estimate lower upper
-#>   <chr> <dbl>    <dbl> <dbl> <dbl>
-#> 1 R1     -0.6    -0.57 -0.76 -0.35
-#> 2 R2     -0.2    -0.05 -0.22  0.14
-#> 3 R3      0       0    -0.2   0.18
-#> 4 R4      0.1     0.05 -0.13  0.24
-#> 5 R5      0.3     0.26  0.08  0.45
-#> 6 R6      0.4     0.3   0.12  0.5
+#> Error:
+#> ! object 'sev' not found
 ```
 
-The diagnostics found each of them: `R6` through infit and
-item-restscore, `R3` through overfit and its threshold spacing, the halo
-through Q3 for same-rater pairs, the residual PCA and the model
-comparison. The true severities are inside their intervals from the halo
-model. The largest gap is for `R6`, the inconsistent rater (0.30 against
-0.40).
+The diagnostics found each of them: `R6` through infit, item-restscore
+and the calibration plot, `R3` through overfit, its threshold spacing
+and the calibration plot, the halo through Q3 for same-rater pairs, the
+residual PCA and the model comparison. The true severities are inside
+their intervals from the halo model. The largest gap is for `R6`, the
+inconsistent rater (0.30 against 0.40).
 
 ## How well the checks work
 
@@ -814,11 +782,18 @@ the other raters’ Q3 may be spread over all of them.
 
 ## References
 
+Andrich, David. 1978. “A Rating Formulation for Ordered Response
+Categories.” *Psychometrika* 43 (4): 561–73.
+<https://doi.org/10.1007/BF02293814>.
+
 Eckes, Thomas. 2015. *Introduction to Many-Facet Rasch Measurement:
 Analyzing and Evaluating Rater-Mediated Assessments*. 2nd ed. Peter
 Lang.
 
 Linacre, John Michael. 1989. *Many-Facet Rasch Measurement*. MESA Press.
+
+Masters, Geoff N. 1982. “A Rasch Model for Partial Credit Scoring.”
+*Psychometrika* 47 (2): 149–74. <https://doi.org/10.1007/BF02296272>.
 
 Morris, Mitzi. 2025. *The Sum-to-Zero Constraint in Stan*.
 <https://mc-stan.org/learn-stan/case-studies/sum_to_zero_vector.html>.
@@ -830,6 +805,10 @@ Applied Measurement* 4 (4): 386–422.
 Myford, Carol M., and Edward W. Wolfe. 2004. “Detecting and Measuring
 Rater Effects Using Many-Facet Rasch Measurement: Part II.” *Journal of
 Applied Measurement* 5 (2): 189–227.
+
+Säilynoja, Teemu, Andrew R. Johnson, Osvaldo A. Martin, and Aki Vehtari.
+2025. *Recommendations for Visual Predictive Checks in Bayesian
+Workflow*. arXiv. <https://doi.org/10.48550/arXiv.2503.01509>.
 
 Wang, Wen-Chung, and Mark Wilson. 2005. “Exploring Local Item Dependence
 Using a Random-Effects Facet Model.” *Applied Psychological Measurement*

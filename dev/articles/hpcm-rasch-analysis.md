@@ -742,6 +742,43 @@ Pareto k values are above 0.7, so the approximation is reliable. The
 gain holds for every item, and is largest for `q1` and smallest for
 `q9`, the item most people do not report at all.
 
+PAV-adjusted calibration plots ([Säilynoja et al.
+2025](#ref-sailynoja_recommendations_2025)) show where the predictions
+differ. Both models predict the same events, “response in category k or
+higher”, so their curves can be compared directly. The PCM’s events are
+labelled from 2, since its response is coded from 1. `by = "pooled"`
+puts all items in one panel per event. The predictions are leave-one-out
+(LOO) predictions, the default.
+
+``` r
+
+plot_calibration(fit_pcm, by = "pooled", ndraws_use = 500, ncol = 3)
+#> Error in `plot_calibration()`:
+#> ! could not find function "plot_calibration"
+```
+
+``` r
+
+plot_calibration_hpcm(fit_hpcm, by = "pooled", ndraws_use = 500, ncol = 3)
+#> Error in `plot_calibration_hpcm()`:
+#> ! could not find function "plot_calibration_hpcm"
+```
+
+The PCM’s curve for the highest event is below the diagonal at high
+predictions: the PCM predicts the highest category too often for persons
+it places high. Its curve for the lowest event, any symptom reported, is
+above the diagonal in the middle. The hurdle model’s curves are close to
+the diagonal and mostly inside the band, and the highest event is only
+slightly below it. The first event checks the hurdle submodel, and the
+higher events check the two submodels together. `by = "item"` (the
+default) gives the same check for each item.
+
+With in-sample predictions (`loo = FALSE`), both models’ curves were
+steeper than the diagonal and many points were outside the band.
+In-sample predictions use each response to estimate its own person’s
+location. With 9 responses per person, and two locations per person in
+the hurdle model, this makes both models look miscalibrated.
+
 ## References
 
 Bignardi, Giacomo, Rogier Kievit, and Paul-Christian Bürkner. 2026. *A
@@ -767,6 +804,10 @@ Severity as Unique Indicators of Psychopathology: An Application of
 Multidimensional Zero-Inflated and Hurdle Graded Response Models.”
 *Educational and Psychological Measurement* 82 (5): 938–66.
 <https://doi.org/10.1177/00131644211061820>.
+
+Säilynoja, Teemu, Andrew R. Johnson, Osvaldo A. Martin, and Aki Vehtari.
+2025. *Recommendations for Visual Predictive Checks in Bayesian
+Workflow*. arXiv. <https://doi.org/10.48550/arXiv.2503.01509>.
 
 Watts, Ashley L., Adon F. G. Rosen, Ashley L. Greene, et al. 2026.
 “Covariation Among Higher-Order Psychopathology Dimensions Is Driven by

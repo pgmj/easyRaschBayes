@@ -1,9 +1,17 @@
 # Changelog
 
-## easyRaschBayes 0.4.0.9001
+## easyRaschBayes 0.4.0.9002
 
 ### New features
 
+- [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md):
+  new `anchor_items` argument defines DIF relative to the named items
+  instead of the mean of all items. It is applied to the posterior
+  draws, so the model is not refitted for it. For
+  `dif_type = "non-uniform"`, a new `spacing` element compares the
+  distances between adjacent thresholds across groups, which needs no
+  anchor. The summary gets an `anchor` column. Results with the default
+  anchor are unchanged.
 - Many-facet Rasch models:
   [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/infit_statistic.md),
   [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/item_restscore_statistic.md),
@@ -34,6 +42,14 @@
   factor the same prior variance (unlike
   [`contr.sum()`](https://rdrr.io/r/stats/contrast.html)).
 - New vignette “Many-Facet Rasch Models with easyRaschBayes”.
+- [`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
+  and
+  [`plot_calibration_hpcm()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration_hpcm.md):
+  PAV-adjusted calibration plots (Säilynoja et al., 2025) of the events
+  “response in category k or higher”, by item, pooled, or by rater
+  (`facet_var`), with a band from replicated data. LOO predictions are
+  the default (`loo = TRUE`), since in-sample predictions make correct
+  models look miscalibrated. `output = "data"` returns the curves.
 - The conditional methods of
   [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/infit_statistic.md),
   [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/item_restscore_statistic.md)
@@ -50,6 +66,11 @@
 
 ### Bug fixes
 
+- [`posterior_to_prior()`](https://pgmj.github.io/easyRaschBayes/dev/reference/posterior_to_prior.md)
+  no longer writes an item prior for a covariate whose name starts with
+  the item variable’s name, such as `item_order` in
+  `y ~ 0 + item + item_order + (1 | id)`. Item effects are now matched
+  by their exact names. Other models are unchanged.
 - Item parameters from models with fixed item effects and an intercept
   now respect the contrasts of the item factor. Before, treatment coding
   was assumed. With other contrasts (for example
