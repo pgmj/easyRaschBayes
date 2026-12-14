@@ -136,6 +136,25 @@ in which some items are only ever scored by some raters.
 
 ## Models
 
+The models here are rating scale models (RSM), not the partial credit
+models (PCM) of the other vignettes. Both are polytomous Rasch models. The
+difference is in the thresholds. In the PCM [@masters_rasch_1982] each item
+has its own thresholds, so the distances between categories can differ from
+item to item. In the RSM [@andrich_rating_1978] all items share one set of
+thresholds and differ only in location, the item effect $\delta$ in the
+equation above. The RSM is a special case of the PCM with fewer parameters.
+
+We use the RSM here because it keeps the models simple. The four criteria
+are scored on the same four-category scale, and the interest is in the
+raters, not in how each criterion uses the categories. With a single set of
+thresholds, the third model below can instead give each rater their own
+thresholds, which is how rater differences in the use of the scale are
+studied. In the PCM and HPCM vignettes the interest is in the items
+themselves, including whether each item's categories work as intended, so
+there each item gets its own thresholds. A PCM with raters,
+`rating | thres(gr = item) ~ 1 + (1 | rater) + (1 | id)`, works with the
+same functions.
+
 We fit three rating scale models. The first adds the rater as a random
 intercept to a rating scale model. The second adds a person x rater term,
 `(1 | rater:id)`, which allows a rater's overall impression of a person to
@@ -343,6 +362,39 @@ The `R6` cells have the weakest association with the rest score, and for
 0.44). The other cells are close to their expected values after
 adjustment for the 24 cells (`p_adj`).
 
+### Calibration by rater
+
+`plot_calibration()` with `by = "facet"` shows, for each rater, how well
+the predicted probabilities of the events "rating in category k or
+higher" agree with the ratings [@sailynoja_recommendations_2025]. The
+observed events are smoothed with isotonic regression (PAV), and the grey
+band shows where the curves of data simulated from the model fall. The
+predictions are leave-one-out (LOO) predictions by default.
+
+```{r calibration-rater, eval = EVAL, fig.height = 8, fig.cap = "PAV-adjusted calibration by rater, LOO predictions"}
+plot_calibration(fit_rsm_halo, facet_var = rater, by = "facet",
+                 ndraws_use = 500)
+```
+
+The curves of `R6` are flatter than the diagonal, above it at low and
+below it at high predictions. For the two lower events, about a quarter
+of `R6`'s ratings have a curve value outside the band. The model's predictions are
+too extreme for this rater, which is what an inconsistent rater looks
+like. `R3` is above the diagonal at low predictions for the lowest event
+and below it at high predictions for the highest event. `R3` gives fewer
+ratings in the outer categories than predicted, which is central
+tendency. The curves of the other raters are somewhat steeper than the
+diagonal. The model has one discrimination for all raters, and `R6`
+lowers it, so the others look steeper. Compare the raters with each
+other rather than each with the diagonal.
+
+With in-sample predictions (`loo = FALSE`) the picture is different.
+Each person has only 12 ratings, and in-sample each rating helps to
+estimate its own person's location. `R6` then has the curves closest to
+the diagonal and the fewest points outside the band, and the other
+raters look miscalibrated. Use the default LOO predictions for this
+check.
+
 ## Halo: dependence between ratings by the same rater
 
 A halo effect makes a rater's ratings of the same person on different
@@ -528,8 +580,9 @@ tibble(
   mutate(across(-rater, ~ round(.x, 2)))
 ```
 
-The diagnostics found each of them: `R6` through infit and item-restscore,
-`R3` through overfit and its threshold spacing, the halo through Q3 for
+The diagnostics found each of them: `R6` through infit, item-restscore
+and the calibration plot, `R3` through overfit, its threshold spacing and
+the calibration plot, the halo through Q3 for
 same-rater pairs, the residual PCA and the model comparison. The true
 severities are inside their intervals from the halo model. The largest
 gap is for `R6`, the inconsistent rater (0.30 against 0.40).

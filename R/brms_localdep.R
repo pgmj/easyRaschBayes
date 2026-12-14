@@ -272,21 +272,8 @@ q3_statistic <- function(model, item_var = item, person_var = id,
 # least one person answered both are computed (many-facet cells).
 .q3_theta <- function(model, resp_var, item_name, person_name, ndraws_use,
                       shared_only = FALSE) {
-  # --- Determine posterior draw subset ---
-  draw_ids <- NULL
-  total_draws <- brms::ndraws(model)
-  if (!is.null(ndraws_use)) {
-    ndraws_use <- as.integer(ndraws_use)
-    if (ndraws_use < 1) {
-      stop("'ndraws_use' must be a positive integer.", call. = FALSE)
-    }
-    if (ndraws_use > total_draws) {
-      warning("'ndraws_use' (", ndraws_use, ") exceeds available draws (",
-              total_draws, "). Using all draws.", call. = FALSE)
-      ndraws_use <- total_draws
-    }
-    draw_ids <- sample(seq_len(total_draws), ndraws_use)
-  }
+  # --- Determine posterior draw subset (all draws if ndraws_use is NULL) ---
+  draw_ids <- .select_draw_ids(model, ndraws_use)
   
   # --- Posterior predictions ---
   epred_array <- brms::posterior_epred(model, draw_ids = draw_ids)

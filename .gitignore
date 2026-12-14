@@ -32,3 +32,12 @@ dev/results/halo_followup/
 dev/results/halo_followup_smoke/
 dev/results/q3_min_shared/
 dev/results/q3_min_shared_smoke/
+dev/results/calibration_null/
+dev/results/calibration_null_smoke/
+dev/results/calibration_null_smoke.rds
+dev/results/stanli_benchmark_hpcm_smoke*.rds
+dev/dif_anchor_proto/*.rds
+dev/dif_anchor_proto/*.log
+dev/results/dif_anchor_sim/
+dev/results/dif_anchor_sim_smoke/
+dev/results/dif_anchor_sim_smoke*.rds

@@ -729,6 +729,22 @@ not match `sd_rater:id__`). Make that explicit and emit the halo message.
      no longer trip the contrasts error, halo message for the theta
      method. 6-8 (efficiency, reuse, prefix matching in
      `posterior_to_prior()`/`item_parameters()`) left for later.
+     Handled 2026-12-14: 8 fixed (`.item_effect_cols()`, exact names in
+     `posterior_to_prior()`/`item_parameters()`, NEWS), 7 fixed (output
+     identical), 6 no change after a benchmark (full `cor()` is as fast
+     as kept-pairs-only code). Details in the review log.
+   - **Vignette RSM vs PCM paragraph (2026-12-14):** two paragraphs at the
+     start of "Models" in `mfrm-rasch-analysis.Rmd.orig` (and the knitted
+     `.Rmd`, prose only): what separates the RSM from the PCM, and why the
+     RSM is used here (simpler, interest in raters, frees `thres(gr = )`
+     for rater scales). Adds `andrich_rating_1978` and `masters_rasch_1982`
+     to `vignettes/references.bib`, checked against the PDFs in articles/.
+     Test render: both citations resolve.
+     PCM pointer added after a check fit (2026-12-14, container, stanli,
+     4 x 1000 iter, vignette data): `rating | thres(gr = item) ~ 1 +
+     (1 | rater) + (1 | id)` ran through facet_parameters(), infit
+     (cell and by facet), item_restscore, q3, plot_residual_pca and
+     item_parameters with no errors or warnings. Fit not kept.
 7. Later scope: facet map, interactions, agreement, calibration.
 
 Each new or changed exported function: tests, NEWS (brief), `_pkgdown.yml`,

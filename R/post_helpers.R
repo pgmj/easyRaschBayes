@@ -947,11 +947,12 @@ posterior_to_prior <- function(model,
   } else {
     
     # --- Detect parameterisation ---
-    fe_pattern <- paste0("^b_", item_name)
-    fe_cols    <- grep(fe_pattern, names(draws), value = TRUE)
-    fe_cols    <- setdiff(fe_cols, "b_Intercept")
-    
-    has_fixed_items  <- length(fe_cols) > 0
+    # Fixed item effects by exact name, so that covariates whose names
+    # start with the item variable's name (item_order) are not taken
+    eff <- .item_effect_cols(names(draws), .item_levels(model, item_name),
+                             item_name, other_vars = names(model$data))
+    has_fixed_items  <- !is.null(eff) && eff$type != "random"
+    fe_cols          <- if (has_fixed_items) eff$cols else character(0)
     has_random_items <- any(grepl(
       paste0("^r_", item_name, "\\["), names(draws)
     ))

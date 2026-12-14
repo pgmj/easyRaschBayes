@@ -246,11 +246,13 @@ item_parameters <- function(
   # ================================================================
   # DETECT MODEL PARAMETERISATION
   # ================================================================
-  fe_pattern <- paste0("^b_", item_name)
-  fe_cols    <- grep(fe_pattern, names(all_draws), value = TRUE)
-  fe_cols    <- setdiff(fe_cols, "b_Intercept")
-  
-  has_fixed_items  <- !is_ordinal && length(fe_cols) > 0
+  # Fixed item effects by exact name, so that covariates whose names
+  # start with the item variable's name (item_order) are not taken
+  other_vars <- names(model$data)
+  eff <- if (is_ordinal) NULL else
+    .item_effect_cols(names(all_draws), .item_levels(model, item_name),
+                      item_name, other_vars = other_vars)
+  has_fixed_items  <- !is.null(eff) && eff$type != "random"
   has_random_items <- !is_ordinal && any(grepl(
     paste0("^r_", item_name, "\\["), names(all_draws)
   ))
@@ -270,7 +272,8 @@ item_parameters <- function(
   param_draws <- .extract_item_param_draws(
     all_draws, unique_items, item_name,
     is_ordinal, has_fixed_items,
-    item_levels = .item_levels(model, item_name)
+    item_levels = .item_levels(model, item_name),
+    other_vars = other_vars
   )
   
   # ================================================================
@@ -509,10 +512,11 @@ item_parameters <- function(
 #' @keywords internal
 .extract_item_param_draws <- function(draws, unique_items, item_name,
                                       is_ordinal, has_fixed_items,
-                                      item_levels) {
+                                      item_levels, other_vars = NULL) {
   # has_fixed_items is kept for the callers' signature; the shared
   # extractor detects the parameterisation itself.
-  tau <- .item_tau_draws(draws, item_levels, item_name, is_ordinal)
+  tau <- .item_tau_draws(draws, item_levels, item_name, is_ordinal,
+                         other_vars = other_vars)
   result <- lapply(as.character(unique_items), function(it) {
     m <- tau[[it]]
     lapply(seq_len(ncol(m)), function(j) as.numeric(m[, j]))

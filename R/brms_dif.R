@@ -50,6 +50,15 @@
 #'   thresholds per item and computes per-threshold DIF effects
 #'   as the difference between groups. Ignored for dichotomous
 #'   models.
+#' @param anchor_items Optional character vector of item names whose DIF
+#'   is set to average zero. \code{NULL} (the default) defines DIF
+#'   relative to the average item, through the model's random-effect
+#'   distribution in the dichotomous and uniform models and exactly in
+#'   the non-uniform model. Naming all items therefore differs from
+#'   \code{NULL} in the dichotomous and uniform models: it sets their
+#'   sample mean DIF to exactly zero. The anchor is applied to the
+#'   posterior draws after fitting, so it does not change the fitted
+#'   model. See Identification in Details.
 #' @param prob Numeric in \eqn{(0, 1)}. Width of the credible
 #'   intervals. Default is 0.95.
 #' @param rope Numeric. Half-width of the Region of Practical
@@ -75,14 +84,33 @@
 #'     \code{dif_lower}, \code{dif_upper} (credible interval),
 #'     \code{dif_sd} (posterior SD), \code{pd} (probability of
 #'     direction), \code{rope_percentage} (proportion inside ROPE),
-#'     and \code{flag} (classification). Positive DIF means the
+#'     \code{flag} (classification) and \code{anchor} (whether the
+#'     item is in \code{anchor_items}). Positive DIF means the
 #'     item (or threshold) is easier for the focal group than the
-#'     model implies given the impact.}
+#'     model implies given the impact. A single anchor item with
+#'     uniform or dichotomous DIF has DIF zero by definition and the
+#'     flag \code{"Anchor"}.}
 #'   \item{impact}{A one-row \code{\link[tibble]{tibble}} with the
 #'     posterior mean, SD and credible interval of the difference in
 #'     latent means, focal minus reference group, in logits.}
+#'   \item{spacing}{For \code{dif_type = "non-uniform"}, a
+#'     \code{\link[tibble]{tibble}} with one row per pair of adjacent
+#'     thresholds of each item: \code{item}, \code{thresholds} (e.g.
+#'     \code{"1-2"}), \code{estimate}, \code{sd}, \code{lower},
+#'     \code{upper}, \code{pd}, \code{rope_percentage} and \code{flag}.
+#'     The estimate is the distance between the two thresholds in the
+#'     focal group minus the same distance in the reference group, so
+#'     positive means the focal group's thresholds are further apart.
+#'     It does not depend on the anchor. Items with one threshold, and
+#'     items whose groups do not use the same response categories, have
+#'     no rows. \code{NULL} for the other DIF types or when no item has
+#'     rows.}
 #'   \item{dif_draws}{A matrix of posterior draws for the DIF
 #'     effects (draws × effects), for further analysis.}
+#'   \item{spacing_draws}{The posterior draws behind \code{spacing},
+#'     or \code{NULL}.}
+#'   \item{anchor_items}{The anchor items used, or \code{NULL} for the
+#'     mean of all items.}
 #'   \item{dif_model}{The fitted DIF \code{brmsfit} object (if
 #'     \code{refit = TRUE}), or \code{NULL}.}
 #'   \item{dif_formula}{The \code{brmsformula} used for the DIF
@@ -126,13 +154,36 @@
 #' \strong{Identification.} DIF and a difference in latent means
 #' cannot be told apart without a constraint, since shifting every
 #' item for one group is the same as shifting that group's persons.
-#' Here DIF is defined relative to the average item: it is zero on
-#' average across items, by the random-effect distribution in the
-#' dichotomous and uniform models and exactly in the non-uniform
-#' model. One item with large DIF therefore pulls the other items'
-#' estimates slightly in the opposite direction, by about its DIF
-#' divided by the number of items. Interpret DIF as relative to the
-#' rest of the scale, not as absolute.
+#' The data identify only impact plus DIF for each item. By default DIF
+#' is defined relative to the average item: it is zero on average
+#' across items, by the random-effect distribution in the dichotomous
+#' and uniform models and exactly in the non-uniform model. The mean
+#' DIF of all items then becomes part of the impact. When several
+#' items have DIF in the same direction, this moves the DIF-free items
+#' in the other direction by that mean, and they can be flagged. With
+#' large samples the credible intervals are narrow enough for this to
+#' happen even when the shift is smaller than the ROPE, which gives
+#' the flag \code{"DIF likely"}. The same problem with the mean of all
+#' items as anchor is documented for frequentist DIF tests (Wang,
+#' 2004).
+#'
+#' \code{anchor_items} defines DIF relative to the named items
+#' instead. In each posterior draw, the mean DIF of the anchor items
+#' (for threshold-level DIF, the mean over each item's thresholds) is
+#' subtracted from every DIF effect and added to the impact. This is
+#' valid when the anchor items are free of DIF, which the data cannot
+#' show. Anchor items can come from substantive knowledge or from an
+#' anchor selection on the same data, for example
+#' \code{easyRasch2::RMdifAnchor()}. With two or more anchor items,
+#' their own DIF estimates show how much they disagree with each
+#' other. Interpret DIF as relative to the anchor, not as absolute.
+#'
+#' \strong{Spacing.} For \code{dif_type = "non-uniform"}, the element
+#' \code{spacing} compares the distances between adjacent thresholds
+#' across groups. A common shift of all of an item's thresholds cancels
+#' in these differences, so they need no anchor and are not affected by
+#' impact. A spacing difference means that the groups use the response
+#' categories of the item differently.
 #'
 #' \strong{Sign.} For every DIF type, positive DIF means the item or
 #' threshold is easier for the focal group (the second factor level)
@@ -160,6 +211,11 @@
 #' Bürkner, P.-C. (2021). Bayesian Item Response Modeling in R with
 #' brms and Stan. \emph{Journal of Statistical Software}, \emph{100},
 #' 1--54. \doi{10.18637/jss.v100.i05}
+#'
+#' Wang, W.-C. (2004). Effects of anchor item methods on the detection of
+#' differential item functioning within the family of Rasch models.
+#' \emph{The Journal of Experimental Education}, \emph{72}(3), 221--261.
+#' \doi{10.3200/JEXE.72.3.221-261}
 #'
 #' @seealso
 #' \code{\link{infit_statistic}} for item fit,
@@ -247,6 +303,7 @@ dif_statistic <- function(
     person_var = id,
     data = NULL,
     dif_type = c("uniform", "non-uniform"),
+    anchor_items = NULL,
     prob = 0.95,
     rope = 0.5,
     refit = TRUE,
@@ -306,6 +363,18 @@ dif_statistic <- function(
   is_ordinal   <- grepl("acat|cumul|sratio|cratio",
                         family_name, ignore.case = TRUE)
   unique_items <- unique(dif_data[[item_name]])
+
+  if (!is.null(anchor_items)) {
+    anchor_items <- unique(as.character(anchor_items))
+    if (length(anchor_items) == 0L || anyNA(anchor_items)) {
+      stop("'anchor_items' must name at least one item.", call. = FALSE)
+    }
+    unknown <- setdiff(anchor_items, as.character(unique_items))
+    if (length(unknown)) {
+      stop("'anchor_items' not found among the items: ",
+           paste(unknown, collapse = ", "), ".", call. = FALSE)
+    }
+  }
 
   # ================================================================
   # CONSTRUCT DIF FORMULA
@@ -381,7 +450,11 @@ dif_statistic <- function(
             deparse(dif_formula$formula, width.cutoff = 500))
     return(list(
       summary        = NULL,
+      impact         = NULL,
+      spacing        = NULL,
       dif_draws      = NULL,
+      spacing_draws  = NULL,
+      anchor_items   = anchor_items,
       dif_model      = NULL,
       dif_formula    = dif_formula,
       baseline_model = model,
@@ -407,6 +480,14 @@ dif_statistic <- function(
   dif_draws_mat <- dif_info$draws_mat
   effect_labels <- dif_info$labels
   impact_draws  <- dif_info$impact
+
+  if (!is.null(anchor_items)) {
+    anchored <- .apply_dif_anchor(dif_draws_mat, impact_draws,
+                                  effect_labels$item, anchor_items)
+    dif_draws_mat <- anchored$draws_mat
+    impact_draws  <- anchored$impact
+  }
+
   impact <- tibble::tibble(
     estimate = mean(impact_draws),
     sd       = stats::sd(impact_draws),
@@ -417,60 +498,44 @@ dif_statistic <- function(
   # ================================================================
   # SUMMARIZE DIF EFFECTS
   # ================================================================
-  n_effects <- ncol(dif_draws_mat)
-
-  dif_mean  <- colMeans(dif_draws_mat, na.rm = TRUE)
-  dif_sd    <- apply(dif_draws_mat, 2, stats::sd, na.rm = TRUE)
-  dif_lower <- apply(dif_draws_mat, 2, stats::quantile,
-                     probs = lower_prob, na.rm = TRUE)
-  dif_upper <- apply(dif_draws_mat, 2, stats::quantile,
-                     probs = upper_prob, na.rm = TRUE)
-
-  pd <- apply(dif_draws_mat, 2, function(x) {
-    p_pos <- mean(x > 0, na.rm = TRUE)
-    max(p_pos, 1 - p_pos)
-  })
-
-  if (rope > 0) {
-    rope_pct <- apply(dif_draws_mat, 2, function(x) {
-      mean(abs(x) <= rope, na.rm = TRUE)
-    })
-  } else {
-    rope_pct <- rep(NA_real_, n_effects)
-  }
-
-  flag <- character(n_effects)
-  for (i in seq_len(n_effects)) {
-    ci_excludes_zero <- (dif_lower[i] > 0) | (dif_upper[i] < 0)
-    if (rope > 0) {
-      mostly_outside_rope <- rope_pct[i] < 0.05
-      mostly_inside_rope  <- rope_pct[i] > 0.95
-    } else {
-      mostly_outside_rope <- FALSE
-      mostly_inside_rope  <- FALSE
-    }
-
-    if (ci_excludes_zero && mostly_outside_rope) {
-      flag[i] <- "DIF detected"
-    } else if (ci_excludes_zero) {
-      flag[i] <- "DIF likely"
-    } else if (mostly_inside_rope) {
-      flag[i] <- "Negligible"
-    } else {
-      flag[i] <- "Inconclusive"
-    }
-  }
+  dif_sum <- .summarise_dif_draws(dif_draws_mat, prob, rope)
+  is_anchor <- effect_labels$item %in% anchor_items
+  # With a single anchor item (uniform or dichotomous DIF), its DIF is zero
+  # in every draw by definition, so it gets no flag of its own.
+  fixed_zero <- is_anchor & dif_sum$sd == 0
+  dif_sum$pd[fixed_zero]       <- NA_real_
+  dif_sum$rope_pct[fixed_zero] <- NA_real_
+  dif_sum$flag[fixed_zero]     <- "Anchor"
 
   summary_df <- tibble::tibble(
     item            = effect_labels$item,
-    dif_estimate    = dif_mean,
-    dif_sd          = dif_sd,
-    dif_lower       = dif_lower,
-    dif_upper       = dif_upper,
-    pd              = pd,
-    rope_percentage = rope_pct,
-    flag            = flag
+    dif_estimate    = dif_sum$estimate,
+    dif_sd          = dif_sum$sd,
+    dif_lower       = dif_sum$lower,
+    dif_upper       = dif_sum$upper,
+    pd              = dif_sum$pd,
+    rope_percentage = dif_sum$rope_pct,
+    flag            = dif_sum$flag,
+    anchor          = is_anchor
   )
+
+  # Anchor-free spacing contrasts (non-uniform DIF only)
+  spacing_df <- NULL
+  spacing_draws <- dif_info$spacing_draws
+  if (!is.null(spacing_draws)) {
+    sp_sum <- .summarise_dif_draws(spacing_draws, prob, rope)
+    spacing_df <- tibble::tibble(
+      item            = dif_info$spacing_labels$item,
+      thresholds      = dif_info$spacing_labels$thresholds,
+      estimate        = sp_sum$estimate,
+      sd              = sp_sum$sd,
+      lower           = sp_sum$lower,
+      upper           = sp_sum$upper,
+      pd              = sp_sum$pd,
+      rope_percentage = sp_sum$rope_pct,
+      flag            = sp_sum$flag
+    )
+  }
 
   if ("threshold" %in% names(effect_labels)) {
     summary_df$threshold <- effect_labels$threshold
@@ -512,7 +577,8 @@ dif_statistic <- function(
     "DIF detected"  = "#D55E00",
     "DIF likely"    = "#E69F00",
     "Inconclusive"  = "#56B4E9",
-    "Negligible"    = "#009E73"
+    "Negligible"    = "#009E73",
+    "Anchor"        = "grey40"
   )
 
   p <- ggplot2::ggplot(
@@ -602,14 +668,20 @@ dif_statistic <- function(
                  group_levels[1], "), positive = easier for ",
                  group_levels[2]),
       y = NULL,
-      subtitle = if (rope > 0) {
-        paste0(
-          if (has_threshold) "Threshold-level DIF | " else "",
-          "ROPE = [", -rope, ", ", rope,
-          "], shaded region = negligible DIF"
+      subtitle = {
+        parts <- c(
+          if (has_threshold) "Threshold-level DIF",
+          if (!is.null(anchor_items)) {
+            paste0("Anchor: ", paste(anchor_items, collapse = ", "))
+          } else {
+            "Anchor: mean of all items"
+          },
+          if (rope > 0) {
+            paste0("ROPE = [", -rope, ", ", rope,
+                   "], shaded region = negligible DIF")
+          }
         )
-      } else {
-        if (has_threshold) "Threshold-level DIF" else NULL
+        paste(parts, collapse = " | ")
       }
     ) +
     ggplot2::theme_bw() +
@@ -628,7 +700,10 @@ dif_statistic <- function(
   list(
     summary        = summary_df,
     impact         = impact,
+    spacing        = spacing_df,
     dif_draws      = dif_draws_mat,
+    spacing_draws  = spacing_draws,
+    anchor_items   = anchor_items,
     dif_model      = dif_model,
     dif_formula    = dif_formula,
     baseline_model = model,
@@ -738,7 +813,8 @@ dif_statistic <- function(
     warning("The two groups do not use the same response categories for ",
             "item(s) ", paste(uneven, collapse = ", "), ". Their thresholds ",
             "are compared up to the smaller number, which may pair ",
-            "different category boundaries.", call. = FALSE)
+            "different category boundaries. They are left out of the ",
+            "spacing contrasts.", call. = FALSE)
   }
 
   d <- do.call(cbind, diffs)
@@ -748,10 +824,114 @@ dif_statistic <- function(
   dif_draws_mat <- -(d - shift)
   colnames(dif_draws_mat) <- paste0(result_items, "_t", result_thresh)
 
+  # Spacing contrasts: the distance between adjacent thresholds in the
+  # focal group minus the same distance in the reference group,
+  # (tau2[t+1] - tau2[t]) - (tau1[t+1] - tau1[t]) = d[t+1] - d[t].
+  # A common shift of all thresholds cancels, so no anchor is needed.
+  # Positive means the focal group's thresholds are further apart.
+  # Items whose groups use different categories are left out, since their
+  # thresholds are paired by position and may be different boundaries.
+  sp_draws <- list()
+  sp_items <- character(0)
+  sp_pairs <- character(0)
+  for (cols in split(seq_len(ncol(d)), item_of_col)) {
+    if (length(cols) < 2L || result_items[cols[1L]] %in% uneven) next
+    for (j in seq_len(length(cols) - 1L)) {
+      sp_draws[[length(sp_draws) + 1L]] <- d[, cols[j + 1L]] - d[, cols[j]]
+      sp_items <- c(sp_items, result_items[cols[j]])
+      sp_pairs <- c(sp_pairs, paste0(result_thresh[cols[j]], "-",
+                                     result_thresh[cols[j + 1L]]))
+    }
+  }
+  spacing_draws <- NULL
+  spacing_labels <- NULL
+  if (length(sp_draws)) {
+    spacing_draws <- do.call(cbind, sp_draws)
+    colnames(spacing_draws) <- paste0(sp_items, "_s", sp_pairs)
+    spacing_labels <- data.frame(item = sp_items, thresholds = sp_pairs,
+                                 stringsAsFactors = FALSE)
+  }
+
   list(
-    draws_mat = dif_draws_mat,
-    labels    = data.frame(item = result_items, threshold = result_thresh,
-                           stringsAsFactors = FALSE),
-    impact    = -shift
+    draws_mat      = dif_draws_mat,
+    labels         = data.frame(item = result_items, threshold = result_thresh,
+                                stringsAsFactors = FALSE),
+    impact         = -shift,
+    spacing_draws  = spacing_draws,
+    spacing_labels = spacing_labels
   )
+}
+
+
+# ── Internal: move the anchor to a set of items ──────────────────
+# Only impact + DIF is identified for each item, so the split between them
+# can be moved per draw without refitting: with c the mean DIF of the
+# anchor items (each item weighted equally, the mean of its thresholds for
+# threshold-level DIF), DIF' = DIF - c and impact' = impact + c. The anchor
+# items then average zero DIF. `col_items` gives the item of each column.
+#' @keywords internal
+.apply_dif_anchor <- function(draws_mat, impact, col_items, anchor_items) {
+  col_items <- as.character(col_items)
+  item_means <- vapply(anchor_items, function(it) {
+    rowMeans(draws_mat[, col_items == it, drop = FALSE])
+  }, numeric(nrow(draws_mat)))
+  shift <- rowMeans(matrix(item_means, nrow = nrow(draws_mat)))
+  out <- draws_mat - shift
+  # Exact zeros for a single anchor item, not floating-point remainders
+  if (length(anchor_items) == 1L) {
+    one <- col_items == anchor_items
+    if (sum(one) == 1L) out[, one] <- 0
+  }
+  list(draws_mat = out, impact = impact + shift)
+}
+
+
+# ── Internal: posterior summaries and flags for DIF-type draws ───
+#' @keywords internal
+.summarise_dif_draws <- function(draws_mat, prob, rope) {
+  lower_prob <- (1 - prob) / 2
+  upper_prob <- 1 - lower_prob
+  n_effects <- ncol(draws_mat)
+
+  est   <- colMeans(draws_mat, na.rm = TRUE)
+  sds   <- apply(draws_mat, 2, stats::sd, na.rm = TRUE)
+  lower <- apply(draws_mat, 2, stats::quantile, probs = lower_prob,
+                 na.rm = TRUE)
+  upper <- apply(draws_mat, 2, stats::quantile, probs = upper_prob,
+                 na.rm = TRUE)
+  pd <- apply(draws_mat, 2, function(x) {
+    p_pos <- mean(x > 0, na.rm = TRUE)
+    max(p_pos, 1 - p_pos)
+  })
+  if (rope > 0) {
+    rope_pct <- apply(draws_mat, 2, function(x) mean(abs(x) <= rope,
+                                                     na.rm = TRUE))
+  } else {
+    rope_pct <- rep(NA_real_, n_effects)
+  }
+
+  flag <- character(n_effects)
+  for (i in seq_len(n_effects)) {
+    ci_excludes_zero <- (lower[i] > 0) | (upper[i] < 0)
+    if (rope > 0) {
+      mostly_outside_rope <- rope_pct[i] < 0.05
+      mostly_inside_rope  <- rope_pct[i] > 0.95
+    } else {
+      mostly_outside_rope <- FALSE
+      mostly_inside_rope  <- FALSE
+    }
+    if (ci_excludes_zero && mostly_outside_rope) {
+      flag[i] <- "DIF detected"
+    } else if (ci_excludes_zero) {
+      flag[i] <- "DIF likely"
+    } else if (mostly_inside_rope) {
+      flag[i] <- "Negligible"
+    } else {
+      flag[i] <- "Inconclusive"
+    }
+  }
+
+  list(estimate = unname(est), sd = unname(sds), lower = unname(lower),
+       upper = unname(upper), pd = unname(pd), rope_pct = unname(rope_pct),
+       flag = flag)
 }

@@ -73,7 +73,7 @@ noted.
 ## Status
 
 Checked 2026-11-16. Findings 1-5 fixed the same day (user approved, stop
-chosen for 1). 6-8 left for later. Full test suite passes, `check_man`
+chosen for 1). 6-8 left for later, handled 2026-12-14 (see below). Full test suite passes, `check_man`
 clean.
 
 Fixes:
@@ -110,3 +110,39 @@ Fixes:
 | 6 | efficiency, small for the vignette's 24 cells | valid, optional |
 | 7 | `.q3_theta()` is the old theta branch moved unchanged (third round Finding 6), so the duplicate predates this diff | valid, optional |
 | 8 | `posterior_to_prior()` and `item_parameters()` code predates 0.4.0.9001 | valid, outside the MFRM work |
+
+### Findings 6-8, 2026-12-14
+
+8. Fixed. `.item_effect_cols()` (R/item_draws.R) holds the exact-name
+   matching that was inside `.item_effect_draws()` and returns the
+   parameter names (type random, fixed or contrast). `.item_effect_draws()`
+   builds its matrix from it, unchanged. `posterior_to_prior()` and
+   `item_parameters()` detect fixed item effects with it and pass
+   `other_vars = names(model$data)`; `.extract_item_param_draws()` gained
+   `other_vars`. Reproduced on a real fit (dichotomous, 300 persons, 5
+   items, `y ~ 0 + item + item_order + (1 | id)`, item order random per
+   person): the old `posterior_to_prior()` wrote `normal(-0.25, 0.22)` for
+   `coef = item_order`, the new one only the five items and the SD.
+   `item_parameters()` output identical before and after (there the prefix
+   match only gated an error). Unit test in test-item-draws.R. NEWS bullet.
+7. Fixed. `.q3_theta()` calls `.select_draw_ids()`. NULL now gives
+   `seq_len(total)`, the same draws in the same order, no RNG use. On the
+   PCM-with-raters check fit, `q3_statistic(method = "theta", facet_var =
+   rater)` output is `identical()` before and after, with `ndraws_use =
+   100` and with all draws.
+6. No change. Benchmark per draw (`cor(..., "pairwise.complete.obs")` on
+   the full matrix, then subset, against kept pairs only, either from
+   BLAS crossproduct moment sums or a per-pair loop; 5 items per rater):
+
+   | persons | cells | raters per person | pairs kept | full cor | BLAS | loop |
+   |---|---|---|---|---|---|---|
+   | 600 | 200 | 3 | 18,100 of 19,900 | 0.028 s | 0.050 s | 0.218 s |
+   | 600 | 500 | 2 | 15,100 of 124,750 | 0.050 s | 0.296 s | 0.089 s |
+   | 1,000 | 1,000 | 2 | 26,525 of 499,500 | 0.280 s | 2.111 s | 0.223 s |
+
+   `cor()` is C code and stays fastest or near it even at 5% kept pairs,
+   so the subset afterwards costs little. The benchmark script was
+   a scratch file and is not kept.
+
+Tests: test-item-draws, test-facets, test-basic, test-conditional-score
+all pass.

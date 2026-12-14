@@ -43,6 +43,7 @@ reference:
   - item_restscore_statistic
   - item_restscore_post
   - plot_icc
+  - plot_calibration
   - fit_statistic_pcm
   - fit_statistic_rm
 - title: Local Dependence
@@ -76,7 +77,8 @@ reference:
 - title: Many-Facet Models
   desc: >
     Use `facet_var` in infit_statistic(), item_restscore_statistic(),
-    q3_statistic() and plot_residual_pca() for fit with raters.
+    q3_statistic(), plot_residual_pca() and plot_calibration() for fit
+    with raters.
   contents:
   - facet_parameters
   - contr_sum_zero
@@ -93,4 +95,5 @@ reference:
   - person_parameters_hpcm
   - RMUreliability_hpcm
   - plot_icc_hpcm
+  - plot_calibration_hpcm
   - plot_targeting_hpcm

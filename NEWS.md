@@ -1,7 +1,14 @@
-# easyRaschBayes 0.4.0.9001
+# easyRaschBayes 0.4.0.9002
 
 ## New features
 
+- `dif_statistic()`: new `anchor_items` argument defines DIF relative to
+  the named items instead of the mean of all items. It is applied to the
+  posterior draws, so the model is not refitted for it. For
+  `dif_type = "non-uniform"`, a new `spacing` element compares the
+  distances between adjacent thresholds across groups, which needs no
+  anchor. The summary gets an `anchor` column. Results with the default
+  anchor are unchanged.
 - Many-facet Rasch models: `infit_statistic()`, `item_restscore_statistic()`,
   `q3_statistic()` and `plot_residual_pca()` get a `facet_var` argument
   (for example `facet_var = rater`). Each item x rater combination is
@@ -20,6 +27,12 @@
 - `contr_sum_zero()`: orthonormal sum-to-zero contrasts, which give every
   level of a fixed factor the same prior variance (unlike `contr.sum()`).
 - New vignette "Many-Facet Rasch Models with easyRaschBayes".
+- `plot_calibration()` and `plot_calibration_hpcm()`: PAV-adjusted
+  calibration plots (Säilynoja et al., 2025) of the events "response in
+  category k or higher", by item, pooled, or by rater (`facet_var`), with a
+  band from replicated data. LOO predictions are the default
+  (`loo = TRUE`), since in-sample predictions make correct models look
+  miscalibrated. `output = "data"` returns the curves.
 - The conditional methods of `infit_statistic()`,
   `item_restscore_statistic()` and `q3_statistic()` are faster and use far
   less memory when persons answer only some items (planned missing data,
@@ -30,6 +43,10 @@
 
 ## Bug fixes
 
+- `posterior_to_prior()` no longer writes an item prior for a covariate
+  whose name starts with the item variable's name, such as `item_order` in
+  `y ~ 0 + item + item_order + (1 | id)`. Item effects are now matched by
+  their exact names. Other models are unchanged.
 - Item parameters from models with fixed item effects and an intercept now
   respect the contrasts of the item factor. Before, treatment coding was
   assumed. With other contrasts (for example `contr.sum()`) the functions

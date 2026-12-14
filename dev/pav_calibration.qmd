@@ -1,0 +1,680 @@
+---
+title: "PAV-adjusted calibration plots for Bayesian Rasch models"
+subtitle: "In-sample or leave-one-out predictions? A null and misfit check of plot_calibration()"
+author: "Magnus Johansson"
+date: today
+bibliography: pav_calibration.bib
+format:
+  typst:
+    include-in-header:
+      text: |
+        #show figure: set block(breakable: true)
+---
+
+## Purpose
+
+`plot_calibration()` and `plot_calibration_hpcm()` (easyRaschBayes
+0.4.0.9001) draw PAV-adjusted calibration plots for the response categories
+of Rasch models fitted with brms, following the recommendation of
+@sailynoja_recommendations_2025 for ordinal models. For each event
+"response in category k or higher" the observed 0/1 outcomes are smoothed
+against the predicted probabilities with isotonic regression, which gives
+the conditional event probability (CEP). A calibrated model gives a CEP
+curve close to the diagonal.
+
+The predictions can be in-sample (posterior mean of each response's
+predicted probability) or leave-one-out (LOO). The design plan left the
+default open until a null check had been run. This document reports that
+check and the examples on the vignette fits, and keeps the development
+history. The default is now `loo = TRUE`.
+
+Two questions:
+
+1. Under data generated from the fitted partial credit model (PCM), where
+   do the curves lie relative to the diagonal and the band, in-sample and
+   with LOO?
+2. With one item whose discrimination is half that of the others, does
+   that item's curve stand out?
+
+```{r}
+#| label: setup
+#| include: false
+suppressMessages({
+  devtools::load_all("..", quiet = TRUE)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+
+res <- readRDS("results/calibration_null.rds")
+info <- res$info
+it <- res$items
+ex <- readRDS("results/pav_calibration_examples.rds")
+
+# Number formatting for inline results
+fp <- function(x, d = 2) sub("^(-?)0\\.", "\\1.", formatC(x, d, format = "f"))
+f2 <- function(x, d = 2) formatC(x, d, format = "f")
+pct <- function(x) paste0(round(100 * x), "%")
+rng <- function(x, f = fp, d = 2) {
+  r <- range(x)
+  if (f(r[1], d) == f(r[2], d)) f(r[1], d) else
+    paste0(f(r[1], d), " to ", f(r[2], d))
+}
+
+okabe <- c("#E69F00", "#56B4E9", "#009E73")
+mode_lab <- c(insample_joint = "In-sample, joint band",
+              insample_indep = "In-sample, independent band",
+              loo = "LOO")
+
+it <- it %>%
+  mutate(
+    group = case_when(
+      cond == "null" ~ "Null: all items",
+      item == "I1" ~ "Low discrimination: I1",
+      TRUE ~ "Low discrimination: other items"
+    ),
+    group = factor(group, c("Null: all items", "Low discrimination: I1",
+                            "Low discrimination: other items")),
+    mode = factor(mode, names(mode_lab), mode_lab),
+    n_lab = factor(paste("n =", n), c("n = 300", "n = 1000"))
+  )
+
+# One value per item and replication (mean over the three events)
+per_item <- it %>%
+  group_by(cell, cond, n, n_lab, rep, item, group, mode) %>%
+  summarise(outside = mean(outside), slope = mean(slope), .groups = "drop")
+
+m <- function(g, md, nn, var) {
+  x <- it[it$group == g & it$mode == mode_lab[[md]] & it$n == nn, ]
+  mean(x[[var]])
+}
+ev <- function(g, md, nn, var) {
+  x <- it[it$group == g & it$mode == mode_lab[[md]] & it$n == nn, ]
+  tapply(x[[var]], x$event, mean)
+}
+```
+
+## What the function computes
+
+**Events.** For an item with categories $1, \dots, K$ (brms codes `acat`
+responses from 1) the events are $Y \ge k$, $k = 2, \dots, K$. Their
+probabilities are reverse cumulative sums over the category probabilities
+from `posterior_epred()`, an $S \times N \times K$ array (draws x
+responses x categories). Items with fewer categories have trailing zero
+slots and fewer events. A dichotomous `bernoulli` model has one event. For
+the hurdle PCM (`hurdle_acat`) the scores run from 0, so the events are
+$Y \ge 1$ (the hurdle part) up to the top score, and the higher events
+check the two submodels together.
+
+**Predictions.** In-sample, the prediction for a response is the posterior
+mean of its event probability. With LOO, it is the PSIS-weighted mean
+[@vehtari_practical_2017; @vehtari_pareto_2024], with weights from
+`loo::psis()` on the pointwise log-likelihood (`brms::log_lik()`), with the
+relative efficiency from the chains when all draws are used. A user can
+pass a `psis` object instead. Responses with Pareto $k$ above
+$\min(1 - 1/\log_{10} S, 0.7)$ are counted in a message and flagged in the
+`pareto_k` column [@vehtari_pareto_2024].
+
+**CEP.** The observed events are ordered by the prediction and smoothed
+once with isotonic regression (pool-adjacent-violators, PAV,
+`stats::isoreg()`), the CORP approach of @dimitriadis_stable_2021. Tied
+predictions are first replaced by their group mean of the outcome, which
+equals a weighted PAV of the tie-pooled data and was checked against the
+stack implementation in easyRasch2.
+
+**Band.** Replicated events are simulated at the same predictions and
+smoothed in the same order, `B` times (default 1000). The band is the
+pointwise `prob` (default 95%) interval of the replicated CEP curves.
+
+- `band = "joint"` (in-sample default): each replicate draws its events
+  from one posterior draw, so the band includes posterior uncertainty, as
+  in @sailynoja_recommendations_2025.
+- `band = "independent"`: events drawn from the mean predictions.
+- With LOO the band is always independent, drawn from the LOO predictions,
+  since each response has its own LOO posterior and there is no joint
+  draw to simulate from.
+
+This is the `yrep` route of bayesplot's binary `ppc_calibration()`, not its
+`prep` route. The `prep` route averages per-draw PAV curves rank by rank,
+which gave an artefact in an earlier null simulation for ordered beta
+models
+([ordbetareg issue #34](https://github.com/saudiwin/ordbetareg_pack/issues/34),
+see the history section).
+
+**Panels.** `by = "item"` (default) gives an item x event grid,
+`by = "pooled"` one panel per event over the selected items, and
+`by = "facet"` (with `facet_var`, many-facet models) one panel per facet
+element, for example per rater. `output = "data"` returns a tibble with
+one row per response and event: item (and facet) columns, `event`,
+`.row`, `p`, `cep`, `lower`, `upper`, `outside` and `pareto_k`.
+
+## Design of the null check
+
+Script `dev/calibration_null.R`, summary `dev/calibration_null_summary.R`,
+results `dev/results/calibration_null.rds` (one file per replication in
+`dev/results/calibration_null/`, not in git).
+
+- **Generating model.** PCM, 9 items with 4 categories, item locations
+  evenly spaced from -1 to 1, thresholds at location + (-1.2, 0, 1.2).
+  $\theta \sim N(0, 1)$, complete data. Adjacent-category logits
+  $a_i(\theta - \tau_{ik})$.
+- **Conditions.** `null`: all $a_i = 1$. `lowdisc`: item I1 has
+  $a_1 = 0.5$, the others 1.
+- **Sample sizes.** 300 and 1000 persons.
+- **Replications.** 100 per cell, 400 fits. Per-replication seeds
+  $10^5 \times$ cell index + replication.
+- **Fitted model.** `response | thres(gr = item) ~ 1 + (1 | id)`, family
+  `acat`, brms default priors, 4 chains x 1000 iterations (500 warmup).
+  Compiled once and reused with `update(recompile = FALSE)`.
+- **Calibration.** 1000 of the 2000 draws (`ndraws_use`), `B = 500`. Three
+  modes per fit: in-sample with the joint band, in-sample with the
+  independent band, and LOO.
+- **Summaries per item x event.**
+  - `outside`: share of the item's responses whose CEP lies outside the
+    95% band. A calibrated pointwise band gives about .05.
+  - `slope`: OLS slope of the CEP on the prediction. 1 means parallel to
+    the diagonal. Below 1 means predictions too extreme (as for an item
+    that discriminates less than the model assumes), above 1 not extreme
+    enough.
+  - `citl`: mean of CEP minus prediction, calibration in the large.
+  - `dev_lo`, `dev_hi`: mean of CEP minus prediction among the lowest and
+    highest 10% of predictions.
+
+The slope and the tail deviations are rough summaries of the curve shape.
+The share outside is a description, not a test. With 100 replications and
+9 items, the means in the figures rest on 900 item curves per cell for the
+null items, 100 for I1 and 800 for the other items under `lowdisc`.
+
+## Results
+
+### Convergence and run time
+
+All 400 fits finished without errors, and no dataset was repeated.
+The largest $\hat{R}$ over all parameters, person locations included,
+was above 1.01 in `r sum(info$rhat_max > 1.01)` of 400 fits (median
+`r f2(median(info$rhat_max), 3)`, largest `r f2(max(info$rhat_max), 3)`).
+This is a maximum over more than 300 parameters with 2000 draws, so the
+values are mild, but the fits are not clean by the 1.01 rule. Median time
+per fit was `r f2(median(info$fit_sec[info$n == 300]) / 60, 1)` min
+(n = 300) and `r f2(median(info$fit_sec[info$n == 1000]) / 60, 1)` min
+(n = 1000), and `r f2(median(info$calib_sec[info$n == 300]) / 60, 1)` and
+`r f2(median(info$calib_sec[info$n == 1000]) / 60, 1)` min for the three
+calibrations together.
+
+### Correct model
+
+```{r}
+#| label: fig-outside
+#| fig-cap: "Share of responses whose CEP is outside the 95% band, per item (mean over its three events). Points: mean over items and replications. Bars: 5th to 95th percentile over item curves. Dashed: .05."
+#| fig-height: 5.5
+summ_fig <- function(var) {
+  per_item %>%
+    group_by(group, n_lab, mode) %>%
+    summarise(mean = mean(.data[[var]]),
+              lo = quantile(.data[[var]], .05),
+              hi = quantile(.data[[var]], .95), .groups = "drop")
+}
+fig_dots <- function(d, yint, ylab) {
+  ggplot(d, aes(x = mode, y = mean, colour = mode, shape = mode)) +
+    geom_hline(yintercept = yint, linetype = "dashed", colour = "grey40") +
+    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15) +
+    geom_point(size = 2.5) +
+    facet_grid(n_lab ~ group) +
+    scale_colour_manual(values = okabe) +
+    scale_shape_manual(values = c(16, 17, 15)) +
+    labs(x = NULL, y = ylab, colour = NULL, shape = NULL) +
+    theme_bw() +
+    theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(),
+          legend.position = "bottom",
+          strip.text.y = element_text(angle = 0))
+}
+fig_dots(summ_fig("outside"), 0.05, "Share of responses outside the band")
+```
+
+```{r}
+#| label: fig-slope
+#| fig-cap: "OLS slope of the CEP on the prediction, per item (mean over its three events). Points: mean over items and replications. Bars: 5th to 95th percentile over item curves. Dashed: 1, parallel to the diagonal."
+#| fig-height: 5.5
+fig_dots(summ_fig("slope"), 1, "Slope of the CEP curve")
+```
+
+Under the correct model the in-sample curves are steeper than the
+diagonal. The mean slope was `r rng(c(ev("Null: all items", "insample_joint", 300, "slope"), ev("Null: all items", "insample_joint", 1000, "slope")), f2)`
+over events and sample sizes (@fig-slope). The CEP is below the diagonal
+at low predictions and above it at high predictions: the mean deviation in
+the lowest 10% of predictions was `r rng(c(ev("Null: all items", "insample_joint", 300, "dev_lo"), ev("Null: all items", "insample_joint", 1000, "dev_lo")))`
+and in the highest 10% `r rng(c(ev("Null: all items", "insample_joint", 300, "dev_hi"), ev("Null: all items", "insample_joint", 1000, "dev_hi")))`
+(@tbl-null in the appendix). The slope hardly changed with sample size,
+but the band narrows as n grows, so the share outside the band rose from
+`r rng(ev("Null: all items", "insample_joint", 300, "outside"))` at
+n = 300 to `r rng(ev("Null: all items", "insample_joint", 1000, "outside"))`
+at n = 1000 (@fig-outside). With the independent band it was about
+`r fp(mean(c(m("Null: all items", "insample_indep", 300, "outside") - m("Null: all items", "insample_joint", 300, "outside"), m("Null: all items", "insample_indep", 1000, "outside") - m("Null: all items", "insample_joint", 1000, "outside"))))`
+higher, since that band leaves out posterior uncertainty.
+
+With LOO the mean slope was `r rng(ev("Null: all items", "loo", 300, "slope"), f2)`
+(n = 300) and `r rng(ev("Null: all items", "loo", 1000, "slope"), f2)`
+(n = 1000), and the share outside `r rng(c(ev("Null: all items", "loo", 300, "outside"), ev("Null: all items", "loo", 1000, "outside")))`.
+Calibration in the large was within .005 of 0 in every mode and group
+(@tbl-null, @tbl-lowdisc), as expected for a model with thresholds per
+item.
+
+```{r}
+#| label: null-quantiles
+#| include: false
+nq <- per_item %>%
+  filter(cond == "null", mode == mode_lab[["loo"]]) %>%
+  group_by(n) %>%
+  summarise(out95 = quantile(outside, .95),
+            sl05 = quantile(slope, .05), sl95 = quantile(slope, .95))
+```
+
+For a single item under the null with LOO, the 95th percentile of the
+share outside was `r fp(nq$out95[nq$n == 300])` (n = 300) and
+`r fp(nq$out95[nq$n == 1000])` (n = 1000), and the slope ranged from
+`r f2(nq$sl05[nq$n == 300])` to `r f2(nq$sl95[nq$n == 300])` and from
+`r f2(nq$sl05[nq$n == 1000])` to `r f2(nq$sl95[nq$n == 1000])`
+(5th to 95th percentile). These give a sense of how much a fitting item's
+curve varies in this design.
+
+The share outside with LOO was slightly below .05. In-sample at n = 300
+the share outside was near .05 although the curves were steep, because
+the band is wide at that sample size. The share outside therefore says
+little without the shape of the curve.
+
+### Item with low discrimination
+
+```{r}
+#| label: detection
+#| include: false
+det <- per_item %>%
+  filter(cond == "lowdisc") %>%
+  group_by(n, mode, rep) %>%
+  summarise(top_outside = item[which.max(outside)] == "I1",
+            min_slope = item[which.min(slope)] == "I1", .groups = "drop") %>%
+  group_by(n, mode) %>%
+  summarise(top_outside = mean(top_outside), min_slope = mean(min_slope),
+            .groups = "drop")
+dt <- function(md, nn, var) det[[var]][det$mode == mode_lab[[md]] &
+                                         det$n == nn]
+```
+
+In-sample, I1 looked like the best-fitting item. Its mean slope was
+`r rng(c(ev("Low discrimination: I1", "insample_joint", 300, "slope"), ev("Low discrimination: I1", "insample_joint", 1000, "slope")), f2)`,
+against `r rng(c(ev("Low discrimination: other items", "insample_joint", 300, "slope"), ev("Low discrimination: other items", "insample_joint", 1000, "slope")), f2)`
+for the other items, and it had the smallest share outside the band
+(@fig-outside, @fig-slope). I1 had the largest share outside among the
+nine items in `r pct(dt("insample_joint", 300, "top_outside"))` (n = 300)
+and `r pct(dt("insample_joint", 1000, "top_outside"))` (n = 1000) of the
+replications. A reader who takes a curve near the diagonal as good fit
+would pick the wrong items.
+
+With LOO, the mean slope of I1 was
+`r rng(c(ev("Low discrimination: I1", "loo", 300, "slope"), ev("Low discrimination: I1", "loo", 1000, "slope")), f2)`,
+its curve was above the diagonal at low and below it at high predictions,
+and the share outside was `r rng(ev("Low discrimination: I1", "loo", 300, "outside"))`
+(n = 300) and `r rng(ev("Low discrimination: I1", "loo", 1000, "outside"))`
+(n = 1000). I1 had the largest share outside in
+`r pct(dt("loo", 300, "top_outside"))` and
+`r pct(dt("loo", 1000, "top_outside"))` of the replications (chance
+11%). The other items had slopes of
+`r rng(c(ev("Low discrimination: other items", "loo", 300, "slope"), ev("Low discrimination: other items", "loo", 1000, "slope")), f2)`,
+slightly steeper than under the null. The model has one discrimination for
+all items, and I1 lowers it, so misfit is relative.
+
+The lowest slope pointed to I1 in
+`r pct(min(det$min_slope))` to `r pct(max(det$min_slope))` of the
+replications in every mode. The information is in the in-sample curves,
+but only as a ranking. Read against the diagonal, it points the wrong way.
+
+### Pareto k
+
+```{r}
+#| label: pareto
+#| include: false
+pk <- it %>%
+  filter(mode == mode_lab[["loo"]], event == sort(unique(event))[1]) %>%
+  group_by(n, rep, cond) %>%
+  summarise(high = sum(pareto_k_high), .groups = "drop") %>%
+  group_by(n) %>%
+  summarise(mean_high = mean(high), max_high = max(high))
+```
+
+With 1000 draws the flagging threshold is 0.67, but the null script
+counted responses with $k > 0.7$. On average
+`r f2(pk$mean_high[pk$n == 300], 1)` (n = 300) and
+`r f2(pk$mean_high[pk$n == 1000], 1)` (n = 1000) responses per replication
+were above 0.7 (largest `r pk$max_high[pk$n == 300]` and
+`r pk$max_high[pk$n == 1000]`), out of 2,700 and 9,000. With 9 responses
+per person, PSIS-LOO was reliable in this design.
+
+## Why the in-sample curves are steeper
+
+This section is reasoning, not a separate measurement. In a Rasch model
+the person's total score is sufficient for $\theta$, so the in-sample
+prediction of a response is close to a function of the total score, which
+includes the response itself. The posterior predictive probability given
+the total score is the probability of a *new* response from that person.
+It is shrunk towards the population, and it averages over the uncertainty
+in $\theta$. The observed response given the total score is not: at a
+total score of 0 every observed event is 0, and at the maximum score every
+event is 1, while the predictions stay inside (0, 1). In between the same
+holds in weaker form. So among responses with low predictions, events
+occur less often than predicted, and among high predictions more often,
+which is a curve steeper than the diagonal. The effect depends on the
+number of responses per person, not on the sample size, which fits the
+similar slopes at n = 300 and 1000. LOO predicts each response from the
+person's other responses, so the response is no longer part of what the
+prediction conditions on.
+
+One observation agrees with this. An exploratory frequentist check
+(history below) used plug-in maximum likelihood $\hat\theta$, whose
+estimating equation makes each person's expected total equal the observed
+total, and found slopes of 1.01 to 1.03 under the null. How the
+steepening depends on the number of responses per person was not
+checked.
+
+For the item with low discrimination, the curve against the LOO
+predictions is flatter (slope about 0.7). The in-sample steepening
+offsets this and brings it to about 1, while it pushes the fitting items
+to about 1.3. That is why I1 looks best in-sample.
+
+## Examples on the vignette fits
+
+Script `dev/pav_calibration_examples.R`, results
+`dev/results/pav_calibration_examples.rds`. Each fit was checked with LOO
+and in-sample (joint band), 500 draws, `B = 1000`, seed 2026.
+
+```{r}
+#| label: ex-summ
+#| include: false
+summ_ex <- function(d, grp) {
+  d %>%
+    group_by(across(all_of(c(grp, "event")))) %>%
+    group_modify(~ tibble(
+      outside = mean(.x$outside),
+      slope = unname(coef(lm(cep ~ p, .x))[2])
+    )) %>%
+    ungroup()
+}
+ex_tab <- bind_rows(
+  summ_ex(ex$mfrm$loo, "rater") %>% mutate(mode = "LOO"),
+  summ_ex(ex$mfrm$insample, "rater") %>% mutate(mode = "In-sample")
+)
+pcm_tab <- bind_rows(
+  summ_ex(ex$pcm$loo, "item") %>% mutate(mode = "LOO"),
+  summ_ex(ex$pcm$insample, "item") %>% mutate(mode = "In-sample")
+)
+hp_tab <- bind_rows(
+  summ_ex(ex$hpcm$loo %>% mutate(model = "Hurdle PCM"), "model") %>%
+    mutate(mode = "LOO"),
+  summ_ex(ex$hpcm$insample %>% mutate(model = "Hurdle PCM"), "model") %>%
+    mutate(mode = "In-sample"),
+  summ_ex(ex$pcm_nhanes$loo %>% mutate(model = "PCM"), "model") %>%
+    mutate(mode = "LOO"),
+  summ_ex(ex$pcm_nhanes$insample %>% mutate(model = "PCM"), "model") %>%
+    mutate(mode = "In-sample")
+)
+xr <- function(tab, col, val, md, var) {
+  x <- tab[tab[[col]] %in% val & tab$mode == md, ]
+  x[[var]]
+}
+```
+
+### Many-facet model: an inconsistent rater
+
+The vignette data were simulated with six raters and four criteria, each
+person rated by three raters (12 ratings per person). Rater R6 has a
+discrimination of 0.4 and R3 has central tendency (thresholds -2.6, 0 and
+2.6 instead of -1.5, 0 and 1.5). The fit is the rating scale model with a
+halo term, `rating ~ 1 + item + (1 | rater) + (1 | id) + (1 | rater:id)`,
+checked with `by = "facet"`.
+
+```{r}
+#| label: fig-mfrm
+#| fig-cap: "Calibration by rater for the event rating ≥ 2, many-facet vignette fit. Top: LOO predictions. Bottom: in-sample predictions with the joint band. R6 rates inconsistently."
+#| fig-height: 4.2
+ev2 <- levels(ex$mfrm$loo$event)[1]
+d_m <- bind_rows(ex$mfrm$loo %>% mutate(mode = "LOO"),
+                 ex$mfrm$insample %>% mutate(mode = "In-sample")) %>%
+  filter(event == ev2) %>%
+  mutate(mode = factor(mode, c("LOO", "In-sample"))) %>%
+  arrange(mode, rater, p)
+ggplot(d_m, aes(x = p)) +
+  geom_abline(slope = 1, intercept = 0, colour = "grey40",
+              linetype = "dotted") +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "grey85") +
+  geom_step(aes(y = cep), colour = "#1c5cab", linewidth = 0.5) +
+  facet_grid(mode ~ rater) +
+  scale_x_continuous(breaks = c(0, .5, 1), labels = c("0", ".5", "1")) +
+  scale_y_continuous(breaks = c(0, .5, 1), labels = c("0", ".5", "1")) +
+  coord_cartesian(xlim = c(0, 1), ylim = c(0, 1)) +
+  labs(x = "Predicted probability", y = "CEP (PAV)") +
+  theme_bw() +
+  theme(strip.text.y = element_text(angle = 0))
+```
+
+With LOO, the curves of R6 were flatter than the diagonal, with slopes
+`r paste(f2(xr(ex_tab, "rater", "R6", "LOO", "slope")), collapse = ", ")`
+for the three events and shares outside
+`r paste(fp(xr(ex_tab, "rater", "R6", "LOO", "outside")), collapse = ", ")`.
+R3 was above the diagonal at low predictions for the lowest event and below
+it at high predictions for the highest event, which is central tendency.
+The other raters had slopes of `r rng(xr(ex_tab, "rater", c("R1", "R2", "R4", "R5"), "LOO", "slope"), f2)`.
+
+In-sample, R6 had slopes of
+`r paste(f2(xr(ex_tab, "rater", "R6", "In-sample", "slope")), collapse = ", ")`
+and shares outside
+`r paste(fp(xr(ex_tab, "rater", "R6", "In-sample", "outside")), collapse = ", ")`,
+the fewest of all raters for the two lower events, while the fitting
+raters had slopes of `r rng(xr(ex_tab, "rater", c("R1", "R2", "R4", "R5"), "In-sample", "slope"), f2)`
+(@fig-mfrm, @tbl-mfrm). This is the same inversion as in the null
+check.
+
+### PCM on the PHQ-9
+
+On the PCM vignette fit (600 persons, 9 items, 4 categories) with LOO,
+`q3`, `q8` and `q9` had the flattest curves (mean slope over events
+`r rng(sapply(c("q3", "q8", "q9"), function(i) mean(xr(pcm_tab, "item", i, "LOO", "slope"))), f2)`),
+and `q2` and `q4` the steepest
+(`r rng(sapply(c("q2", "q4"), function(i) mean(xr(pcm_tab, "item", i, "LOO", "slope"))), f2)`).
+These are the items that underfit and overfit by conditional infit in the
+vignette. In-sample every item had a mean slope of at least
+`r f2(min(tapply(pcm_tab$slope[pcm_tab$mode == "In-sample"], pcm_tab$item[pcm_tab$mode == "In-sample"], mean)))`
+(@tbl-pcm).
+
+### Hurdle PCM against PCM
+
+The hurdle vignette fits a PCM and a hurdle PCM to the same PHQ-9 data
+(1,000 persons, 9 items, 4 categories). Pooled over items with LOO, the
+share outside the band for the three events was
+`r paste(fp(xr(hp_tab, "model", "PCM", "LOO", "outside")), collapse = ", ")`
+for the PCM and
+`r paste(fp(xr(hp_tab, "model", "Hurdle PCM", "LOO", "outside")), collapse = ", ")`
+for the hurdle PCM. In-sample the shares outside were
+`r paste(fp(xr(hp_tab, "model", "PCM", "In-sample", "outside")), collapse = ", ")`
+for the PCM and
+`r paste(fp(xr(hp_tab, "model", "Hurdle PCM", "In-sample", "outside")), collapse = ", ")`
+for the hurdle PCM, with slopes of
+`r rng(xr(hp_tab, "model", c("PCM", "Hurdle PCM"), "In-sample", "slope"), f2)`
+(@tbl-hpcm). Pooled calibration of the
+hurdle model took about a minute at 500 draws, mostly in
+`posterior_epred_hurdle_acat()`, which loops over responses in R (not
+profiled).
+
+## Conclusions
+
+- In-sample predictions make a correct PCM look miscalibrated (curves
+  steeper than the diagonal, more outside the band as n grows) and make an
+  item with low discrimination look like the best item. They should not be
+  read against the diagonal.
+- LOO predictions give curves near the diagonal under the correct model and
+  flag the item with low discrimination in almost every replication.
+- Decision: `loo = TRUE` is the default of `plot_calibration()` and
+  `plot_calibration_hpcm()`. `loo = FALSE` stays for comparison. The band
+  is a guide, not a test, and misfit is relative to the other items or
+  raters.
+
+## Limitations
+
+- One generating design (9 items, 4 categories, one misfit item with
+  $a = 0.5$). The in-sample steepening should be smaller with more items
+  per person, which was not checked.
+- Pareto $k$ was low here. With fewer responses per person or extreme
+  persons, LOO may be unreliable for more responses, and the function then
+  says how many.
+- The share outside and the OLS slope are crude summaries. The band is
+  pointwise.
+- $\hat{R}$ above 1.01 in most fits (largest 1.031).
+- The null run did not save `sessionInfo()`. It ran on the host
+  2026-11-27 to 2026-11-28 with easyRaschBayes 0.4.0.9001. The examples
+  file holds its own session info.
+
+## Development history
+
+Kept here in full. The design plan with the log is
+`dev/pav-calibration-plan.md`.
+
+**Plan, 2026-11-05.** Originally a bayesplot contribution:
+@sailynoja_recommendations_2025 (Section 6) recommend PAV calibration of the
+cumulative events for ordinal models, and bayesplot's
+`ppc_calibration()` family only takes 0/1 outcomes (checked at commit
+3b03f62a, 1.16.0.9000). The plan covered `cumulative`, `sratio` and
+`cratio` too, pooled panels by default, and a `by_item` switch. Starting
+point: `pav_calibration_core()` from earlier work on ordered beta models
+([ordbetareg issue #34](https://github.com/saudiwin/ordbetareg_pack/issues/34)),
+where a null simulation had found the
+artefact of bayesplot's `prep` route and that bands were too wide both
+in-sample and with LOO (only fresh data gave near-nominal exceedance), with
+in-sample curves bending away from the diagonal at the extremes.
+
+**Conditional variant, 2026-11-06** (`dev/conditional_calibration_check.R`,
+container, exploratory, CML item parameters from eRm, not brms). The
+prediction was $P(X_i \ge k \mid \text{total score})$, with replicates drawn
+conditional on the total score, against a plug-in ML $\hat\theta$
+comparator. PCM, 9 items, 4 categories, 200 replications, n = 500 and 200,
+item 1 with discrimination 1, 0.5 or 2.
+
+- Conditional curves had mean deviation 0 per item and event (CML fits the
+  category counts), so they show shape only.
+- Pointwise exceedance under the null 2.1-2.7% (conditional) and 1.9-3.6%
+  (plug-in). "Any point outside" in 73-89% of null items, useless as a
+  flag.
+- Mean slope under the null 1.01-1.03 for both.
+- Item 1 had the highest exceedance (chance .11) at n = 500 / 200: low
+  discrimination conditional .995 / .865, plug-in .895 / .685. High
+  discrimination conditional .805 / .340, plug-in .985 / .650.
+- Not pursued: for Rasch models it repeats item-restscore and
+  `plot_icc()`, and the hurdle model, the case that motivated calibration,
+  has no sufficient total score.
+
+**Revised design, 2026-11-27** (user decisions). An easyRaschBayes function
+first, a bayesplot proposal later and optional. Only the families the
+package supports (`bernoulli`, `acat`, `hurdle_acat`). A separate
+`plot_calibration_hpcm()`. Panels by item by default.
+`output = c("ggplot", "data")`, nothing in attributes. LOO implemented with
+`loo = FALSE` until this null check.
+
+**Implementation, 2026-11-27.**
+
+- Step 1: internal helpers and tests without brms fits (PAV against
+  `stats::isoreg()` and the easyRasch2 stack PAV with ties, event sums,
+  unequal category counts, band behaviour). One event at N = 2000, S = 1000,
+  B = 1000 took 0.25 s.
+- Step 2: `plot_calibration()` for `bernoulli` and `acat`. brms requires
+  `acat` responses to be positive integers or ordered factors, and the value
+  is the slot in the `posterior_epred()` array. `relative_eff()` warns once
+  per response when it caps the ESS on short chains, so those warnings are
+  suppressed (the Pareto $k$ message covers reliability). A smoke fit on
+  PHQ-9 rows 1-300 with 40 missing responses dropped by brms checked the
+  alignment.
+- Step 3: `facet_var` and `by = "facet"`. On the vignette rating scale fit
+  (without halo term, all draws, B = 300) the per-rater slopes pooled over
+  events were 1.06-1.17 in-sample with R6 at 0.96 and 5% outside, and
+  1.01-1.13 with LOO with R6 at 0.88 and 21% outside. That was one dataset
+  and the first hint that in-sample misleads. The first draft of the help
+  text said an inconsistent rater's curve is flatter than the diagonal,
+  which in-sample it was not. It was rewritten to say compare the raters,
+  misfit is relative.
+- Step 4: `plot_calibration_hpcm()`, a shared internal `.calib_main()`.
+  Smoke on the hurdle vignette fits (200 draws, B = 200): share outside
+  in-sample .67, .61, .40 for the hurdle PCM, with LOO .16, .06, .06, and
+  the PCM with LOO .40, .10, .46. The in-sample hurdle curves were
+  S-shaped. The second case where in-sample misled.
+- Step 5: this null check. Smoke run (2 replications, n = 150, short
+  chains) in the container. A column clash between panel size and sample
+  size (`n`) in the summary was renamed `n_resp`. The worker count comes
+  from the `NCORES` environment variable. Full run on the host, 400 fits,
+  finished 2026-11-28.
+- Decision 2026-11-28 (user): default `loo = TRUE`. Help text, NEWS,
+  pkgdown and the three vignettes were updated. The vignette text was
+  written from runs on the saved fits, which are the examples above.
+
+## Appendix: tables {.appendix}
+
+```{r}
+#| label: tbl-null
+#| tbl-cap: "Correct model. Means over items and replications. citl: calibration in the large. dev_lo, dev_hi: mean CEP minus prediction in the lowest and highest 10% of predictions."
+#| tbl-colwidths: [6, 33, 15, 10, 7, 9, 10, 10]
+it %>%
+  filter(cond == "null") %>%
+  group_by(n, mode, event) %>%
+  summarise(across(c(outside, slope, citl, dev_lo, dev_hi), mean),
+            .groups = "drop") %>%
+  mutate(across(c(outside, citl, dev_lo, dev_hi), ~ fp(.x, 3)),
+         slope = f2(slope)) %>%
+  knitr::kable()
+```
+
+```{r}
+#| label: tbl-lowdisc
+#| tbl-cap: "Item I1 with discrimination 0.5 and the other items. Means over items and replications."
+#| tbl-colwidths: [6, 33, 11, 15, 10, 7, 9, 9]
+it %>%
+  filter(cond == "lowdisc") %>%
+  mutate(which = ifelse(item == "I1", "I1", "others")) %>%
+  group_by(n, mode, which, event) %>%
+  summarise(across(c(outside, slope, dev_lo, dev_hi), mean),
+            .groups = "drop") %>%
+  mutate(across(c(outside, dev_lo, dev_hi), ~ fp(.x, 3)),
+         slope = f2(slope)) %>%
+  knitr::kable()
+```
+
+```{r}
+#| label: tbl-detect
+#| tbl-cap: "Share of replications in which I1 had the largest share outside the band, or the lowest slope, among the nine items (chance .11)."
+det %>%
+  mutate(across(c(top_outside, min_slope), ~ fp(.x))) %>%
+  knitr::kable()
+```
+
+```{r}
+#| label: tbl-mfrm
+#| tbl-cap: "Many-facet vignette fit, by rater and event."
+ex_tab %>%
+  mutate(outside = fp(outside), slope = f2(slope)) %>%
+  pivot_wider(names_from = mode, values_from = c(slope, outside)) %>%
+  knitr::kable()
+```
+
+```{r}
+#| label: tbl-pcm
+#| tbl-cap: "PCM vignette fit (PHQ-9), by item. Mean over the three events."
+pcm_tab %>%
+  group_by(item, mode) %>%
+  summarise(outside = fp(mean(outside)), slope = f2(mean(slope)),
+            .groups = "drop") %>%
+  pivot_wider(names_from = mode, values_from = c(slope, outside)) %>%
+  knitr::kable()
+```
+
+```{r}
+#| label: tbl-hpcm
+#| tbl-cap: "Hurdle PCM and PCM on the same PHQ-9 data, pooled over items. PCM events are labelled from 2 since its response is coded from 1, the cuts are the same."
+hp_tab %>%
+  mutate(outside = fp(outside), slope = f2(slope)) %>%
+  knitr::kable()
+```
+
+## References

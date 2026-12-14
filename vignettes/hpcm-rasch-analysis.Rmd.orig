@@ -545,4 +545,34 @@ Pareto k values are above 0.7, so the approximation is reliable. The gain
 holds for every item, and is largest for `q1` and smallest for `q9`, the
 item most people do not report at all.
 
+PAV-adjusted calibration plots [@sailynoja_recommendations_2025] show
+where the predictions differ. Both models predict the same events,
+"response in category k or higher", so their curves can be compared
+directly. The PCM's events are labelled from 2, since its response is
+coded from 1. `by = "pooled"` puts all items in one panel per event. The
+predictions are leave-one-out (LOO) predictions, the default.
+
+```{r calibration-pcm, eval = EVAL, fig.height = 3.6, fig.cap = "PAV-adjusted calibration, partial credit model, all items pooled"}
+plot_calibration(fit_pcm, by = "pooled", ndraws_use = 500, ncol = 3)
+```
+
+```{r calibration-hpcm, eval = EVAL, fig.height = 3.6, fig.cap = "PAV-adjusted calibration, hurdle partial credit model, all items pooled"}
+plot_calibration_hpcm(fit_hpcm, by = "pooled", ndraws_use = 500, ncol = 3)
+```
+
+The PCM's curve for the highest event is below the diagonal at high
+predictions: the PCM predicts the highest category too often for persons
+it places high. Its curve for the lowest event, any symptom reported, is
+above the diagonal in the middle. The hurdle model's curves are close to
+the diagonal and mostly inside the band, and the highest event is only
+slightly below it. The first event checks the hurdle submodel, and the
+higher events check the two submodels together. `by = "item"` (the
+default) gives the same check for each item.
+
+With in-sample predictions (`loo = FALSE`), both models' curves were
+steeper than the diagonal and many points were outside the band. In-sample
+predictions use each response to estimate its own person's location. With
+9 responses per person, and two locations per person in the hurdle model,
+this makes both models look miscalibrated.
+
 ## References

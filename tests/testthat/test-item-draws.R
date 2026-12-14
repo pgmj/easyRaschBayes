@@ -59,6 +59,32 @@ test_that("dichotomous fixed items, with and without an intercept", {
   expect_equal(c(tau1$I1[1, 1], tau1$I2[1, 1]), c(-0.3, 0.4))
 })
 
+test_that("item effect columns are matched by exact name (review 4, F8)", {
+  # y ~ 0 + item + item_order: b_item_order is not an item effect
+  nm <- c("b_itemI1", "b_itemI2", "b_itemI3", "b_item_order")
+  eff <- .item_effect_cols(nm, c("I1", "I2", "I3"), "item")
+  expect_equal(eff$type, "fixed")
+  expect_equal(eff$cols, c("b_itemI1", "b_itemI2", "b_itemI3"))
+  # y ~ 1 + item + item_order: treatment contrasts, k - 1 coefficients
+  nm1 <- c("b_Intercept", "b_itemI2", "b_itemI3", "b_item_order")
+  eff1 <- .item_effect_cols(nm1, c("I1", "I2", "I3"), "item",
+                            other_vars = c("y", "item", "item_order", "id"))
+  expect_equal(eff1$type, "contrast")
+  expect_equal(eff1$cols, c("b_itemI2", "b_itemI3"))
+  # Random items, and no item effects at all
+  expect_equal(.item_effect_cols(c("r_item[I1,Intercept]", "r_item[I2,Intercept]"),
+                                 c("I1", "I2"), "item")$type, "random")
+  expect_null(.item_effect_cols(c("b_Intercept", "b_item_order"),
+                                c("I1", "I2", "I3"), "item",
+                                other_vars = c("item", "item_order")))
+  # .item_effect_draws() gives the same matrix as before the split
+  d1 <- data.frame(b_Intercept = rep(0.3, n), b_itemI2 = rep(-0.7, n),
+                   b_itemI3 = rep(0.2, n), b_item_order = rep(9, n))
+  m <- .item_effect_draws(d1, c("I1", "I2", "I3"), "item",
+                          other_vars = c("item", "item_order"))
+  expect_equal(unname(m[1, ]), c(0, -0.7, 0.2))
+})
+
 test_that("eigenvector alignment follows strong loadings, not sign counts", {
   set.seed(4)
   k <- 12

@@ -322,6 +322,44 @@ flatter than the model curve, above it in the middle and below it at the
 top, which is what underfit looks like. `q2` and `q4` are slightly steeper
 than the curve.
 
+### Calibration of the response categories
+
+`plot_calibration()` checks the predicted probabilities of the events
+"response in category k or higher", one panel per item and event
+[@sailynoja_recommendations_2025]. The observed 0/1 events are smoothed
+against the predicted probabilities with isotonic regression (PAV), which
+gives the conditional event probability. A calibrated item gives a curve
+close to the diagonal. The grey band shows where the curves of data
+simulated from the model fall.
+
+By default the predictions are leave-one-out (LOO) predictions. In-sample
+predictions use each response in the estimate of its own person's
+location, and in simulations they made correct models look miscalibrated
+(curves steeper than the diagonal), while an item with low discrimination
+looked best. With LOO the curves of correct models were close to the
+diagonal. See `?plot_calibration` for the numbers.
+
+```{r calibration, eval = EVAL, fig.height = 11, fig.cap = "PAV-adjusted calibration of the response category events, LOO predictions"}
+plot_calibration(fit_pcm, ndraws_use = 500)
+```
+
+A curve flatter than the diagonal means that the model's predictions are
+too extreme for that event, as for an item that discriminates less than
+the model assumes. A curve steeper than the diagonal means the opposite.
+The curves of `q8` and `q9` are below the diagonal at high predictions for
+the two upper events, so persons with high locations use the top
+categories of these items less often than predicted. `q3` is above the
+diagonal at low predictions for the lowest event. These three items are
+the ones that underfit by infit. The curves of `q2` and `q4` are steeper
+than the diagonal for the lowest event, which agrees with their overfit.
+As with infit, misfit is relative: items that discriminate less make the
+others look steeper.
+
+`by = "pooled"` gives one panel per event with all items together, and
+`output = "data"` returns the curves, the band and the share of responses
+outside it. The band is pointwise, so some points of a correct model fall
+outside it. Read the shape of the curve rather than single points.
+
 ### Residual PCA
 
 `plot_residual_pca()` runs a principal components analysis of the

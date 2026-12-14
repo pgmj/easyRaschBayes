@@ -88,3 +88,89 @@ test_that("dichotomous slope DIF finds the group coefficient by prefix", {
   expect_equal(unname(colMeans(res$draws_mat)), c(0.4, -0.4))
   expect_equal(unique(res$impact), -0.3)
 })
+
+test_that("anchor items move DIF and impact per draw and keep their sum", {
+  set.seed(1)
+  n_draws <- 40
+  # Uniform DIF: items A and B have DIF 0.6, C-E none, true impact 0.2.
+  # Centred on all items the mean DIF (0.24) moves into the impact.
+  truth <- c(A = 0.6, B = 0.6, C = 0, D = 0, E = 0)
+  noise <- matrix(rnorm(n_draws * 5, sd = 0.05), n_draws)
+  centred <- sweep(noise, 2, truth - mean(truth), "+")
+  colnames(centred) <- names(truth)
+  impact <- 0.2 + mean(truth) + rnorm(n_draws, sd = 0.05)
+  res <- .apply_dif_anchor(centred, impact, names(truth), c("C", "D", "E"))
+  # impact + DIF is unchanged in every draw
+  expect_equal(res$draws_mat + res$impact, centred + impact)
+  # anchor items average zero in every draw
+  expect_equal(rowMeans(res$draws_mat[, c("C", "D", "E")]), rep(0, n_draws))
+  est <- colMeans(res$draws_mat)
+  expect_equal(unname(est[c("A", "B")]), c(0.6, 0.6), tolerance = 0.05)
+  expect_equal(mean(res$impact), 0.2, tolerance = 0.05)
+})
+
+test_that("a single anchor item gets exact zeros and the flag Anchor fits", {
+  m <- matrix(c(0.1, 0.3, -0.2, 0.15, 0.25, -0.1), ncol = 3, byrow = TRUE,
+              dimnames = list(NULL, c("A", "B", "C")))
+  res <- .apply_dif_anchor(m, c(0, 0), colnames(m), "B")
+  expect_identical(unname(res$draws_mat[, "B"]), c(0, 0))
+  expect_equal(res$impact, c(0.3, 0.25))
+  s <- .summarise_dif_draws(res$draws_mat, prob = 0.95, rope = 0.5)
+  expect_equal(s$sd[2], 0)
+})
+
+test_that("threshold-level anchors use each anchor item's mean threshold DIF", {
+  tau <- matrix(c(-1, 0.5, -0.5, 1, 0, 1.5), ncol = 2, byrow = TRUE)
+  dif_raw <- matrix(0, 3, 2)
+  dif_raw[2, ] <- 0.9          # item b harder for the focal group
+  d <- make_threshold_draws(tau, impact = 0.6, dif_raw = dif_raw)
+  res <- .extract_dif_threshold(d, c("a", "b", "c"))
+  anc <- .apply_dif_anchor(res$draws_mat, res$impact, res$labels$item,
+                           c("a", "c"))
+  est <- colMeans(anc$draws_mat)
+  expect_equal(unname(est[res$labels$item == "b"]), c(-0.9, -0.9))
+  expect_equal(unname(est[res$labels$item != "b"]), rep(0, 4))
+  expect_equal(unique(anc$impact), 0.6)
+})
+
+test_that("spacing contrasts are anchor-free and signed focal minus reference", {
+  tau <- matrix(c(-1, 0, 1, -0.5, 0.5, 1.5), ncol = 3, byrow = TRUE)
+  dif_raw <- matrix(0, 2, 3)
+  # Item 2: focal thresholds spread out, distance 1-2 grows by 0.4,
+  # distance 2-3 grows by 0.2, plus a uniform shift that must cancel
+  dif_raw[2, ] <- c(-0.2, 0.2, 0.4) + 0.7
+  d <- make_threshold_draws(tau, impact = 0.5, dif_raw = dif_raw)
+  res <- .extract_dif_threshold(d, c("x", "y"))
+  expect_equal(res$spacing_labels$item, c("x", "x", "y", "y"))
+  expect_equal(res$spacing_labels$thresholds, c("1-2", "2-3", "1-2", "2-3"))
+  est <- unname(colMeans(res$spacing_draws))
+  expect_equal(est, c(0, 0, 0.4, 0.2))
+})
+
+test_that("items with uneven categories give no spacing contrasts", {
+  tau <- matrix(c(-1, 0, 1, -0.5, 0.5, 1.5), ncol = 3, byrow = TRUE)
+  d <- make_threshold_draws(tau, impact = 0, dif_raw = matrix(0, 2, 3))
+  d[["b_Intercept[i2g2,3]"]] <- NULL
+  expect_warning(res <- .extract_dif_threshold(d, c("x", "y")),
+                 "left out of the spacing")
+  expect_equal(res$spacing_labels$item, c("x", "x"))
+  expect_equal(res$spacing_labels$thresholds, c("1-2", "2-3"))
+})
+
+test_that("items with one threshold give no spacing contrasts", {
+  tau <- matrix(c(-1, 0.5), ncol = 1)
+  d <- make_threshold_draws(tau, impact = 0, dif_raw = matrix(0, 2, 1))
+  res <- .extract_dif_threshold(d, c("x", "y"))
+  expect_null(res$spacing_draws)
+})
+
+test_that("DIF summaries flag by interval and ROPE", {
+  set.seed(2)
+  m <- cbind(big = rnorm(400, 1.2, 0.1), small = rnorm(400, 0.2, 0.05),
+             zero = rnorm(400, 0, 0.05), wide = rnorm(400, 0.3, 0.5))
+  s <- .summarise_dif_draws(m, prob = 0.95, rope = 0.5)
+  expect_equal(s$flag, c("DIF detected", "DIF likely", "Negligible",
+                         "Inconclusive"))
+  s0 <- .summarise_dif_draws(m, prob = 0.95, rope = 0)
+  expect_true(all(is.na(s0$rope_pct)))
+})

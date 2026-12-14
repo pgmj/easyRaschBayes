@@ -11,6 +11,7 @@ dif_statistic(
   person_var = id,
   data = NULL,
   dif_type = c("uniform", "non-uniform"),
+  anchor_items = NULL,
   prob = 0.95,
   rope = 0.5,
   refit = TRUE,
@@ -49,6 +50,16 @@ thresholds per item and computes per-threshold DIF effects
 as the difference between groups. Ignored for dichotomous
 models.}
 
+\item{anchor_items}{Optional character vector of item names whose DIF
+is set to average zero. \code{NULL} (the default) defines DIF
+relative to the average item, through the model's random-effect
+distribution in the dichotomous and uniform models and exactly in
+the non-uniform model. Naming all items therefore differs from
+\code{NULL} in the dichotomous and uniform models: it sets their
+sample mean DIF to exactly zero. The anchor is applied to the
+posterior draws after fitting, so it does not change the fitted
+model. See Identification in Details.}
+
 \item{prob}{Numeric in \eqn{(0, 1)}. Width of the credible
 intervals. Default is 0.95.}
 
@@ -78,14 +89,33 @@ non-uniform DIF) containing: \code{item}, optionally
 \code{dif_lower}, \code{dif_upper} (credible interval),
 \code{dif_sd} (posterior SD), \code{pd} (probability of
 direction), \code{rope_percentage} (proportion inside ROPE),
-and \code{flag} (classification). Positive DIF means the
+\code{flag} (classification) and \code{anchor} (whether the
+item is in \code{anchor_items}). Positive DIF means the
 item (or threshold) is easier for the focal group than the
-model implies given the impact.}
+model implies given the impact. A single anchor item with
+uniform or dichotomous DIF has DIF zero by definition and the
+flag \code{"Anchor"}.}
 \item{impact}{A one-row \code{\link[tibble]{tibble}} with the
 posterior mean, SD and credible interval of the difference in
 latent means, focal minus reference group, in logits.}
+\item{spacing}{For \code{dif_type = "non-uniform"}, a
+\code{\link[tibble]{tibble}} with one row per pair of adjacent
+thresholds of each item: \code{item}, \code{thresholds} (e.g.
+\code{"1-2"}), \code{estimate}, \code{sd}, \code{lower},
+\code{upper}, \code{pd}, \code{rope_percentage} and \code{flag}.
+The estimate is the distance between the two thresholds in the
+focal group minus the same distance in the reference group, so
+positive means the focal group's thresholds are further apart.
+It does not depend on the anchor. Items with one threshold, and
+items whose groups do not use the same response categories, have
+no rows. \code{NULL} for the other DIF types or when no item has
+rows.}
 \item{dif_draws}{A matrix of posterior draws for the DIF
 effects (draws × effects), for further analysis.}
+\item{spacing_draws}{The posterior draws behind \code{spacing},
+or \code{NULL}.}
+\item{anchor_items}{The anchor items used, or \code{NULL} for the
+mean of all items.}
 \item{dif_model}{The fitted DIF \code{brmsfit} object (if
 \code{refit = TRUE}), or \code{NULL}.}
 \item{dif_formula}{The \code{brmsformula} used for the DIF
@@ -155,13 +185,36 @@ with sign reversed, are the DIF.
 \strong{Identification.} DIF and a difference in latent means
 cannot be told apart without a constraint, since shifting every
 item for one group is the same as shifting that group's persons.
-Here DIF is defined relative to the average item: it is zero on
-average across items, by the random-effect distribution in the
-dichotomous and uniform models and exactly in the non-uniform
-model. One item with large DIF therefore pulls the other items'
-estimates slightly in the opposite direction, by about its DIF
-divided by the number of items. Interpret DIF as relative to the
-rest of the scale, not as absolute.
+The data identify only impact plus DIF for each item. By default DIF
+is defined relative to the average item: it is zero on average
+across items, by the random-effect distribution in the dichotomous
+and uniform models and exactly in the non-uniform model. The mean
+DIF of all items then becomes part of the impact. When several
+items have DIF in the same direction, this moves the DIF-free items
+in the other direction by that mean, and they can be flagged. With
+large samples the credible intervals are narrow enough for this to
+happen even when the shift is smaller than the ROPE, which gives
+the flag \code{"DIF likely"}. The same problem with the mean of all
+items as anchor is documented for frequentist DIF tests (Wang,
+2004).
+
+\code{anchor_items} defines DIF relative to the named items
+instead. In each posterior draw, the mean DIF of the anchor items
+(for threshold-level DIF, the mean over each item's thresholds) is
+subtracted from every DIF effect and added to the impact. This is
+valid when the anchor items are free of DIF, which the data cannot
+show. Anchor items can come from substantive knowledge or from an
+anchor selection on the same data, for example
+\code{easyRasch2::RMdifAnchor()}. With two or more anchor items,
+their own DIF estimates show how much they disagree with each
+other. Interpret DIF as relative to the anchor, not as absolute.
+
+\strong{Spacing.} For \code{dif_type = "non-uniform"}, the element
+\code{spacing} compares the distances between adjacent thresholds
+across groups. A common shift of all of an item's thresholds cancels
+in these differences, so they need no anchor and are not affected by
+impact. A spacing difference means that the groups use the response
+categories of the item differently.
 
 \strong{Sign.} For every DIF type, positive DIF means the item or
 threshold is easier for the focal group (the second factor level)
@@ -258,6 +311,11 @@ in Psychological Science}, \emph{1}(2), 270--280.
 Bürkner, P.-C. (2021). Bayesian Item Response Modeling in R with
 brms and Stan. \emph{Journal of Statistical Software}, \emph{100},
 1--54. \doi{10.18637/jss.v100.i05}
+
+Wang, W.-C. (2004). Effects of anchor item methods on the detection of
+differential item functioning within the family of Rasch models.
+\emph{The Journal of Experimental Education}, \emph{72}(3), 221--261.
+\doi{10.3200/JEXE.72.3.221-261}
 }
 \seealso{
 \code{\link{infit_statistic}} for item fit,

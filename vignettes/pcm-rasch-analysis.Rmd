@@ -371,6 +371,47 @@ flatter than the model curve, above it in the middle and below it at the
 top, which is what underfit looks like. `q2` and `q4` are slightly steeper
 than the curve.
 
+### Calibration of the response categories
+
+`plot_calibration()` checks the predicted probabilities of the events
+"response in category k or higher", one panel per item and event
+[@sailynoja_recommendations_2025]. The observed 0/1 events are smoothed
+against the predicted probabilities with isotonic regression (PAV), which
+gives the conditional event probability. A calibrated item gives a curve
+close to the diagonal. The grey band shows where the curves of data
+simulated from the model fall.
+
+By default the predictions are leave-one-out (LOO) predictions. In-sample
+predictions use each response in the estimate of its own person's
+location, and in simulations they made correct models look miscalibrated
+(curves steeper than the diagonal), while an item with low discrimination
+looked best. With LOO the curves of correct models were close to the
+diagonal. See `?plot_calibration` for the numbers.
+
+
+``` r
+plot_calibration(fit_pcm, ndraws_use = 500)
+#> Error in `plot_calibration()`:
+#> ! could not find function "plot_calibration"
+```
+
+A curve flatter than the diagonal means that the model's predictions are
+too extreme for that event, as for an item that discriminates less than
+the model assumes. A curve steeper than the diagonal means the opposite.
+The curves of `q8` and `q9` are below the diagonal at high predictions for
+the two upper events, so persons with high locations use the top
+categories of these items less often than predicted. `q3` is above the
+diagonal at low predictions for the lowest event. These three items are
+the ones that underfit by infit. The curves of `q2` and `q4` are steeper
+than the diagonal for the lowest event, which agrees with their overfit.
+As with infit, misfit is relative: items that discriminate less make the
+others look steeper.
+
+`by = "pooled"` gives one panel per event with all items together, and
+`output = "data"` returns the curves, the band and the share of responses
+outside it. The band is pointwise, so some points of a correct model fall
+outside it. Read the shape of the curve rather than single points.
+
 ### Residual PCA
 
 `plot_residual_pca()` runs a principal components analysis of the
@@ -390,8 +431,8 @@ pca$plot
 ```
 
 <div class="figure">
-<img src="figures/pcm-pca-1.png" alt="**Figure 5.** *Loadings on the first residual contrast and item locations*" width="100%" />
-<p class="caption">**Figure 5.** *Loadings on the first residual contrast and item locations*</p>
+<img src="figures/pcm-pca-1.png" alt="**Figure 6.** *Loadings on the first residual contrast and item locations*" width="100%" />
+<p class="caption">**Figure 6.** *Loadings on the first residual contrast and item locations*</p>
 </div>
 
 `ppp` in `pca$eigenvalue` is the proportion of draws where the observed
@@ -445,8 +486,8 @@ q3_results$plot
 ```
 
 <div class="figure">
-<img src="figures/pcm-q3-1.png" alt="**Figure 6.** *Q3 residual correlations*" width="100%" />
-<p class="caption">**Figure 6.** *Q3 residual correlations*</p>
+<img src="figures/pcm-q3-1.png" alt="**Figure 7.** *Q3 residual correlations*" width="100%" />
+<p class="caption">**Figure 7.** *Q3 residual correlations*</p>
 </div>
 
 In the plot, the grey distributions are the replicated Q3 and the points
@@ -487,8 +528,8 @@ plot_ipf(fit_pcm, theta_range = c(-5, 5))
 ```
 
 <div class="figure">
-<img src="figures/pcm-ipf-1.png" alt="**Figure 7.** *Item category probability functions*" width="100%" />
-<p class="caption">**Figure 7.** *Item category probability functions*</p>
+<img src="figures/pcm-ipf-1.png" alt="**Figure 8.** *Item category probability functions*" width="100%" />
+<p class="caption">**Figure 8.** *Item category probability functions*</p>
 </div>
 
 `item_parameters()` reports the thresholds, and whether they are in order:
@@ -588,8 +629,8 @@ dif$plot
 ```
 
 <div class="figure">
-<img src="figures/pcm-dif-1.png" alt="**Figure 8.** *DIF by gender*" width="100%" />
-<p class="caption">**Figure 8.** *DIF by gender*</p>
+<img src="figures/pcm-dif-1.png" alt="**Figure 9.** *DIF by gender*" width="100%" />
+<p class="caption">**Figure 9.** *DIF by gender*</p>
 </div>
 
 `rope = 0` reports the posteriors without a region of practical
@@ -607,8 +648,8 @@ plot_icc(fit_pcm, dif_var = gender, dif_data = df_pcm)
 ```
 
 <div class="figure">
-<img src="figures/pcm-dif-icc-1.png" alt="**Figure 9.** *Conditional ICCs by gender*" width="100%" />
-<p class="caption">**Figure 9.** *Conditional ICCs by gender*</p>
+<img src="figures/pcm-dif-icc-1.png" alt="**Figure 10.** *Conditional ICCs by gender*" width="100%" />
+<p class="caption">**Figure 10.** *Conditional ICCs by gender*</p>
 </div>
 
 The difference in latent means between men and women (impact) is small
@@ -641,8 +682,8 @@ plot_targeting(fit_pcm, category_labels = resp_labels)
 ```
 
 <div class="figure">
-<img src="figures/pcm-targeting-1.png" alt="**Figure 10.** *Person-item targeting*" width="100%" />
-<p class="caption">**Figure 10.** *Person-item targeting*</p>
+<img src="figures/pcm-targeting-1.png" alt="**Figure 11.** *Person-item targeting*" width="100%" />
+<p class="caption">**Figure 11.** *Person-item targeting*</p>
 </div>
 
 The person locations (mean 0.45, SD 1.23) overlap the thresholds well.
@@ -767,8 +808,8 @@ hist(ppar$person_estimates$eap, col = "lightblue", main = "",
 ```
 
 <div class="figure">
-<img src="figures/pcm-ppar-1.png" alt="**Figure 11.** *Distribution of person locations (EAP)*" width="100%" />
-<p class="caption">**Figure 11.** *Distribution of person locations (EAP)*</p>
+<img src="figures/pcm-ppar-1.png" alt="**Figure 12.** *Distribution of person locations (EAP)*" width="100%" />
+<p class="caption">**Figure 12.** *Distribution of person locations (EAP)*</p>
 </div>
 
 ## References

@@ -1,0 +1,419 @@
+2026-12-09 11:53:03 starting 1200 datasets (2 fits each) on 10 workers
+objc[19249]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19249]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19251]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19251]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19250]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19250]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19566]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19566]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19257]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19257]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19256]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19256]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19255]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19255]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19747]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19747]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19826]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19826]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19252]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19252]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[20135]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[20135]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[20269]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[20269]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19253]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19253]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19254]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19254]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19841]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19841]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19258]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19258]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21030]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21030]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[20824]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[20824]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21107]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21107]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21208]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21208]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19850]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19850]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19524]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19524]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[19561]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[19561]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[20045]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[20045]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21444]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21444]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21445]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21445]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21252]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21252]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21548]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21548]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21991]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21991]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22088]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22088]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21327]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21327]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22203]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22203]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[20900]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[20900]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[20928]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[20928]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21425]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21425]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22511]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22511]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[20933]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[20933]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22587]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22587]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22292]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22292]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22804]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22804]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22306]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22306]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21646]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21646]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[23085]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[23085]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[23209]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[23209]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[23264]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[23264]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21897]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21897]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[23525]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[23525]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22429]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22429]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[21972]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[21972]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[23269]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[23269]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[23735]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[23735]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[23271]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[23271]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24111]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24111]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[23906]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[23906]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24191]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24191]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24321]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24321]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[23451]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[23451]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22967]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22967]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[22987]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[22987]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24560]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24560]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24544]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24544]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24633]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24633]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24348]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24348]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25116]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25116]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25154]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25154]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24454]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24454]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[23981]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[23981]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25326]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25326]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24462]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24462]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24061]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24061]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25614]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25614]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24092]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24092]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25733]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25733]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25780]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25780]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25361]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25361]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[26204]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[26204]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[24711]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[24711]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[26526]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[26526]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25464]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25464]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[27624]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[27624]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25007]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25007]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25032]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25032]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[25560]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[25560]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28105]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28105]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28121]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28121]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[27734]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[27734]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28304]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28304]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28662]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28662]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28675]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28675]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[26047]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[26047]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[27928]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[27928]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28871]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28871]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[26118]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[26118]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28054]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28054]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29079]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29079]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[26194]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[26194]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28876]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28876]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29278]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29278]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28319]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28319]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29474]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29474]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29762]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29762]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29032]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29032]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29933]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29933]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28514]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28514]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29934]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29934]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[28598]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[28598]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29072]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29072]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30168]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30168]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30159]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30159]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30202]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30202]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29944]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29944]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30701]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30701]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29493]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29493]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30765]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30765]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30931]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30931]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29588]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29588]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[29621]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[29621]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30076]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30076]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30153]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30153]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[31298]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[31298]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[31346]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[31346]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[31326]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[31326]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30959]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30959]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30417]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30417]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[31829]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[31829]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30984]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30984]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[31833]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[31833]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[31995]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[31995]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30617]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30617]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[30636]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[30636]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[31222]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[31222]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[32391]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[32391]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[32476]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[32476]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[32008]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[32008]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[32451]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[32451]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33005]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33005]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33022]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33022]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[31592]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[31592]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[32013]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[32013]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33203]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33203]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[31723]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[31723]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[32079]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[32079]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[31824]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[31824]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33456]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33456]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33247]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33247]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33619]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33619]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33625]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33625]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34077]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34077]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34078]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34078]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[32834]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[32834]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34266]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34266]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33307]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33307]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[32879]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[32879]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[32952]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[32952]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33428]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33428]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34544]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34544]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34508]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34508]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34294]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34294]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34647]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34647]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[35161]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[35161]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33768]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33768]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[35187]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[35187]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34392]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34392]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[35400]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[35400]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[33893]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[33893]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34005]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34005]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34492]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34492]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[35766]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[35766]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[35795]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[35795]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[35486]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[35486]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[35887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[35887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34652]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34652]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36425]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36425]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36423]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36423]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36446]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36446]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[35535]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[35535]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[34958]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[34958]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[35045]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[35045]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36715]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36715]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[35759]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[35759]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36927]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36927]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36957]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36957]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36615]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36615]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[37409]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[37409]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[37419]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[37419]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36617]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36617]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36106]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36106]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[37579]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[37579]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36271]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36271]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36686]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36686]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[36316]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[36316]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[37835]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[37835]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[38024]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[38024]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[37593]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[37593]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[38146]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[38146]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[38585]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[38585]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[37206]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[37206]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[38690]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[38690]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[38793]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[38793]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[37247]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[37247]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[37685]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[37685]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[37695]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[37695]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[37366]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[37366]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[39049]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[39049]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[39196]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[39196]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[39221]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[39221]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[38168]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[38168]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+objc[38887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
+objc[38887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.

@@ -88,16 +88,34 @@
 # random item intercepts or fixed item effects. NULL if the model has none.
 # other_vars: names of the model's variables (names(model$data)), so that
 # coefficients of a variable whose name starts with item_name (rater_exp
-# for rater) are not taken for this factor's in the error check below.
+# for rater) are not taken for this factor's in the error check of
+# .item_effect_cols().
 .item_effect_draws <- function(draws, item_levels, item_name,
                                other_vars = NULL) {
-  nm <- names(draws)
+  eff <- .item_effect_cols(names(draws), item_levels, item_name, other_vars)
+  if (is.null(eff)) return(NULL)
+  m <- as.matrix(draws[, eff$cols, drop = FALSE])
+  if (eff$type == "contrast") m <- m %*% t(eff$contrasts)
+  m
+}
+
+# Parameter names of the item effects, matched by exact name. Returns NULL
+# if the model has none, otherwise a list with
+#   type:      "random" (r_item[level,Intercept]), "fixed" (one b_ per
+#              item, no intercept) or "contrast" (k - 1 b_ coefficients
+#              with an intercept)
+#   cols:      the parameter names, in item or contrast-column order
+#   contrasts: for type "contrast", the k x (k - 1) contrast matrix, so
+#              that item effects = draws[, cols] %*% t(contrasts)
+# Used by .item_effect_draws(), and by posterior_to_prior() and
+# item_parameters() to detect fixed item effects without prefix matching.
+.item_effect_cols <- function(nm, item_levels, item_name, other_vars = NULL) {
   re_pat <- paste0("^r_", item_name, "\\[(.+),Intercept\\]$")
   re_cols <- grep(re_pat, nm, value = TRUE)
   if (length(re_cols)) {
     .check_label_map(sub(re_pat, "\\1", re_cols), item_levels,
                      "item random effects")
-    return(as.matrix(draws[, re_cols, drop = FALSE]))
+    return(list(type = "random", cols = re_cols, contrasts = NULL))
   }
   # Fixed effects are matched by their exact names, which brms builds from
   # the model matrix column names (variable name + level or contrast
@@ -107,7 +125,7 @@
   fe_k <- paste0("b_", .brms_rename(paste0(item_name, item_levels)))
   if (all(fe_k %in% nm)) {
     # No intercept: one coefficient per item
-    return(as.matrix(draws[, fe_k, drop = FALSE]))
+    return(list(type = "fixed", cols = fe_k, contrasts = NULL))
   }
   # With an intercept: item effects = coefficients x t(contrasts), for
   # each candidate contrast matrix whose column names match.
@@ -118,7 +136,7 @@
     fe_k1 <- paste0("b_", .brms_rename(paste0(item_name, cn)))
     if (ncol(cm) == k - 1L && all(fe_k1 %in% nm)) {
       matched <- c(matched,
-                   list(as.matrix(draws[, fe_k1, drop = FALSE]) %*% t(cm)))
+                   list(list(type = "contrast", cols = fe_k1, contrasts = cm)))
     }
   }
   if (length(matched) == 1L) return(matched[[1L]])
