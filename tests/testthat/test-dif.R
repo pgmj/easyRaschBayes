@@ -51,42 +51,35 @@ test_that("threshold DIF warns on uneven categories and stops on a missing group
   expect_error(.extract_dif_threshold(d2, c("x", "y")), "no responses in one")
 })
 
-test_that("slope DIF uses ranef labels, the fixed group effect and stops on gaps", {
-  n_draws <- 20
-  re <- array(NA_real_, dim = c(n_draws, 3, 1),
-              dimnames = list(NULL, c("Item 1", "Item 2", "Item 3"), "difgroup"))
-  re[, , 1] <- rep(c(0.2, -0.5, 0.3), each = n_draws)
-  fe <- cbind("Intercept[1]" = 0, "Intercept[2]" = 1, difgroup = rep(0.7, n_draws))
-  local_mocked_bindings(
-    ranef = function(object, summary = TRUE, ...) list(item = re),
-    fixef = function(object, summary = TRUE, ...) fe,
-    .package = "brms"
-  )
-  res <- .extract_dif_slopes(NULL, c("Item 2", "Item 1", "Item 3"), "item",
-                             fixed_coef = "difgroup", exact = TRUE)
-  expect_equal(colnames(res$draws_mat), c("Item 2", "Item 1", "Item 3"))
-  expect_equal(unname(colMeans(res$draws_mat)), c(-0.5, 0.2, 0.3))
-  expect_equal(unique(res$impact), 0.7)
-  expect_error(.extract_dif_slopes(NULL, c("Item 1", "Item 9"), "item",
-                                   fixed_coef = "difgroup", exact = TRUE),
-               "not found for item")
+test_that("the sum-to-zero basis is orthonormal and orthogonal to ones", {
+  for (k in c(2, 3, 9)) {
+    b <- .stz_basis(k)
+    expect_equal(dim(b), c(k, k - 1))
+    expect_equal(crossprod(b), diag(k - 1))
+    expect_equal(colSums(b), rep(0, k - 1))
+  }
 })
 
-test_that("dichotomous slope DIF finds the group coefficient by prefix", {
-  n_draws <- 10
-  re <- array(0, dim = c(n_draws, 2, 2),
-              dimnames = list(NULL, c("I1", "I2"), c("Intercept", "genderM")))
-  re[, , "genderM"] <- rep(c(0.4, -0.4), each = n_draws)
-  fe <- cbind(Intercept = 0, genderM = rep(-0.3, n_draws))
+test_that("fixed DIF maps the contrasts to centred item DIF in item order", {
+  n_draws <- 20
+  truth <- c(0.2, -0.5, 0.3)              # sums to zero
+  b <- .stz_basis(3)
+  beta <- drop(crossprod(b, truth))       # truth = b %*% beta
+  fe <- cbind("Intercept[1]" = 0, "Intercept[2]" = 1,
+              difgroup = rep(0.7, n_draws),
+              difc1 = beta[1], difc2 = beta[2])
   local_mocked_bindings(
-    ranef = function(object, summary = TRUE, ...) list(item = re),
     fixef = function(object, summary = TRUE, ...) fe,
     .package = "brms"
   )
-  res <- .extract_dif_slopes(NULL, c("I1", "I2"), "item",
-                             fixed_coef = "gender", exact = FALSE)
-  expect_equal(unname(colMeans(res$draws_mat)), c(0.4, -0.4))
-  expect_equal(unique(res$impact), -0.3)
+  res <- .extract_dif_fixed(NULL, c("Item 2", "Item 1", "Item 3"),
+                            c("difc1", "difc2"), b, "difgroup")
+  expect_equal(colnames(res$draws_mat), c("Item 2", "Item 1", "Item 3"))
+  expect_equal(unname(colMeans(res$draws_mat)), truth)
+  expect_equal(unique(res$impact), 0.7)
+  expect_error(.extract_dif_fixed(NULL, c("a", "b"), "difc9", .stz_basis(2),
+                                  "difgroup"),
+               "Could not find")
 })
 
 test_that("anchor items move DIF and impact per draw and keep their sum", {
@@ -173,4 +166,286 @@ test_that("DIF summaries flag by interval and ROPE", {
                          "Inconclusive"))
   s0 <- .summarise_dif_draws(m, prob = 0.95, rope = 0)
   expect_true(all(is.na(s0$rope_pct)))
+})
+
+test_that("the Gini index matches its definition, by row too", {
+  x <- c(0, 0, 0, 1)
+  # sum_ab |x_a - x_b| / (2 k sum x)
+  pair <- function(x) sum(abs(outer(x, x, "-"))) / (2 * length(x) * sum(x))
+  expect_equal(.gini_index(x), pair(x))
+  expect_true(is.na(.gini_index(c(0, 0, 0))))
+  set.seed(2)
+  m <- matrix(abs(rnorm(40)), 8)
+  expect_equal(.gini_rows(m), apply(m, 1, .gini_index))
+})
+
+test_that("the Gini criterion picks a DIF-free item and counts picks per draw", {
+  set.seed(3)
+  n_draws <- 200
+  truth <- c(A = 0.8, B = 0.8, C = 0, D = 0, E = 0, F = 0)
+  d <- sweep(matrix(rnorm(n_draws * 6, sd = 0.05), n_draws), 2, truth, "+")
+  colnames(d) <- names(truth)
+  crit <- .gini_criterion_table(d)
+  expect_equal(crit$item, names(truth))
+  expect_true(crit$item[which.max(crit$gini)] %in% c("C", "D", "E", "F"))
+  expect_equal(sum(crit$gini_pick_percentage), 100)
+  expect_equal(sum(crit$gini_pick_percentage[1:2]), 0)
+  # A common shift does not change the criterion
+  expect_equal(.gini_criterion_table(d + 5)$gini, crit$gini)
+  p <- .gini_criterion_plot(crit, anchor_item = "C", group_levels = c("r", "f"))
+  expect_s3_class(p, "ggplot")
+})
+
+test_that("item mean draws average each item's thresholds", {
+  m <- matrix(1:8, 2, dimnames = list(NULL, c("a_t1", "a_t2", "b_t1", "b_t2")))
+  out <- .item_mean_draws(m, c("a", "a", "b", "b"), c("a", "b"))
+  expect_equal(unname(out[, "a"]), c(2, 3))
+  expect_equal(unname(out[, "b"]), c(6, 7))
+})
+
+# A brmsfit stand-in with what dif_statistic() reads before fitting.
+fake_fit <- function(formula, family) {
+  structure(list(formula = brms::bf(formula, family = family), family = family),
+            class = "brmsfit")
+}
+
+test_that("uniform DIF uses item x group effects and the 2-item rule applies", {
+  df <- expand.grid(id = 1:20, item = c("q1", "q2", "q3"))
+  df$gender <- rep(c("F", "M"), length.out = nrow(df))
+  df$response <- 1 + (seq_len(nrow(df)) %% 3)
+  fit <- fake_fit(response | thres(gr = item) ~ 1 + (1 | id), brms::acat())
+  expect_message(
+    res <- dif_statistic(fit, gender, data = df, refit = FALSE),
+    "not fitted"
+  )
+  f <- deparse(res$dif_formula$formula, width.cutoff = 500)
+  expect_match(f, "difgroup + difc1 + difc2", fixed = TRUE)
+  expect_false(grepl("difc3", f))
+  expect_equal(res$anchor, "gini")
+  expect_message(
+    dif_statistic(fit, gender, data = df[df$item != "q3", ], refit = FALSE),
+    "at least three items"
+  )
+  expect_equal(
+    suppressMessages(dif_statistic(fit, gender, data = df,
+                                   anchor_items = "q2", refit = FALSE))$anchor,
+    "items"
+  )
+  expect_error(
+    dif_statistic(fit, gender, data = df[!(df$item == "q2" & df$gender == "M"), ],
+                  refit = FALSE),
+    "no responses in one of the groups"
+  )
+})
+
+test_that("dichotomous DIF keeps the baseline terms and adds the effects", {
+  df <- expand.grid(id = 1:10, item = c("a", "b", "c"))
+  df$grp <- rep(c("x", "y"), length.out = nrow(df))
+  df$response <- seq_len(nrow(df)) %% 2
+  fit <- fake_fit(response ~ 1 + (1 | item) + (1 | id), brms::bernoulli())
+  res <- suppressMessages(dif_statistic(fit, grp, data = df, refit = FALSE))
+  f <- deparse(res$dif_formula$formula, width.cutoff = 500)
+  expect_match(f, "(1 | item) + (1 | id) + difgroup + difc1 + difc2", fixed = TRUE)
+})
+
+# A dif_statistic()-like result from synthetic draws, built with the same
+# internal step that dif_statistic() uses after fitting.
+make_dif_result <- function(draws, impact, labels, items, anchor = "gini",
+                            anchor_items = NULL) {
+  fin <- .dif_finish(draws, impact, labels, NULL, NULL, items, anchor,
+                     anchor_items, prob = 0.95, rope = 0.5,
+                     group_levels = c("ref", "foc"), dif_type = "uniform")
+  c(fin, list(dif_model = NULL, dif_formula = NULL, baseline_model = NULL))
+}
+
+test_that("dif_reanchor() matches anchoring from the start, for any start", {
+  set.seed(4)
+  n_draws <- 200
+  truth <- c(A = 0.8, B = 0.8, C = 0, D = 0.02, E = 0, F = 0)
+  d <- sweep(matrix(rnorm(n_draws * 6, sd = 0.1), n_draws), 2, truth, "+")
+  colnames(d) <- names(truth)
+  imp <- 0.3 + rnorm(n_draws, sd = 0.1)
+  labs <- data.frame(item = names(truth), stringsAsFactors = FALSE)
+  direct <- make_dif_result(d, imp, labs, names(truth), "items", c("C", "E"))
+  for (start in list(list("gini", NULL), list("mean", NULL),
+                     list("items", "A"))) {
+    res0 <- make_dif_result(d, imp, labs, names(truth), start[[1]], start[[2]])
+    re <- dif_reanchor(res0, anchor_items = c("C", "E"))
+    expect_equal(re$dif_draws, direct$dif_draws)
+    expect_equal(re$impact_draws, direct$impact_draws)
+    expect_equal(re$summary, direct$summary)
+    expect_equal(re$anchor, "items")
+    expect_equal(re$anchor_items, c("C", "E"))
+  }
+  # Back to Gini gives the original Gini result
+  g0 <- make_dif_result(d, imp, labs, names(truth))
+  g1 <- dif_reanchor(dif_reanchor(g0, anchor = "mean"), anchor = "gini")
+  expect_equal(g1$summary, g0$summary)
+  expect_equal(g1$anchor_items, g0$anchor_items)
+  # impact + DIF is unchanged per draw
+  expect_equal(re$dif_draws + re$impact_draws, d + imp)
+  # prob and rope default to the original values and can be changed
+  expect_equal(dif_reanchor(g0, prob = 0.9)$settings$prob, 0.9)
+  expect_equal(dif_reanchor(g0)$settings$rope, 0.5)
+  expect_s3_class(re$plot, "ggplot")
+})
+
+test_that("dif_reanchor() keeps the original anchor by default", {
+  set.seed(6)
+  d <- matrix(rnorm(400, sd = 0.1), 100,
+              dimnames = list(NULL, c("a", "b", "c", "d")))
+  d[, "a"] <- d[, "a"] + 1
+  labs <- data.frame(item = colnames(d), stringsAsFactors = FALSE)
+  imp <- rnorm(100)
+  for (start in list(list("gini", NULL), list("mean", NULL),
+                     list("items", c("c", "d")))) {
+    res0 <- make_dif_result(d, imp, labs, colnames(d), start[[1]], start[[2]])
+    re <- dif_reanchor(res0, prob = 0.9)
+    expect_equal(re$anchor, res0$anchor)
+    expect_equal(re$anchor_items, res0$anchor_items)
+    expect_equal(re$dif_draws, res0$dif_draws)
+    expect_equal(re$settings$prob, 0.9)
+  }
+})
+
+test_that("the Gini anchor falls back to the mean when no item has a Gini value", {
+  d <- matrix(0, 10, 3, dimnames = list(NULL, c("a", "b", "c")))
+  labs <- data.frame(item = c("a", "b", "c"), stringsAsFactors = FALSE)
+  expect_message(
+    res <- make_dif_result(d, rep(0.5, 10), labs, c("a", "b", "c")),
+    "could not be computed"
+  )
+  expect_equal(res$anchor, "mean")
+  expect_null(res$anchor_plot)
+  expect_false(anyNA(res$dif_draws))
+  expect_false(anyNA(res$impact_draws))
+})
+
+test_that("dif_statistic() drops NA items and needs observed responses per group", {
+  df <- expand.grid(id = 1:20, item = c("q1", "q2", "q3"),
+                    stringsAsFactors = FALSE)
+  df$gender <- rep(c("F", "M"), length.out = nrow(df))
+  df$response <- 1 + (seq_len(nrow(df)) %% 3)
+  fit <- fake_fit(response | thres(gr = item) ~ 1 + (1 | id), brms::acat())
+  # NA item labels do not become an item
+  df_na <- df
+  df_na$item[1:4] <- NA
+  res <- suppressMessages(dif_statistic(fit, gender, data = df_na,
+                                        refit = FALSE))
+  f <- deparse(res$dif_formula$formula, width.cutoff = 500)
+  expect_match(f, "difgroup + difc1 + difc2", fixed = TRUE)
+  expect_false(grepl("difc3", f))
+  expect_false(anyNA(res$dif_data$item))
+  # Rows present but responses missing in one group count as no responses
+  df_miss <- df
+  df_miss$response[df_miss$item == "q2" & df_miss$gender == "M"] <- NA
+  expect_error(
+    suppressMessages(dif_statistic(fit, gender, data = df_miss,
+                                   refit = FALSE)),
+    "no responses in one of the groups"
+  )
+  # One item: the error comes without the anchor fallback message
+  expect_error(
+    expect_no_message(
+      dif_statistic(fit, gender, data = df[df$item == "q1", ], refit = FALSE)
+    ),
+    "at least two items"
+  )
+})
+
+test_that("a group term in the baseline stops the uniform and dichotomous models", {
+  df <- expand.grid(id = 1:20, item = c("q1", "q2", "q3"))
+  df$gender <- rep(c("F", "M"), length.out = nrow(df))
+  df$response <- 1 + (seq_len(nrow(df)) %% 3)
+  fit_u <- fake_fit(response | thres(gr = item) ~ 1 + gender + (1 | id),
+                    brms::acat())
+  expect_error(dif_statistic(fit_u, gender, data = df, refit = FALSE),
+               "already contains 'gender'")
+  # Non-uniform DIF builds its own formula, so the baseline term is harmless
+  expect_no_error(suppressMessages(
+    dif_statistic(fit_u, gender, data = df, dif_type = "non-uniform",
+                  refit = FALSE)
+  ))
+  df$response <- df$response %% 2
+  fit_d <- fake_fit(response ~ 1 + (1 + gender | item) + (1 | id),
+                    brms::bernoulli())
+  expect_error(dif_statistic(fit_d, gender, data = df, refit = FALSE),
+               "already contains 'gender'")
+})
+
+test_that("a class-level b prior gives a message and leaves the DIF priors", {
+  df <- expand.grid(id = 1:20, item = c("q1", "q2", "q3"))
+  df$gender <- rep(c("F", "M"), length.out = nrow(df))
+  df$response <- 1 + (seq_len(nrow(df)) %% 3)
+  fit <- fake_fit(response | thres(gr = item) ~ 1 + (1 | id), brms::acat())
+  msgs <- testthat::capture_messages(
+    res <- dif_statistic(fit, gender, data = df, refit = FALSE,
+                         prior = brms::set_prior("normal(0, 0.3)",
+                                                 class = "b"))
+  )
+  expect_true(any(grepl('class "b" does not apply', msgs)))
+  pr <- as.data.frame(res$dif_prior)
+  expect_equal(pr$prior[pr$coef == "difc1"], "normal(0, 1)")
+  # A coefficient-specific prior wins, without the message
+  msgs <- testthat::capture_messages(
+    res <- dif_statistic(fit, gender, data = df, refit = FALSE,
+                         prior = brms::set_prior("normal(0, 0.5)",
+                                                 class = "b", coef = "difc1"))
+  )
+  expect_false(any(grepl('class "b"', msgs)))
+  pr <- as.data.frame(res$dif_prior)
+  expect_equal(pr$prior[pr$coef == "difc1"], "normal(0, 0.5)")
+})
+
+test_that("dif_reanchor() checks its input", {
+  expect_error(dif_reanchor(list(a = 1)), "result of dif_statistic")
+  set.seed(5)
+  d <- matrix(rnorm(30), 10, dimnames = list(NULL, c("a", "b", "c")))
+  labs <- data.frame(item = c("a", "b", "c"), stringsAsFactors = FALSE)
+  res <- make_dif_result(d, rnorm(10), labs, c("a", "b", "c"))
+  expect_error(dif_reanchor(res, anchor_items = "z"), "not found")
+})
+
+test_that("dif_reanchor() keeps threshold labels and the spacing", {
+  tau <- matrix(c(-1, 0.5, -0.5, 1, 0, 1.5), ncol = 2, byrow = TRUE)
+  dif_raw <- matrix(0, 3, 2)
+  dif_raw[2, 1] <- 0.9
+  info <- .extract_dif_threshold(make_threshold_draws(tau, 0.6, dif_raw),
+                                 c("a", "b", "c"))
+  fin <- .dif_finish(info$draws_mat, info$impact, info$labels,
+                     info$spacing_draws, info$spacing_labels, c("a", "b", "c"),
+                     "mean", NULL, 0.95, 0.5, c("r", "f"), "non-uniform")
+  res <- c(fin, list(dif_model = NULL, dif_formula = NULL,
+                     baseline_model = NULL))
+  re <- dif_reanchor(res, anchor_items = c("a", "c"))
+  expect_equal(re$summary$threshold, res$summary$threshold)
+  expect_equal(re$spacing, res$spacing)
+  expect_equal(unname(colMeans(re$dif_draws)[re$summary$item == "b"]),
+               c(-0.9, 0))
+})
+
+test_that("refit = FALSE returns the data and priors to fit the model", {
+  df <- expand.grid(id = 1:20, item = c("q1", "q2", "q3"))
+  df$gender <- rep(c("F", "M"), length.out = nrow(df))
+  df$response <- 1 + (seq_len(nrow(df)) %% 3)
+  fit <- fake_fit(response | thres(gr = item) ~ 1 + (1 | id), brms::acat())
+  fit$prior <- c(brms::set_prior("normal(0, 3)", class = "sd", group = "id"),
+                 brms::set_prior("normal(0, 9)", class = "b", coef = "nothere"))
+  res <- suppressMessages(dif_statistic(
+    fit, gender, data = df, refit = FALSE,
+    prior = brms::set_prior("normal(0, 0.5)", class = "b", coef = "difc1")
+  ))
+  expect_true(all(c("difgroup", "difc1", "difc2") %in% names(res$dif_data)))
+  expect_equal(res$dif_data$difgroup, as.numeric(df$gender == "M"))
+  # each item's focal-group contrasts reproduce the basis rows
+  b <- .stz_basis(3)
+  foc <- res$dif_data$difgroup == 1
+  expect_equal(unname(as.matrix(res$dif_data[foc, c("difc1", "difc2")])),
+               b[as.integer(df$item[foc]), ])
+  pr <- as.data.frame(res$dif_prior)
+  expect_equal(pr$prior[pr$coef == "difc1"], "normal(0, 0.5)")   # user wins
+  expect_equal(pr$prior[pr$coef == "difc2"], "normal(0, 1)")
+  expect_equal(pr$prior[pr$coef == "difgroup"], "normal(0, 2.08167)")
+  expect_true(any(pr$class == "sd" & pr$group == "id"))         # baseline kept
+  expect_false("nothere" %in% pr$coef)                           # invalid dropped
 })

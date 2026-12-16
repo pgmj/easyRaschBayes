@@ -67,8 +67,17 @@
 #' term such as \code{(1 | rater:id)}, the conditional method treats its
 #' effects as known in each draw, and the theta method includes them in
 #' the expected values, so Q3 then shows the dependence left after the
-#' halo term. A message says so. Pairs of cells that no person has in common have
-#' no Q3 and are left out. The facet variable must be in the model formula.
+#' halo term. A message says so. In simulations with a halo term in the
+#' data and the model, about 3% to 4% of fitting pairs had \code{q3_ppp}
+#' outside the two-sided .05 limits instead of 5%, so some dependence may
+#' be missed.
+#'
+#' Pairs of cells that no person has in common have no Q3 and are left
+#' out. Pairs that only a few persons share are kept. Their Q3 is then
+#' close to -1 or 1, but in simulations with 2 to 30 shared persons per
+#' pair they did not raise the familywise rate of \code{q3_p_adj} or lower
+#' its power for the other pairs, so no minimum number of shared persons is
+#' applied. The facet variable must be in the model formula.
 #'
 #' Positive same-rater Q3 is not specific to a halo. In simulations, a
 #' rater with central tendency also showed it when the model had common

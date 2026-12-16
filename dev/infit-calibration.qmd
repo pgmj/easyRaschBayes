@@ -1,0 +1,349 @@
+---
+title: "Null calibration of infit_statistic()"
+subtitle: "Conditional and theta-based infit ppp, and a max-T adjusted p-value"
+author: "Magnus Johansson"
+date: today
+bibliography: infit-calibration.bib
+---
+
+## Purpose
+
+easyRaschBayes 0.4.0 made the conditional infit, with expected values and
+replicated data given each person's total score [@christensen_rasch_2013],
+the default in `infit_statistic()`. The 0.3.0 infit, based on posterior
+draws of the person locations, is kept as `method = "theta"`. Two null
+studies looked at how these posterior predictive p-values (ppp) behave
+when the data come from the fitted Rasch model:
+
+- **Study 1** (`dev/null_restscore_calibration.R`, run 2026-11-06): the
+  infit ppp of both methods, from the same fits as the restscore study in
+  `dev/restscore-calibration.qmd`.
+- **Study 2** (`dev/null_infit_adj_calibration.R`, run 2026-11-09): would a
+  two-sided max-T adjusted p-value over items, as `p_adj` in
+  `item_restscore_statistic()`, work for infit? And why is the infit ppp
+  conservative?
+
+Outcome: the infit ppp is conservative with both methods. The max-T
+adjustment holds the familywise rate but inherits the conservativeness, so
+it was not added to `infit_post()`. The help pages of `infit_statistic()`
+and `infit_post()` state that the ppp is conservative and suggest
+`item_restscore_statistic()` as well (NEWS 0.4.0). Possible fixes are
+listed in `dev/infit-calibration-note.md`, and none is chosen.
+
+```{r}
+#| label: setup
+suppressMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+res_dir <- if (dir.exists("results")) "results" else "dev/results"
+s1 <- readRDS(file.path(res_dir, "null_restscore.rds"))
+s2 <- readRDS(file.path(res_dir, "null_infit_adj.rds"))
+R1 <- n_distinct(s1$rep)
+R2 <- n_distinct(s2$rep)
+mcse_p <- function(p, n) sqrt(p * (1 - p) / n)
+cond_labs <- function(x) {
+  x |>
+    sub("dich_ri", "Dichotomous, random items", x = _) |>
+    sub("dich_fi", "Dichotomous, fixed items", x = _) |>
+    sub("pcm", "PCM", x = _) |>
+    sub("_n", ", n = ", x = _)
+}
+meth_cols <- c(Conditional = "#0072B2", Theta = "#D55E00")
+meth_shapes <- c(Conditional = 16, Theta = 17)
+f1 <- function(x) sprintf("%.1f", x)
+```
+
+## Design
+
+Both studies used the design of the restscore study, with new seeds in
+Study 2: three models × two sample sizes, `r R1` replications per cell.
+
+- *dich_ri*: dichotomous, `response ~ 1 + (1 | item) + (1 | id)`, 10 items;
+- *dich_fi*: dichotomous, `response ~ 0 + item + (1 | id)`, 10 items;
+- *pcm*: partial credit, `response | thres(gr = item) ~ 1 + (1 | id)`,
+  8 items with 4 response categories;
+- n = 300 or 1000 persons, theta ~ N(0, 1).
+
+Dichotomous item locations were evenly spaced from -1.5 to 1.5, PCM item
+locations from -1 to 1 with thresholds at the location -1.2, +0, +1.2.
+Fits used brms (rstan backend), 2 chains × 1500 iterations (500 warmup),
+and 1000 posterior draws.
+
+**Statistics in Study 2**, per item and method:
+
+- `ppp`: mid-p P(observed infit > replicated infit), as in `infit_post()`;
+- `p_marg`: the posterior mean observed infit, standardised by the mean
+  and SD of the item's replicated infit, as a two-sided per-item p-value
+  against the item's own standardised replicated values (the max-T
+  construction without the maximum);
+- `p_adj`: two-sided single-step max-T, the same standardised observed
+  value against the largest absolute standardised replicated value over
+  items in each draw, as `p_adj` in `item_restscore_statistic()`;
+- `p_adj_draw`: the same maximum, but each draw's observed value is
+  compared with that draw's maximum and the result averaged over draws.
+
+**Measures** [@morris_using_2019]. Per item, the two-sided rejection rate
+at 5% (2 × min(p, 1 - p) for the ppp). The familywise rejection rate
+(FWER) is the percentage of replications with any item rejected at 5%,
+with a Monte Carlo SE of about `r f1(100 * mcse_p(.05, R2))` percentage
+points at 5%.
+
+## Study 1: the infit ppp
+
+```{r}
+#| label: s1
+long1 <- s1 |>
+  transmute(cond, rep, item, Conditional = infit_ppp_cond,
+            Theta = infit_ppp_theta) |>
+  pivot_longer(c(Conditional, Theta), names_to = "Method", values_to = "p") |>
+  mutate(p_two = pmin(1, 2 * pmin(p, 1 - p)))
+tab1 <- long1 |>
+  group_by(cond, Method) |>
+  summarise(mean = mean(p), sd = sd(p), rej05 = 100 * mean(p_two < .05),
+            .groups = "drop") |>
+  left_join(long1 |> group_by(cond, Method, rep) |>
+              summarise(a = any(p_two < .05), .groups = "drop") |>
+              group_by(cond, Method) |>
+              summarise(fwer05 = 100 * mean(a), .groups = "drop"),
+            by = c("cond", "Method"))
+rng1 <- function(m, v) range(tab1[[v]][tab1$Method == m])
+```
+
+```{r}
+#| label: fig-s1
+#| fig-cap: "Study 1. ECDF of the one-sided infit ppp minus the uniform CDF, per cell. A conservative p-value bends below 0 at small p and above 0 at large p. Points mark every tenth grid value."
+#| fig-height: 5.5
+grid <- seq(0, 1, by = 0.01)
+e1 <- long1 |>
+  group_by(cond, Method) |>
+  reframe(p_grid = grid, diff = ecdf(p)(grid) - grid) |>
+  mutate(Cell = cond_labs(cond))
+ggplot(e1, aes(p_grid, diff, colour = Method, linetype = Method,
+               shape = Method)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_line(linewidth = 0.7) +
+  geom_point(data = filter(e1, round(100 * p_grid) %% 10 == 0), size = 1.8) +
+  facet_wrap(~ Cell, ncol = 3) +
+  scale_colour_manual(values = meth_cols) +
+  scale_shape_manual(values = meth_shapes) +
+  scale_linetype_manual(values = c(Conditional = "solid", Theta = "dashed")) +
+  labs(x = "Infit ppp (one-sided)", y = "ECDF minus uniform CDF") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Both methods are conservative (@fig-s1, @tbl-s1). Per item, the
+conditional infit ppp rejected `r f1(rng1("Conditional", "rej05")[1])`-`r f1(rng1("Conditional", "rej05")[2])`%
+of items at 5% (two-sided), with an SD of the p-values of
+`r sprintf("%.3f", rng1("Conditional", "sd")[1])`-`r sprintf("%.3f", rng1("Conditional", "sd")[2])`
+against 0.289 for a uniform. The theta-based ppp rejected
+`r f1(rng1("Theta", "rej05")[1])`-`r f1(rng1("Theta", "rej05")[2])`%, with
+an SD of `r sprintf("%.3f", rng1("Theta", "sd")[1])`-`r sprintf("%.3f", rng1("Theta", "sd")[2])`.
+The restscore ppp from the same fits rejected 3.1-4.5% of items
+(`dev/restscore-calibration.qmd`).
+
+## Study 2: a max-T adjusted p-value
+
+```{r}
+#| label: s2
+s2 <- s2 |> mutate(p_two = pmin(1, 2 * pmin(ppp, 1 - ppp)),
+                   Method = if_else(method == "conditional", "Conditional",
+                                    "Theta"))
+per_item2 <- s2 |>
+  group_by(cond, Method) |>
+  summarise(ppp_sd = sd(ppp), ppp_rej05 = 100 * mean(p_two < .05),
+            marg_sd = sd(p_marg), marg_rej05 = 100 * mean(p_marg < .05),
+            .groups = "drop")
+fwer2 <- s2 |>
+  group_by(cond, Method, rep) |>
+  summarise(`ppp, unadjusted` = any(p_two < .05),
+            `p_marg, unadjusted` = any(p_marg < .05),
+            `p_adj (max-T)` = any(p_adj < .05),
+            `p_adj_draw (max-T per draw)` = any(p_adj_draw < .05),
+            .groups = "drop") |>
+  pivot_longer(-c(cond, Method, rep), names_to = "Variant",
+               values_to = "any") |>
+  group_by(cond, Method, Variant) |>
+  summarise(fwer = 100 * mean(any), .groups = "drop") |>
+  mutate(Variant = factor(Variant, c("ppp, unadjusted", "p_marg, unadjusted",
+                                     "p_adj (max-T)",
+                                     "p_adj_draw (max-T per draw)")))
+pooled <- s2 |>
+  group_by(Method, cond, rep) |>
+  summarise(a = any(p_adj < .05), d = any(p_adj_draw < .05),
+            .groups = "drop") |>
+  group_by(Method) |>
+  summarise(fwer_adj = 100 * mean(a), fwer_draw = 100 * mean(d),
+            .groups = "drop")
+fr <- function(m, v) range(fwer2$fwer[fwer2$Method == m & fwer2$Variant == v])
+```
+
+```{r}
+#| label: fig-s2
+#| fig-cap: "Study 2. Familywise rejection rate at 5% (any item rejected) for the unadjusted and max-T adjusted p-values, by cell and method. The dotted line is 5%."
+#| fig-height: 4.5
+var_cols <- c("#0072B2", "#D55E00", "#009E73", "#56B4E9")
+names(var_cols) <- levels(fwer2$Variant)
+ggplot(fwer2 |> mutate(Cell = cond_labs(cond)),
+       aes(fwer, Cell, colour = Variant, shape = Variant)) +
+  geom_vline(xintercept = 5, linetype = "dotted", colour = "grey40") +
+  geom_point(size = 2.3, position = position_dodge(width = 0.5)) +
+  facet_wrap(~ Method) +
+  scale_colour_manual(values = var_cols) +
+  scale_shape_manual(values = c(16, 17, 15, 4)) +
+  labs(x = "Familywise rejection rate (%)", y = NULL, colour = NULL,
+       shape = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+The max-T `p_adj` held the familywise rate (@fig-s2, @tbl-s2). Pooled
+over cells, it rejected at least one item in
+`r f1(pooled$fwer_adj[pooled$Method == "Conditional"])`% of replications
+for the conditional method and
+`r f1(pooled$fwer_adj[pooled$Method == "Theta"])`% for theta, against 5%.
+The per-draw variant was lower still. So the adjustment works, but it
+inherits the conservativeness of the infit ppp. The unadjusted
+standardised `p_marg` rejected at least one item in
+`r f1(fr("Conditional", "p_marg, unadjusted")[1])`-`r f1(fr("Conditional", "p_marg, unadjusted")[2])`%
+of replications with the conditional method.
+
+### Why the infit ppp is conservative
+
+```{r}
+#| label: ratio
+ratio <- s2 |>
+  group_by(model_type, n, Method, item) |>
+  summarise(ratio = sd(infit_obs) / mean(sd_rep), .groups = "drop")
+rr <- ratio |> group_by(Method) |>
+  summarise(min = min(ratio), mean = mean(ratio), max = max(ratio),
+            .groups = "drop")
+rv <- function(m, v) sprintf("%.2f", rr[[v]][rr$Method == m])
+```
+
+If the ppp were calibrated, the posterior mean observed infit would vary
+across datasets about as much as the replicated infit varies across
+draws. It varies less. The ratio of the SD across datasets of the
+observed infit to the mean SD of the replicated infit was
+`r rv("Conditional", "min")`-`r rv("Conditional", "max")` (mean
+`r rv("Conditional", "mean")`) for the conditional method and
+`r rv("Theta", "min")`-`r rv("Theta", "max")` (mean `r rv("Theta", "mean")`)
+for theta (@fig-ratio). It was lowest for the easiest and hardest
+dichotomous items. A likely cause is the double use of the data: the
+item parameters are fitted to the same responses whose fit is tested,
+which pulls the observed infit towards its expected value.
+
+```{r}
+#| label: fig-ratio
+#| fig-cap: "Study 2. SD across datasets of the posterior mean observed infit divided by the mean SD of the replicated infit, per item (ordered from easiest to hardest), by model, sample size and method. A calibrated ppp needs a ratio near 1 (dotted line)."
+#| fig-height: 5
+ratio_pl <- ratio |>
+  mutate(item_no = as.integer(sub("I", "", item)),
+         Cell = cond_labs(paste0(model_type, "_n", n)))
+ggplot(ratio_pl, aes(item_no, ratio, colour = Method, linetype = Method,
+                     shape = Method)) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey40") +
+  geom_line() +
+  geom_point(size = 1.8) +
+  facet_wrap(~ Cell, ncol = 3) +
+  scale_colour_manual(values = meth_cols) +
+  scale_shape_manual(values = meth_shapes) +
+  scale_linetype_manual(values = c(Conditional = "solid", Theta = "dashed")) +
+  scale_x_continuous(breaks = 1:10) +
+  labs(x = "Item (easiest to hardest)", y = "SD ratio") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r}
+#| label: argmax
+set.seed(1)
+argmax <- s2 |>
+  group_by(model_type, cond, Method, rep) |>
+  mutate(u = runif(n())) |>
+  arrange(p_adj, u, .by_group = TRUE) |>
+  slice(1) |>
+  ungroup() |>
+  count(model_type, Method, item) |>
+  right_join(s2 |> distinct(model_type, Method, item),
+             by = c("model_type", "Method", "item")) |>
+  mutate(n = coalesce(n, 0L)) |>
+  group_by(model_type, Method) |>
+  summarise(top = 100 * max(n) / sum(n), uniform = 100 / n(),
+            p = suppressWarnings(chisq.test(n)$p.value), .groups = "drop")
+ap <- function(mt) range(argmax$p[argmax$model_type %in% mt])
+```
+
+The uneven SD ratio also means that the items are not equally likely to
+be the most extreme one under the null. Pooled over sample sizes, a
+chi-square test of equal shares of the smallest `p_adj` gave p from
+`r format(ap(c("dich_fi", "dich_ri"))[1], digits = 2)` to
+`r format(ap(c("dich_fi", "dich_ri"))[2], digits = 2)` for the
+dichotomous models and `r sprintf("%.3f", ap("pcm")[1])` to
+`r sprintf("%.3f", ap("pcm")[2])` for the PCM (@tbl-argmax). The middle
+items, with the highest ratios, were most often the most extreme.
+
+```{r}
+#| label: check
+chk <- max(abs(s2$p_adj - s2$p_adj_pkg), na.rm = TRUE)
+```
+
+The script's `p_adj` agreed with the package helper used for `p_adj` in
+`item_restscore_statistic()` (largest difference `r chk`).
+
+## Appendix
+
+```{r}
+#| label: tbl-s1
+#| tbl-cap: "Study 1. Infit ppp: mean and SD (uniform: 0.5 and 0.289), per-item two-sided rejection rate and familywise rejection rate at 5% (%), by cell and method."
+tab1 |>
+  arrange(cond, Method) |>
+  transmute(Cell = cond_labs(cond), Method, Mean = mean, SD = sd,
+            `Rej. 5%` = rej05, FWER = fwer05) |>
+  knitr::kable(digits = c(0, 0, 3, 3, 2, 1))
+```
+
+```{r}
+#| label: tbl-s2
+#| tbl-cap: "Study 2. Per item: SD and two-sided rejection rate at 5% (%) of the ppp and of p_marg. Familywise rejection rate at 5% (%) for the max-T p_adj and p_adj_draw."
+per_item2 |>
+  left_join(fwer2 |> filter(grepl("max-T", Variant)) |>
+              mutate(Variant = if_else(grepl("per draw", Variant), "draw",
+                                       "adj")) |>
+              pivot_wider(names_from = Variant, values_from = fwer),
+            by = c("cond", "Method")) |>
+  arrange(Method, cond) |>
+  transmute(Cell = cond_labs(cond), Method, `ppp SD` = ppp_sd,
+            `ppp rej.` = ppp_rej05, `p_marg rej.` = marg_rej05,
+            `FWER p_adj` = adj, `FWER draw` = draw) |>
+  knitr::kable(digits = c(0, 0, 3, 2, 2, 1, 1))
+```
+
+```{r}
+#| label: tbl-argmax
+#| tbl-cap: "Study 2. Share (%) of replications in which the most often most extreme item had the smallest p_adj, against an equal share, and the chi-square p for equal shares, pooled over sample sizes."
+argmax |>
+  transmute(Model = model_type, Method, `Top item (%)` = top,
+            `Equal share (%)` = uniform, `Chi-square p` = format(signif(p, 2))) |>
+  knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-conv
+#| tbl-cap: "Convergence. Max Rhat is over all parameters, including the person locations, with 2 chains."
+bind_rows(
+  s1 |> distinct(cond, rep, rhat_max, n_div) |> mutate(Study = "1"),
+  s2 |> distinct(cond, rep, rhat_max, n_div) |> mutate(Study = "2")
+) |>
+  group_by(Study, Cell = cond_labs(cond)) |>
+  summarise(`Median max Rhat` = median(rhat_max),
+            `Highest max Rhat` = max(rhat_max),
+            `Fits with divergences (%)` = 100 * mean(n_div > 0),
+            .groups = "drop") |>
+  knitr::kable(digits = c(0, 0, 3, 3, 1))
+```
+
+## References

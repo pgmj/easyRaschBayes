@@ -1,0 +1,449 @@
+---
+title: "Anchoring DIF in dif_statistic()"
+subtitle: "Two simulation studies behind the Gini anchor default"
+author: "Magnus Johansson"
+date: today
+bibliography: dif_anchor.bib
+---
+
+## Purpose
+
+`dif_statistic()` estimates DIF and the difference in latent means between
+two groups (impact) in a Bayesian Rasch model. Only impact plus DIF is
+identified for each item, so DIF has to be defined relative to an anchor.
+Up to easyRaschBayes 0.4.0 the anchor was the mean of all items. When
+several items have DIF in the same direction, the mean anchor moves the
+DIF-free items in the other direction, and they can be flagged
+[@wang_effects_2004].
+
+This document reports two simulation studies that compared anchors
+applied to the posterior draws after fitting:
+
+- **Study 1** (uniform DIF): true, mean, median and Gini anchors, and
+  whether DIF should be item random slopes or fixed item × group effects.
+- **Study 2** (threshold-level DIF, `dif_type = "non-uniform"`): true,
+  mean and Gini anchors, and the anchor-free spacing contrasts.
+
+The decision (2026-12-16) was the Gini anchor [@strobl_anchor_2021] as
+the default for all DIF types, and fixed item × group effects for uniform
+and dichotomous DIF. The design notes and the development log are in
+`dev/dif-anchor-plan.md`.
+
+```{r}
+#| label: setup
+suppressMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+res_dir <- if (dir.exists("results")) "results" else "dev/results"
+s1 <- readRDS(file.path(res_dir, "dif_anchor_sim.rds"))
+s2 <- readRDS(file.path(res_dir, "dif_anchor_nu_sim.rds"))
+
+mcse <- function(x) sd(x) / sqrt(length(x))
+# Okabe-Ito, validated for nominal series (see the figure colour notes)
+anchor_cols   <- c(true = "#0072B2", gini = "#D55E00", median = "#009E73",
+                   mean = "#56B4E9")
+anchor_shapes <- c(true = 16, gini = 17, median = 15, mean = 4)
+anchor_labs   <- c(true = "True", gini = "Gini", median = "Median",
+                   mean = "Mean")
+scale_anchor <- function() {
+  list(
+    scale_colour_manual("Anchor", values = anchor_cols, labels = anchor_labs),
+    scale_shape_manual("Anchor", values = anchor_shapes, labels = anchor_labs)
+  )
+}
+```
+
+## Methods common to both studies
+
+**Data.** Partial credit model with 3 response categories (2 thresholds)
+per item, thresholds evenly spaced (first from -1.5 to 0.5, second from
+-0.5 to 1.5 across items), person locations N(0, 1) in the reference
+group and N(0.3, 1) in the focal group, so the true impact is 0.3. Half of
+the persons are in each group. DIF is 0.8 logits, positive meaning easier
+for the focal group.
+
+**Fits.** brms 2.24.0 with the `stanli` backend, 4 chains × 1000
+iterations (500 warmup), `adapt_delta = 0.9`. Each replication has its own
+seed and is saved separately.
+
+**Anchors.** Each anchor is applied to the posterior draws: in every draw,
+the mean DIF of the anchor items is subtracted from all DIF effects and
+added to the impact.
+
+- *True*: the DIF-free items (a benchmark, not available in practice).
+- *Mean*: all items, centred exactly in each draw.
+- *Median* (Study 1 only): the median item DIF in each draw.
+- *Gini*: the item with the highest Gini criterion, computed on the
+  posterior means of the item DIF, used in every draw
+  [@strobl_anchor_2021]. For threshold-level DIF the item DIF is the mean
+  over the item's thresholds.
+
+**Performance measures** [@morris_using_2019]. An effect is flagged when
+its 95% credible interval excludes zero (the flags "DIF likely" and "DIF
+detected" in `dif_statistic()`). The Type I error rate is the percentage of
+DIF-free effects flagged and power the percentage of DIF effects flagged
+with the right sign. Both are computed per replication and then averaged.
+The Monte Carlo SE is the SD across replications divided by the square
+root of their number. The Gini anchor item counts as not flagged.
+
+## Study 1: uniform DIF
+
+**Design.** 3 scenarios × 2 sample sizes × 2 test lengths, 100
+replications per cell (1200 datasets, two fits each):
+
+- scenario: *null* (no DIF), *unbalanced* (items 1 and 2 both +0.8),
+  *balanced* (item 1 +0.8, item 2 -0.8);
+- n = 400 or 800 persons;
+- 6 or 10 items, so 2 DIF items are 33% or 20% of the items.
+
+**Models.** Both were fitted to every dataset:
+
+- *slopes*: `response | thres(gr = item) ~ 1 + (1 | id) + g + (0 + g | item)`,
+  brms default priors (the 0.4.0 model);
+- *fixed*: `response | thres(gr = item) ~ 1 + (1 | id) + g + dif1 + ... + difK`,
+  normal(0, 1) on the item × group indicators and normal(0, 2) on `g`.
+
+**The fixed model in the package.** `dif_statistic()` fits the fixed
+model in an equivalent form without the ridge between `g` and the K
+indicators, which made the raw coefficients mix slowly (an ESS warning on
+the vignette data). It uses K - 1 sum-to-zero contrasts on an orthonormal
+basis B (K × (K - 1), columns orthogonal to the vector of ones),
+`difc_m = g * B[item, m]`, with normal(0, 1) priors, and normal(0,
+√(4 + 1/K)) on `g`. In the simulated model the DIF centred on the mean of
+all items has prior N(0, I - J/K) (J a matrix of ones), the impact
+relative to that mean has prior N(0, 4 + 1/K), and the two are
+independent. The contrast model gives exactly the same prior on these
+quantities, and the data inform only these, so the posterior of every
+reported quantity is the same. On one dataset the posterior means agreed
+within 0.011 logits (log in `dev/dif-anchor-plan.md`, 2026-12-16).
+
+Script: `dev/dif_anchor_sim.R`. Results: `dev/results/dif_anchor_sim.rds`.
+
+```{r}
+#| label: s1-summary
+it1 <- s1$items |>
+  mutate(rej = flag %in% c("DIF detected", "DIF likely"),
+         dif = truth != 0,
+         hit = rej & sign(estimate) == sign(truth))
+per_rep1 <- it1 |>
+  group_by(scenario, n, k, model, anchor, rep) |>
+  summarise(t1 = mean(rej[!dif]),
+            pow = if (any(dif)) mean(hit[dif]) else NA_real_,
+            bias = if (any(dif)) {
+              mean((estimate[dif] - truth[dif]) * sign(truth[dif]))
+            } else NA_real_,
+            impact = first(impact),
+            cover = first(impact_lower) <= 0.3 & 0.3 <= first(impact_upper),
+            .groups = "drop")
+tab1 <- per_rep1 |>
+  group_by(scenario, n, k, model, anchor) |>
+  summarise(R = n(),
+            t1_pct = 100 * mean(t1), t1_se = 100 * mcse(t1),
+            pow_pct = 100 * mean(pow), pow_se = 100 * mcse(pow),
+            bias = mean(bias),
+            impact_bias = mean(impact) - 0.3,
+            impact_cover = 100 * mean(cover),
+            .groups = "drop") |>
+  mutate(cell = sprintf("n = %d, %d items", n, k),
+         cell_short = sprintf("n%d k%d", n, k),
+         anchor = factor(anchor, names(anchor_cols)),
+         scenario = factor(scenario, c("null", "unbalanced", "balanced")))
+```
+
+### Type I error rate
+
+```{r}
+#| label: fig-s1-t1
+#| fig-cap: "Study 1. Type I error rate by anchor, model and cell. The dotted line is 5%. The x-axis is on a square-root scale so that the low rates can be read next to the mean anchor's high ones."
+#| fig-height: 6
+ggplot(tab1, aes(x = t1_pct, y = cell, colour = anchor, shape = anchor)) +
+  geom_vline(xintercept = 5, linetype = "dotted", colour = "grey40") +
+  geom_point(size = 2.2, position = position_dodge(width = 0.6)) +
+  scale_x_sqrt(breaks = c(1, 5, 10, 20, 40, 70)) +
+  facet_grid(scenario ~ model) +
+  scale_anchor() +
+  labs(x = "Type I error rate (%)", y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+With unbalanced DIF the mean anchor flagged DIF-free items in 18-72% of
+cases (fixed model), more often with more persons and fewer items. The
+median anchor reduced this but still flagged up to 15% with 6 items. The
+Gini anchor stayed below the true anchor in every cell with DIF (@tbl-s1
+in the Appendix). Without DIF, the random-slopes model flagged almost
+nothing (0-0.2%) with any anchor, because it shrinks all DIF towards
+zero.
+
+### Power
+
+```{r}
+#| label: fig-s1-pow
+#| fig-cap: "Study 1. Power (DIF items flagged with the right sign) by anchor, model and cell, for the two DIF scenarios."
+#| fig-height: 5
+ggplot(filter(tab1, scenario != "null"),
+       aes(x = pow_pct, y = cell, colour = anchor, shape = anchor)) +
+  geom_point(size = 2.2, position = position_dodge(width = 0.6)) +
+  facet_grid(scenario ~ model) +
+  scale_anchor() +
+  labs(x = "Power (%)", y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+At n = 800 every anchor detected at least 98.5% of the DIF. At n = 400 the
+Gini anchor detected 1-8 percentage points less than the true anchor.
+
+### Random slopes or fixed effects
+
+The random slopes shrank the DIF estimates towards zero (bias with the
+true anchor in @tbl-s1-diag, in logits) and had divergent transitions
+in about a fifth of the fits. The fixed effects had no divergences and
+almost no bias, at about 1.5 times the fit time. The Gini anchor was a DIF
+item in 0.1% of the replications with DIF (@tbl-s1-gini).
+
+### Impact
+
+The impact interval covered the true 0.3 in 95-100% of replications with
+the Gini anchor and 86-98% with the true anchor (the mean anchor in the
+null scenario: 87-97%, @tbl-s1). The three cells below 90% coverage with
+the true anchor were checked separately (`dev/dif-anchor-plan.md`, log 2026-12-16). The
+realised difference in the persons' sample means varied more than
+expected by chance in those cells' 100 datasets, and other seed blocks
+gave the expected spread, so the low coverage is chance in the person
+samples rather than a model problem.
+
+## Study 2: threshold-level DIF
+
+**Design.** 3 scenarios × 2 test lengths, n = 400, 100 replications per
+cell (600 datasets, one fit each):
+
+- *null*: no DIF;
+- *shift*: both thresholds of items 1 and 2 are 0.8 lower for the focal
+  group (uniform DIF of 0.8 fitted with the threshold-level model);
+- *onethr*: only the first threshold of items 1 and 2 is 0.8 lower. The
+  item mean DIF is then 0.4, and the spacing between the thresholds
+  changes by +0.8.
+
+**Model.** The `dif_type = "non-uniform"` model of `dif_statistic()`,
+`response | thres(gr = item_group) ~ 1 + (1 | id)`, brms default priors.
+DIF and spacing draws come from the package's own extractor, and the
+anchors use its own anchor function. Flags are counted at two levels:
+thresholds (as `dif_statistic()` reports them) and items (the mean of each
+item's threshold DIF).
+
+Script: `dev/dif_anchor_nu_sim.R`. Results: `dev/results/dif_anchor_nu_sim.rds`.
+
+```{r}
+#| label: s2-summary
+gpick <- s2$impact |> filter(anchor == "gini") |> select(cell, rep, gini_item)
+it2 <- s2$items |>
+  left_join(gpick, by = c("cell", "rep")) |>
+  mutate(rej = flag %in% c("DIF detected", "DIF likely"),
+         dif = truth != 0,
+         hit = rej & sign(estimate) == sign(truth))
+per_rep2 <- it2 |>
+  group_by(scenario, k, level, anchor, rep) |>
+  summarise(t1 = mean(rej[!dif]),
+            pow = if (any(dif)) mean(hit[dif]) else NA_real_,
+            .groups = "drop")
+tab2 <- per_rep2 |>
+  group_by(scenario, k, level, anchor) |>
+  summarise(R = n(),
+            t1_pct = 100 * mean(t1), t1_se = 100 * mcse(t1),
+            pow_pct = 100 * mean(pow), pow_se = 100 * mcse(pow),
+            .groups = "drop") |>
+  mutate(cell = sprintf("%s, %d items", scenario, k),
+         scenario = factor(scenario, c("null", "shift", "onethr")),
+         level = factor(level, c("item", "threshold", "spacing")))
+```
+
+```{r}
+#| label: fig-s2
+#| fig-cap: "Study 2. Type I error rate (left) and power (right) by anchor at item and threshold level, n = 400. The dotted line is 5%. The x-axis of the Type I error rate is on a square-root scale."
+#| fig-height: 5.5
+d2 <- tab2 |>
+  filter(level != "spacing") |>
+  mutate(anchor = factor(anchor, names(anchor_cols))) |>
+  select(cell, scenario, k, level, anchor, t1_pct, pow_pct) |>
+  pivot_longer(c(t1_pct, pow_pct), names_to = "measure", values_to = "pct") |>
+  filter(!is.na(pct)) |>
+  mutate(measure = factor(measure, c("t1_pct", "pow_pct"),
+                          c("Type I error rate (%)", "Power (%)")),
+         cell = factor(cell, rev(unique(cell[order(scenario, k)]))))
+ggplot(d2, aes(x = pct, y = cell, colour = anchor, shape = anchor)) +
+  geom_vline(data = data.frame(measure = factor("Type I error rate (%)",
+                                                levels(d2$measure)),
+                               x = 5),
+             aes(xintercept = x), linetype = "dotted", colour = "grey40") +
+  geom_point(size = 2.2, position = position_dodge(width = 0.6)) +
+  facet_grid(level ~ measure, scales = "free_x") +
+  scale_anchor() +
+  labs(x = NULL, y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The pattern is the same as in Study 1 (@tbl-s2 in the Appendix). The Gini
+anchor flagged 2.0-4.9% of DIF-free effects, against 4.0-6.8% with the
+true anchor (it was above the true anchor only at threshold level with
+one DIF threshold and 6 items, 4.9% against 4.0%), and detected 3.5-11.5
+percentage points less DIF. The mean anchor flagged up to 46.5% of DIF-free items
+when both DIF items had DIF in the same direction.
+
+When only one threshold had DIF, the item mean DIF was only 0.4, and the
+Gini anchor more often picked a DIF item (@tbl-s2-gini): 15% with 6 items
+and 6% with 10, against 0-3% with DIF in both thresholds.
+
+These wrong picks cost power, not extra false flags.
+
+The spacing contrasts (@tbl-s2-spacing) need no anchor. They held the 5% rate and detected
+a spacing change of 0.8 in 35-42% of cases, less often than the
+threshold-level DIF with an anchor, since each contrast is the difference
+of two thresholds. No fit had divergent transitions (@tbl-s2-diag).
+
+## Comparison with the frequentist anchor study
+
+easyRasch2's anchor study for `RMdifAnchor()` (`easyRasch2/dev/dif_lr_wald/`,
+CML estimates and Wald tests with a single-step family-wise correction)
+found the same direction for the Gini anchor: it held the error rate
+(family-wise rate .008-.027 against .05) with much lower power than the
+forward anchor [@kopf_framework_2015], for example .26 against .56 with
+one DIF item, 20 dichotomous items and n = 300 per group (numbers as
+reported in that study's README). In both studies a single anchor item
+adds its own estimation error to every comparison, which makes the
+intervals wider, so the Gini anchor flags less often. @strobl_anchor_2021
+give the same explanation.
+
+The Gini anchor looks better here than in easyRasch2 for four reasons:
+
+1. The forward anchor was not part of these studies, so Gini was compared
+   with the mean and median anchors, not with forward. Forward was not
+   ported because it is built on repeated significance tests with random
+   tie-breaks.
+2. Here each effect has its own uncorrected 95% interval. A family-wise
+   correction raises the bar for every test and makes the power cost of
+   the wider intervals larger.
+3. DIF was 0.8 logits here against 0.6, with 200-400 persons per group, so
+   power was near its ceiling in many cells.
+4. With larger DIF, Gini rarely picked a DIF item (at most 3% with uniform
+   DIF of 0.8, against up to 8.4% in easyRasch2).
+
+Not tested here: smaller DIF, more than two DIF items, and many items
+with balanced DIF, where @strobl_anchor_2021 report an inflated false
+alarm rate for the Gini anchor when the items form clusters. The anchor
+criterion plot (`anchor_plot` in `dif_statistic()`) shows such clusters
+as several peaks of similar height.
+
+## Appendix
+
+```{r}
+#| label: tbl-s1
+#| tbl-cap: "Study 1. Type I error rate and power (%) with Monte Carlo SE in parentheses, and impact interval coverage (%), by scenario, cell (n persons, k items), model and anchor. 100 replications per cell."
+tab1 |>
+  arrange(scenario, n, k, model, anchor) |>
+  transmute(Scenario = scenario, Cell = cell_short, Model = model,
+            Anchor = anchor_labs[as.character(anchor)],
+            `Type I` = sprintf("%.1f (%.1f)", t1_pct, t1_se),
+            Power = ifelse(is.na(pow_pct), "",
+                           sprintf("%.1f (%.1f)", pow_pct, pow_se)),
+            Coverage = impact_cover) |>
+  knitr::kable(digits = 0)
+```
+
+```{r}
+#| label: tbl-s2
+#| tbl-cap: "Study 2. Type I error rate and power (%) with Monte Carlo SE, by level, scenario, test length and anchor, n = 400, 100 replications per cell."
+tab2 |>
+  filter(level != "spacing") |>
+  arrange(level, scenario, k, factor(anchor, names(anchor_cols))) |>
+  transmute(Level = level, Scenario = scenario, Items = k,
+            Anchor = anchor_labs[anchor],
+            `Type I` = sprintf("%.1f (%.1f)", t1_pct, t1_se),
+            Power = ifelse(is.na(pow_pct), "",
+                           sprintf("%.1f (%.1f)", pow_pct, pow_se))) |>
+  knitr::kable()
+```
+
+```{r}
+#| label: tbl-s2-impact
+#| tbl-cap: "Study 2. Impact bias (logits) and interval coverage (%), true impact 0.3."
+s2$impact |>
+  group_by(Scenario = scenario, Items = k,
+           Anchor = anchor_labs[anchor]) |>
+  summarise(Bias = mean(impact) - 0.3,
+            Coverage = 100 * mean(impact_lower <= 0.3 & 0.3 <= impact_upper),
+            .groups = "drop") |>
+  knitr::kable(digits = c(0, 0, 0, 3, 0))
+```
+
+```{r}
+#| label: tbl-s1-diag
+#| tbl-cap: "Study 1. Divergent transitions, fit time and DIF bias with the true anchor (logits, sign-aligned), by model."
+diag1 <- s1$diag |>
+  group_by(model) |>
+  summarise(`Fits with divergences (%)` = 100 * mean(divergent > 0),
+            `Max divergences` = max(divergent),
+            `Median fit time (s)` = median(fit_sec),
+            .groups = "drop")
+bias1 <- tab1 |>
+  filter(scenario != "null", anchor == "true") |>
+  group_by(model) |>
+  summarise(`DIF bias, range` = sprintf("%.2f to %.2f", min(bias), max(bias)),
+            .groups = "drop")
+left_join(diag1, bias1, by = "model") |>
+  knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-s1-gini
+#| tbl-cap: "Study 1. Percentage of replications with DIF in which the Gini anchor was a DIF item, by model."
+gini1 <- it1 |>
+  filter(anchor == "gini", scenario != "null") |>
+  distinct(scenario, n, k, model, rep, gini_item) |>
+  group_by(model) |>
+  summarise(`Gini anchor is a DIF item (%)` =
+              100 * mean(gini_item %in% c("I01", "I02")),
+            .groups = "drop")
+knitr::kable(gini1, digits = 1)
+```
+
+```{r}
+#| label: tbl-s2-gini
+#| tbl-cap: "Study 2. Percentage of replications in which the Gini anchor was a DIF item."
+s2$impact |>
+  filter(anchor == "gini", scenario != "null") |>
+  group_by(Scenario = scenario, Items = k) |>
+  summarise(`Gini anchor is a DIF item (%)` =
+              100 * mean(gini_item %in% c("I01", "I02")),
+            .groups = "drop") |>
+  knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-s2-spacing
+#| tbl-cap: "Study 2. Spacing contrasts: Type I error rate and power (%) with Monte Carlo SE of the Type I error rate."
+tab2 |>
+  filter(level == "spacing") |>
+  transmute(Scenario = scenario, Items = k,
+            `Type I (%)` = t1_pct, `MC SE` = t1_se,
+            `Power (%)` = ifelse(is.na(pow_pct), "", sprintf("%.1f", pow_pct))) |>
+  knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-s2-diag
+#| tbl-cap: "Study 2. Convergence diagnostics and fit time by test length."
+s2$diag |>
+  group_by(Items = k) |>
+  summarise(`Fits with divergences (%)` = 100 * mean(divergent > 0),
+            `Max Rhat` = max(rhat_max),
+            `Min bulk ESS` = min(ess_bulk_min),
+            `Median fit time (s)` = median(fit_sec),
+            .groups = "drop") |>
+  knitr::kable(digits = c(0, 1, 3, 0, 0))
+```
+
+## References

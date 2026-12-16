@@ -60,3 +60,12 @@ infit for off-target items.
 
 - Sequential error rate over several rounds of item removal.
 - A family across statistics (infit, restscore, Q3) rather than within each.
+
+## Write-ups (2026-12-16)
+
+The pre-CRAN null studies now have rendered dev documents that compute
+everything from the saved rds files: `dev/restscore-calibration.qmd`
+(null_restscore), `dev/infit-calibration.qmd` (infit ppp from
+null_restscore, and null_infit_adj) and `dev/q3-calibration.qmd` (null_q3
+and null_q3_global, the latter documented nowhere before). The MFRM
+studies are in `dev/mfrm-studies.qmd`.

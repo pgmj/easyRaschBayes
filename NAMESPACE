@@ -3,6 +3,7 @@
 export(RMUreliability)
 export(RMUreliability_hpcm)
 export(contr_sum_zero)
+export(dif_reanchor)
 export(dif_statistic)
 export(facet_parameters)
 export(fit_statistic_pcm)

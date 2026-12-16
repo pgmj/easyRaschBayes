@@ -41,3 +41,6 @@ dev/dif_anchor_proto/*.log
 dev/results/dif_anchor_sim/
 dev/results/dif_anchor_sim_smoke/
 dev/results/dif_anchor_sim_smoke*.rds
+dev/results/dif_anchor_nu_sim/
+dev/results/dif_anchor_nu_sim_smoke/
+dev/results/dif_anchor_nu_sim_smoke*.rds

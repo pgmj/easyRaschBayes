@@ -1,0 +1,839 @@
+---
+title: "Fit statistics in many-facet Rasch models"
+subtitle: "Null calibration, Q3 with few shared persons, and telling halo from other rater effects"
+author: "Magnus Johansson"
+date: today
+bibliography: mfrm_studies.bib
+---
+
+## Purpose
+
+easyRaschBayes 0.4.0.9001 added many-facet Rasch models (MFRM), in which
+each person is rated by raters on several items (criteria). The
+conditional fit statistics treat each item × rater combination as an item
+(a *cell*): `item_restscore_statistic()` and `infit_statistic()` per cell
+or pooled by rater or item (`by = "facet"` / `"item"`), and
+`q3_statistic()` per pair of cells, with the pair type (same rater, same
+item, or neither). A *halo* is a person × rater effect: a rater rates all
+items of one person higher or lower than the person's location implies.
+It can be modelled with a term `(1 | rater:id)`.
+
+This document reports four studies, run in order:
+
+1. **Null calibration.** Are the statistics calibrated in a sparse rating
+   design with many cells, with and without a halo term, and what does an
+   unmodelled halo do to them?
+2. **Q3 with few shared persons.** Do cell pairs that share only a few
+   persons distort `q3_p_adj`? (Finding 1 of the 2026-11-16 code review.)
+3. **A pooled halo test.** Pooling the same-rater Q3 pairs, can a halo be
+   detected, and is the test specific to halo?
+4. **Halo follow-up.** Do rater infit and rater-specific thresholds tell a
+   halo apart from an inconsistent or a central-tendency rater?
+
+The design notes and decisions are in `dev/mfrm-design-plan.md` (steps 5,
+5b and 6b). All results below are computed from the saved result files.
+
+```{r}
+#| label: setup
+suppressMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+res_dir <- if (dir.exists("results")) "results" else "dev/results"
+null_res <- readRDS(file.path(res_dir, "null_mfrm.rds"))
+ms_res   <- readRDS(file.path(res_dir, "q3_min_shared.rds"))
+quick    <- readRDS(file.path(res_dir, "halo_test_quick.rds"))
+fup      <- readRDS(file.path(res_dir, "halo_followup.rds"))
+
+okabe <- c("#0072B2", "#D55E00", "#009E73", "#56B4E9")
+pct <- function(x, d = 1) sprintf(paste0("%.", d, "f"), 100 * x)
+two_sided <- function(p) pmin(1, 2 * pmin(p, 1 - p))
+```
+
+## Methods common to studies 1, 3 and 4
+
+**Rating design.** 5 items and 8 raters, 40 cells. Each person is rated by
+two adjacent raters (R1 and R2, R2 and R3, ..., R8 and R1), on all 5
+items, so each person has 10 of the 40 cells and each rater shares
+persons with the raters on either side. The design is connected. Person
+locations are N(0, 1).
+
+**Models.** Rasch model for dichotomous ratings (RM) and rating scale
+model with 4 categories (RSM, `acat` family):
+`response ~ 1 + item + (1 | rater) + (1 | id)`, priors normal(0, 3) on
+the intercepts and item effects and exponential(1) on the SDs. Fitted
+with brms (rstan backend), 2 chains × 1500 iterations (500 warmup), 1000
+posterior draws used by the statistics.
+
+**Measures** [@morris_using_2019]. Rejection rates are computed at .05
+and reported in %. For posterior predictive p-values (ppp), a cell or
+pair is rejected when the two-sided p, 2 × min(ppp, 1 - ppp), is below
+.05. The max-T adjusted p-values (`p_adj`) are used as they are. The
+familywise rate is the percentage of replications with any unit
+rejected. Under the null a calibrated p-value is uniform.
+
+## Study 1: null calibration
+
+**Design.** 2 models × 3 halo settings × 2 sample sizes (300 and 600
+persons), 200 replications per cell, 2400 fits:
+
+- *none*: no halo in the data or the model;
+- *modelled*: halo SD 0.6 in the data and `(1 | rater:id)` in the model
+  (a null condition with the halo term);
+- *unmodelled*: halo SD 0.6 in the data, model without the halo term (a
+  power check, not a null condition).
+
+Per replication: restscore ppp and p_adj per cell, infit ppp per cell and
+pooled by rater and by item (with a max-T p_adj over raters or items), Q3
+ppp and p_adj per cell pair by pair type, and coverage of the 95% HDCI for
+rater severity from `facet_parameters()` (against the truth centred on
+the mean rater).
+
+Script: `dev/null_mfrm_calibration.R`. Results:
+`dev/results/null_mfrm.rds`.
+
+```{r}
+#| label: s1-rates
+rates <- function(df, p_col, adjusted = FALSE,
+                  group_cols = c("model_type", "halo", "n")) {
+  df <- df[!is.na(df[[p_col]]), ]
+  df$p <- df[[p_col]]
+  df$p_two <- if (adjusted) df$p else two_sided(df$p)
+  per_unit <- df |>
+    group_by(across(all_of(group_cols))) |>
+    summarise(rej05 = mean(p_two < .05), .groups = "drop")
+  fwer <- df |>
+    group_by(across(all_of(c(group_cols, "rep")))) |>
+    summarise(any05 = any(p_two < .05), .groups = "drop") |>
+    group_by(across(all_of(group_cols))) |>
+    summarise(fwer05 = mean(any05), .groups = "drop")
+  left_join(per_unit, fwer, by = group_cols) |>
+    mutate(statistic = p_col, .before = 1)
+}
+cell_tab <- bind_rows(
+  rates(null_res$cells, "rs_ppp") |> mutate(unit = "cell"),
+  rates(null_res$cells, "rs_p_adj", TRUE) |> mutate(unit = "cell"),
+  rates(null_res$cells, "infit_ppp") |> mutate(unit = "cell")
+)
+grp_tab <- bind_rows(
+  rates(null_res$groups, "infit_ppp", FALSE,
+        c("model_type", "halo", "n", "level")),
+  rates(null_res$groups, "infit_p_adj", TRUE,
+        c("model_type", "halo", "n", "level"))
+) |> rename(unit = level)
+q3_tab <- bind_rows(
+  rates(null_res$q3, "q3_ppp", FALSE,
+        c("model_type", "halo", "n", "pair_type")),
+  rates(null_res$q3, "q3_p_adj", TRUE,
+        c("model_type", "halo", "n", "pair_type"))
+) |> rename(unit = pair_type)
+all_tab <- bind_rows(cell_tab, grp_tab, q3_tab) |>
+  mutate(label = case_when(
+    statistic == "rs_ppp" ~ "Restscore ppp, cell",
+    statistic == "rs_p_adj" ~ "Restscore p_adj, cell",
+    statistic == "infit_ppp" ~ paste0("Infit ppp, ", unit),
+    statistic == "infit_p_adj" ~ paste0("Infit p_adj, ", unit),
+    statistic == "q3_ppp" ~ paste0("Q3 ppp, ", unit),
+    statistic == "q3_p_adj" ~ paste0("Q3 p_adj, ", unit)),
+    adjusted = grepl("p_adj", statistic))
+```
+
+### Calibration under the null
+
+```{r}
+#| label: fig-s1-null
+#| fig-cap: "Study 1. Per-unit rejection rate at .05 for the unadjusted ppp (left) and familywise rate for the max-T adjusted p-values (right), in the two null conditions. Each point is one model × sample size. The dotted line is 5%."
+#| fig-height: 6
+d1 <- all_tab |>
+  filter(halo != "unmodelled") |>
+  mutate(rate = 100 * if_else(adjusted, fwer05, rej05),
+         measure = if_else(adjusted, "Familywise rate, p_adj (%)",
+                           "Per-unit rejection rate, ppp (%)"),
+         halo = factor(halo, c("none", "modelled"),
+                       c("No halo", "Halo modelled")),
+         series = paste0(toupper(model_type), ", n = ", n))
+ggplot(d1, aes(rate, label, colour = series, shape = series)) +
+  geom_vline(xintercept = 5, linetype = "dotted", colour = "grey40") +
+  geom_point(size = 2, position = position_dodge(width = 0.6)) +
+  facet_grid(halo ~ measure, scales = "free") +
+  scale_colour_manual(NULL, values = okabe) +
+  scale_shape_manual(NULL, values = c(16, 17, 15, 4)) +
+  labs(x = NULL, y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r}
+#| label: s1-numbers
+rng <- function(stat, unit_, halo_, what = "rej05") {
+  x <- all_tab |> filter(statistic == stat, unit %in% unit_, halo %in% halo_)
+  paste0(pct(min(x[[what]])), "-", pct(max(x[[what]])), "%")
+}
+```
+
+Without a halo, the restscore per cell was calibrated (rejection rate
+`r rng("rs_ppp", "cell", "none")`). Infit per cell was slightly
+conservative (`r rng("infit_ppp", "cell", "none")`), and more so when
+pooled by rater (`r rng("infit_ppp", "rater", "none")`) and by item
+(`r rng("infit_ppp", "item", "none")`). Q3 per pair was close to 5% for
+every pair type (`r rng("q3_ppp", c("same rater", "same item", "neither")[1], "none")`
+for same-rater pairs, all pair types in @tbl-s1-null).
+
+**With the halo term in the model**, infit became clearly conservative:
+`r rng("infit_ppp", "cell", "modelled")` per cell,
+`r rng("infit_ppp", "rater", "modelled")` by rater and
+`r rng("infit_ppp", "item", "modelled")` by item. The halo effects are
+fitted to the few ratings of each person × rater and then treated as
+known, which absorbs residual variation, so the p-values are pulled
+towards the middle. This errs towards missing misfit, not towards false
+alarms. Q3 per pair was also slightly conservative with the halo term
+(`r rng("q3_ppp", c("same rater", "same item", "neither"), "modelled")`
+across pair types), while the restscore was barely affected
+(`r rng("rs_ppp", "cell", "modelled")`).
+
+Every max-T adjusted p-value kept the familywise rate at or below about
+5% (at most `r pct(max(filter(all_tab, adjusted, halo != "unmodelled")$fwer05))`%,
+Monte Carlo SE about 1.5 percentage points with 200 replications).
+
+```{r}
+#| label: fig-s1-ecdf
+#| fig-cap: "Study 1. Empirical CDF of the one-sided ppp minus the uniform CDF, null conditions. A calibrated p-value stays near zero. A conservative one bends below zero at small p and above zero at large p."
+#| fig-height: 7.5
+grid <- seq(0, 1, by = 0.01)
+ecdf_df <- bind_rows(
+  null_res$cells |> filter(halo != "unmodelled") |>
+    transmute(model_type, n, halo, statistic = "Restscore, cell", p = rs_ppp),
+  null_res$cells |> filter(halo != "unmodelled") |>
+    transmute(model_type, n, halo, statistic = "Infit, cell", p = infit_ppp),
+  null_res$groups |> filter(halo != "unmodelled", level == "rater") |>
+    transmute(model_type, n, halo, statistic = "Infit, rater", p = infit_ppp)
+) |>
+  filter(!is.na(p)) |>
+  group_by(model_type, n, halo, statistic) |>
+  reframe(p_grid = grid, diff = ecdf(p)(grid) - grid) |>
+  mutate(panel = paste0(toupper(model_type), ", n = ", n, ", ",
+                        if_else(halo == "none", "no halo", "halo modelled")))
+ggplot(ecdf_df, aes(p_grid, diff, colour = statistic, linetype = statistic,
+                    shape = statistic)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_line(linewidth = 0.6) +
+  geom_point(data = filter(ecdf_df, p_grid %in% seq(0, 1, by = 0.1)),
+             size = 1.6) +
+  facet_wrap(~ panel, ncol = 2) +
+  scale_colour_manual(NULL, values = okabe[1:3]) +
+  scale_linetype_manual(NULL, values = c("solid", "dashed", "dotted")) +
+  scale_shape_manual(NULL, values = c(16, 17, 15)) +
+  labs(x = "Posterior predictive p-value (one-sided)",
+       y = "ECDF minus uniform CDF") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+### A halo that is not modelled
+
+```{r}
+#| label: s1-halo
+q3_means <- null_res$q3 |>
+  group_by(model_type, halo, pair_type) |>
+  summarise(obs = mean(q3_obs), rep = mean(q3_rep), .groups = "drop")
+qm <- function(m, h, t, w) {
+  sprintf("%.2f", q3_means[[w]][q3_means$model_type == m &
+                                  q3_means$halo == h &
+                                  q3_means$pair_type == t])
+}
+q3_power <- q3_tab |>
+  filter(statistic == "q3_p_adj", halo == "unmodelled",
+         unit == "same rater")
+```
+
+With a halo of SD 0.6 in the data but not in the model, the mean Q3 of
+same-rater pairs rose to `r qm("rm", "unmodelled", "same rater", "obs")`
+(RM) and `r qm("rsm", "unmodelled", "same rater", "obs")` (RSM), against
+`r qm("rm", "unmodelled", "same rater", "rep")` and
+`r qm("rsm", "unmodelled", "same rater", "rep")` replicated. Since the
+residuals given the total score sum to zero, the other pair types were
+pushed down (@tbl-s1-q3means). The halo is clearly visible in the mean,
+but per pair it is weak: the max-T over all pairs flagged a same-rater
+pair in `r pct(min(q3_power$fwer05[q3_power$model_type == "rm"]), 0)`-`r pct(max(q3_power$fwer05[q3_power$model_type == "rm"]), 0)`%
+of replications for the RM and
+`r pct(min(q3_power$fwer05[q3_power$model_type == "rsm"]), 0)`-`r pct(max(q3_power$fwer05[q3_power$model_type == "rsm"]), 0)`%
+for the RSM. Restscore and infit did not react to the halo
+(@tbl-s1-power), as expected for a shift of a whole person × rater block.
+This led to studies 3 and 4.
+
+### Rater severity
+
+```{r}
+#| label: s1-facet
+# Truth and estimates are both centred on the mean rater, so the mean
+# error over raters is zero by construction. Shrinkage: slope of the
+# per-rater mean error on the true location (0 = none, -0.2 = estimates
+# 20% closer to the mean than the truth). Width ratio: mean HDCI width
+# over the width a normal interval with the actual SD of the errors would
+# have (1 = right width).
+sev <- null_res$facet |>
+  group_by(model_type, halo, n) |>
+  summarise(coverage = mean(truth >= hdci_lower & truth <= hdci_upper),
+            rmse = sqrt(mean((location - truth)^2)),
+            width_ratio = mean(hdci_upper - hdci_lower) /
+              (2 * qnorm(.975) * sd(location - truth)),
+            .groups = "drop") |>
+  left_join(null_res$facet |>
+              group_by(model_type, halo, n, rater) |>
+              summarise(b = mean(location - truth), truth = truth[1],
+                        .groups = "drop") |>
+              group_by(model_type, halo, n) |>
+              summarise(shrink = -coef(lm(b ~ truth))[2], .groups = "drop"),
+            by = c("model_type", "halo", "n"))
+cov_rng <- function(h) {
+  x <- sev$coverage[sev$halo %in% h]
+  paste0(pct(min(x)), "-", pct(max(x)), "%")
+}
+```
+
+The 95% HDCI for rater severity covered the true value in
+`r cov_rng(c("none", "modelled"))` of cases with no halo or the halo
+modelled, but only `r cov_rng("unmodelled")` with the halo in the data and
+not in the model (@tbl-s1-facet).
+
+The rater facet was a random effect, `(1 | rater)` with 8 raters, so the
+estimates were shrunk towards the mean rater: the per-rater mean error
+fell with the true location, so the estimated locations were
+`r pct(min(sev$shrink[sev$halo != "unmodelled"]), 0)`-`r pct(max(sev$shrink[sev$halo != "unmodelled"]), 0)`%
+closer to the mean than the truth with no halo or the halo modelled, most
+at n = 300, as partial pooling implies. With the halo unmodelled the
+shrinkage was
+`r pct(min(sev$shrink[sev$halo == "unmodelled"]), 0)`-`r pct(max(sev$shrink[sev$halo == "unmodelled"]), 0)`%,
+and the intervals were as wide as with no halo while the errors were
+larger: the mean interval width was
+`r sprintf("%.2f", min(sev$width_ratio[sev$halo == "unmodelled"]))`-`r sprintf("%.2f", max(sev$width_ratio[sev$halo == "unmodelled"]))`
+times the width the actual errors call for, against
+`r sprintf("%.2f", min(sev$width_ratio[sev$halo != "unmodelled"]))`-`r sprintf("%.2f", max(sev$width_ratio[sev$halo != "unmodelled"]))`
+otherwise. So an unmodelled halo makes the intervals too narrow.
+This supports modelling
+the halo term when raters score several items of the same person.
+
+Convergence was checked per replication: max Rhat over all parameters had
+a median of `r sprintf("%.3f", median(null_res$info$rhat_max))` and was
+above 1.05 in `r pct(mean(null_res$info$rhat_max > 1.05))`% of fits, and
+divergent transitions occurred in
+`r pct(min(tapply(null_res$info$n_div > 0, null_res$info$cond, mean)), 0)`-`r pct(max(tapply(null_res$info$n_div > 0, null_res$info$cond, mean)), 0)`%
+of fits per condition (@tbl-s1-conv).
+
+## Study 2: Q3 with few shared persons
+
+**Question.** `q3_statistic(facet_var = )` keeps every cell pair that at
+least one person shares. With few shared persons, Q3 is close to ±1 in
+every draw. Does that make such pairs flag too often, or lower the power
+of the max-T `q3_p_adj` for the other pairs by inflating its reference
+distribution? Should a minimum number of shared persons apply to the
+max-T family?
+
+**Design.** No brms fits: the generating parameters serve as the
+posterior, and the replicated data come from the package's conditional
+engine. Observed Q3 is then fixed and only the replicated Q3 varies, which
+isolates the small-sample behaviour but leaves out posterior uncertainty.
+8 raters × 4 items (RSM, 4 categories), 32 cells. Each person is rated by
+two raters on all items, and the 28 rater pairs get between 2 and 30
+persons, so cross-rater cell pairs share 2-30 persons and same-rater pairs
+50-100. Conditions: null (200 replications), and a halo for rater R1 only,
+SD 0.6 or 1.0, not in the model (100 replications each), 400 draws. The
+max-T family left out pairs with fewer than m shared persons, m = 0, 3, 5,
+8, 10, 15, 20.
+
+Script: `dev/q3_min_shared.R`. Results: `dev/results/q3_min_shared.rds`.
+
+```{r}
+#| label: s2
+bins <- c(0, 2, 4, 9, 19, 49, Inf)
+per_pair <- ms_res$pair |>
+  filter(cond == "null") |>
+  mutate(shared = cut(n_shared, bins, labels = c("2", "3-4", "5-9",
+                                                 "10-19", "20-49", "50+"))) |>
+  group_by(shared) |>
+  summarise(pairs = n_distinct(pair), undefined = mean(is.na(q3_obs)),
+            midp05 = mean(midp < .05, na.rm = TRUE), .groups = "drop")
+fam <- ms_res$family |>
+  group_by(cond, min_shared) |>
+  summarise(n_family = n_family[1],
+            rate = if (cond[1] == "null") mean(any_flag) else
+              mean(target_flag),
+            tmax_q95 = mean(tmax_q95), tmax_small = mean(tmax_small),
+            .groups = "drop")
+fr <- function(cnd, m) pct(fam$rate[fam$cond == cnd & fam$min_shared == m], 0)
+```
+
+```{r}
+#| label: fig-s2
+#| fig-cap: "Study 2. Rate of q3_p_adj < .05 by the minimum number of shared persons in the max-T family. Null: any pair (familywise rate). Halo: any of R1's 6 same-rater pairs (power). The dotted line is 5%."
+#| fig-height: 4
+ggplot(fam, aes(min_shared, 100 * rate, colour = cond, linetype = cond,
+                shape = cond)) +
+  geom_hline(yintercept = 5, colour = "grey40", linetype = "dotted") +
+  geom_line(linewidth = 0.7) +
+  geom_point(size = 2.2) +
+  scale_colour_manual(NULL, values = okabe[1:3]) +
+  scale_linetype_manual(NULL, values = c("solid", "dashed", "dotted")) +
+  scale_shape_manual(NULL, values = c(16, 17, 15)) +
+  labs(x = "Minimum number of shared persons in the max-T family",
+       y = "Rate of q3_p_adj < .05 (%)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Per pair, the one-sided mid-p was calibrated from 3 shared persons up
+(`r pct(min(per_pair$midp05[-1]))`-`r pct(max(per_pair$midp05[-1]))`%
+below .05, @tbl-s2-pairs). Pairs with 2 shared persons almost never
+flagged (`r pct(per_pair$midp05[1])`%): Q3 is then ±1 and the replicated
+value often equals the observed one. The max-T kept the familywise rate
+at `r fr("null", 0)`% for every minimum from 0 to 15
+(`r fr("null", 20)`% at 20, Monte Carlo SE about 1.5 percentage points),
+and power for R1's same-rater pairs did not improve when small pairs were
+left out (halo SD 1.0: `r fr("halo10", 0)`% with no minimum,
+`r fr("halo10", 15)`% at 15, `r fr("halo10", 20)`% at 20, where the family
+gets smaller). Pairs with fewer than 10 shared persons gave the max-T
+maximum in `r pct(fam$tmax_small[fam$cond == "null" & fam$min_shared == 0], 0)`%
+of draws, about their share of the family, so they do not dominate it.
+
+**Decision:** no minimum. The mechanism the review suggested does not
+show. The low power of the pair-level test for a one-rater halo led to the
+pooled test of study 3.
+
+## Study 3: a pooled halo test
+
+**Statistics.** From the conditional Q3 draws of a model *without* a halo
+term, one-sided mid-p (small = more same-rater dependence than
+replicated):
+
+- `mean_same`: mean Q3 over all same-rater pairs, observed against
+  replicated in each draw;
+- `contrast`: the same-rater mean minus the mean of all other pairs;
+- per rater: mean Q3 over the rater's same-rater pairs, with a one-sided
+  max-T p_adj over raters ("any rater flagged" below);
+- the existing pair-level `q3_p_adj`, smallest over same-rater pairs.
+
+**Design.** The rating design of study 1, n = 300, RM and RSM,
+conditions null (200 replications), misfit (rater R2 with discrimination
+0.4, and in the RSM R5 with thresholds stretched × 1.8, a central
+tendency, no halo), halo SD 0.3 for all raters (halo03) and SD 0.6 for R3
+and R7 only (halo_two), 100 replications each. 1000 fits. This is a
+reduced version of a fuller design (`dev/halo_test_calibration.R`, not
+run).
+
+Script: `dev/halo_test_quick.R`. Results: `dev/results/halo_test_quick.rds`.
+
+```{r}
+#| label: s3
+cond_levels <- c("null", "misfit", "halo03", "halo_two")
+q_rates <- bind_rows(
+  quick$pooled |>
+    group_by(model_type, cond, statistic) |>
+    summarise(rej05 = mean(p < .05), .groups = "drop"),
+  quick$per_rater |>
+    group_by(model_type, cond, rep) |>
+    summarise(any = any(p_adj < .05), .groups = "drop") |>
+    group_by(model_type, cond) |>
+    summarise(rej05 = mean(any), .groups = "drop") |>
+    mutate(statistic = "rater_any"),
+  quick$pair |>
+    group_by(model_type, cond) |>
+    summarise(rej05 = mean(min_p_adj_same < .05), .groups = "drop") |>
+    mutate(statistic = "pair_same")
+) |>
+  mutate(cond = factor(cond, cond_levels),
+         statistic = factor(statistic,
+                            c("mean_same", "contrast", "rater_any",
+                              "pair_same"),
+                            c("Pooled mean", "Pooled contrast",
+                              "Any rater flagged", "Any same-rater pair")))
+qr <- function(m, cnd, s) {
+  pct(q_rates$rej05[q_rates$model_type == m & q_rates$cond == cnd &
+                      q_rates$statistic == s], 0)
+}
+pw <- quick$pooled |>
+  select(model_type, cond, rep, statistic, p) |>
+  pivot_wider(names_from = statistic, values_from = p)
+agree <- with(pw, mean((mean_same < .05) == (contrast < .05)))
+```
+
+```{r}
+#| label: fig-s3
+#| fig-cap: "Study 3. Rejection rate at .05 by condition and statistic, n = 300. Under null and misfit these are false alarms for a halo test, under halo03 and halo_two power. The dotted line is 5%."
+#| fig-height: 4.5
+ggplot(q_rates, aes(cond, 100 * rej05, colour = statistic,
+                    linetype = statistic, shape = statistic,
+                    group = statistic)) +
+  geom_hline(yintercept = 5, colour = "grey40", linetype = "dotted") +
+  geom_line(linewidth = 0.6) +
+  geom_point(size = 2.2) +
+  facet_wrap(~ toupper(model_type)) +
+  scale_colour_manual(NULL, values = okabe) +
+  scale_linetype_manual(NULL, values = c("solid", "dashed", "dotted",
+                                         "dotdash")) +
+  scale_shape_manual(NULL, values = c(16, 17, 15, 4)) +
+  labs(x = NULL, y = "Rejection rate at .05 (%)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+`mean_same` and `contrast` are the same test: they agreed on p < .05 in
+`r pct(agree)`% of replications (the contrast doubles the observed and the
+replicated difference alike), so only the pooled mean is kept below.
+Under the null the pooled mean rejected in
+`r pct(q_rates$rej05[q_rates$model_type == "rm" & q_rates$cond == "null" & q_rates$statistic == "Pooled mean"])`%
+(RM, 200 replications, Monte Carlo SE about 1.5 percentage points, so
+about 1.6 SEs above 5%) and
+`r pct(q_rates$rej05[q_rates$model_type == "rsm" & q_rates$cond == "null" & q_rates$statistic == "Pooled mean"])`%
+(RSM) of replications.
+
+Pooling helps a lot for power: in the RSM it detected the halo in
+`r qr("rsm", "halo03", "Pooled mean")`% (SD 0.3, all raters) and
+`r qr("rsm", "halo_two", "Pooled mean")`% (SD 0.6, two raters) of
+replications, against `r qr("rsm", "halo03", "Any same-rater pair")`% and
+`r qr("rsm", "halo_two", "Any same-rater pair")`% for the pair-level
+max-T. Dichotomous ratings carry less halo signal (RM
+`r qr("rm", "halo03", "Pooled mean")`% and
+`r qr("rm", "halo_two", "Pooled mean")`%).
+
+**Specificity fails.** Rater misfit without a halo also raised the pooled
+test (RM `r qr("rm", "misfit", "Pooled mean")`%, RSM
+`r qr("rsm", "misfit", "Pooled mean")`%), and the per-rater flags often
+pointed at the wrong rater (@tbl-s3-misfit). The inconsistent rater R2
+was rarely flagged, while the raters who share persons with it were. The
+central-tendency rater R5 was flagged directly, as @myford_detecting_2004
+lead us to expect, since a compressed rating scale gives a person × rater
+residual pattern like a halo. So the pooled same-rater Q3 is a sensitive
+test of extra dependence within raters, but not of halo specifically.
+
+## Study 4: halo follow-up
+
+**Questions.** (a) With rater-specific thresholds in the model
+(`thres(gr = rater)`), does the central-tendency flag go away, does the
+halo still show, and is the pooled test calibrated under the null? (b)
+Does conditional rater infit flag the inconsistent rater R2 in the same
+data, and stay quiet for halo raters?
+
+**Design.** The same generator, design and seeds as study 3, so the
+datasets are identical. Arm *common*: the model of study 3 refitted on RM
+and RSM misfit and halo_two, adding rater infit (two-sided max-T over
+raters). Arm *thres*: RSM with `response | thres(gr = rater) ~ 1 + item +
+(1 | id)` on null, misfit and halo_two. 100 replications per condition,
+700 fits, n = 300. Flags are per rater, p_adj < .05, and infit flags are
+split into underfit (observed above replicated) and overfit.
+
+Script: `dev/halo_followup.R`. Results: `dev/results/halo_followup.rds`.
+
+```{r}
+#| label: s4
+neighbours <- function(r) {
+  i <- as.integer(sub("R", "", r))
+  paste0("R", c((i - 2L) %% 8L + 1L, i %% 8L + 1L))
+}
+role_of <- function(rater, cond, model_type) {
+  out <- rep("other", length(rater))
+  if (cond == "misfit") {
+    out[rater %in% neighbours("R2")] <- "shares persons with R2"
+    if (model_type == "rsm") {
+      out[rater %in% neighbours("R5")] <- "shares persons with R5"
+      out[rater == "R5"] <- "central tendency (R5)"
+    }
+    out[rater == "R2"] <- "inconsistent (R2)"
+  }
+  if (cond == "halo_two") {
+    out[rater %in% c(neighbours("R3"), neighbours("R7"))] <-
+      "shares persons with a halo rater"
+    out[rater %in% c("R3", "R7")] <- "halo (R3, R7)"
+  }
+  out
+}
+role_levels <- c("halo (R3, R7)", "shares persons with a halo rater",
+                 "inconsistent (R2)", "shares persons with R2",
+                 "central tendency (R5)", "shares persons with R5", "other")
+pr <- fup$per_rater |>
+  rowwise() |>
+  mutate(role = role_of(rater, cond, model_type)) |>
+  ungroup() |>
+  mutate(role = factor(role, role_levels),
+         q3_flag = p_adj < .05,
+         infit_under = infit_p_adj < .05 & infit_obs > infit_rep,
+         infit_over = infit_p_adj < .05 & infit_obs < infit_rep,
+         infit_flag = infit_p_adj < .05)
+flag_tbl <- pr |>
+  group_by(arm, model_type, cond, role) |>
+  summarise(q3_flag = mean(q3_flag), infit_under = mean(infit_under),
+            infit_over = mean(infit_over), .groups = "drop")
+ft <- function(a, m, cnd, r, w) {
+  pct(flag_tbl[[w]][flag_tbl$arm == a & flag_tbl$model_type == m &
+                      flag_tbl$cond == cnd & flag_tbl$role == r], 0)
+}
+pooled_tbl <- fup$pooled |>
+  filter(statistic == "mean_same") |>
+  group_by(arm, model_type, cond) |>
+  summarise(mean_same = mean(p < .05), .groups = "drop") |>
+  left_join(pr |>
+              group_by(arm, model_type, cond, rep) |>
+              summarise(q3_any = any(q3_flag), infit_any = any(infit_flag),
+                        .groups = "drop") |>
+              group_by(arm, model_type, cond) |>
+              summarise(q3_rater_any = mean(q3_any),
+                        infit_rater_any = mean(infit_any), .groups = "drop"),
+            by = c("arm", "model_type", "cond"))
+pt <- function(a, m, cnd, w) {
+  pct(pooled_tbl[[w]][pooled_tbl$arm == a & pooled_tbl$model_type == m &
+                        pooled_tbl$cond == cnd], 0)
+}
+spread <- fup$thresholds |>
+  group_by(cond, rep, rater) |>
+  summarise(spread = max(location[threshold == max(threshold)]) -
+              min(location[threshold == 1]), .groups = "drop") |>
+  rowwise() |>
+  mutate(role = role_of(rater, cond, "rsm")) |>
+  ungroup() |>
+  group_by(cond, role) |>
+  summarise(mean = mean(spread), sd = sd(spread), .groups = "drop")
+sp <- function(cnd, r) {
+  sprintf("%.2f", spread$mean[spread$cond == cnd & spread$role == r])
+}
+quick_cmp <- fup$pooled |>
+  filter(arm == "common") |>
+  inner_join(quick$pooled, by = c("model_type", "cond", "n", "rep",
+                                  "statistic"), suffix = c("", "_quick"))
+```
+
+```{r}
+#| label: fig-s4
+#| fig-cap: "Study 4. Flag rate per rater (p_adj < .05) by rater role, for same-rater Q3 and for rater infit split into underfit and overfit, n = 300. The dotted line is 5%."
+#| fig-height: 7
+fig_df <- flag_tbl |>
+  filter(cond != "null") |>
+  pivot_longer(c(q3_flag, infit_under, infit_over),
+               names_to = "statistic", values_to = "rate") |>
+  mutate(statistic = factor(statistic,
+                            c("q3_flag", "infit_under", "infit_over"),
+                            c("Q3 same-rater", "Infit underfit",
+                              "Infit overfit")),
+         panel = paste0(toupper(model_type), ", ",
+                        if_else(arm == "thres", "rater thresholds",
+                                "common thresholds"), ", ", cond),
+         role = factor(role, rev(role_levels)))
+ggplot(fig_df, aes(100 * rate, role, colour = statistic, shape = statistic)) +
+  geom_vline(xintercept = 5, colour = "grey40", linetype = "dotted") +
+  geom_point(size = 2.2, position = position_dodge(width = 0.5)) +
+  facet_wrap(~ panel, ncol = 2, scales = "free_y") +
+  scale_colour_manual(NULL, values = okabe[1:3]) +
+  scale_shape_manual(NULL, values = c(16, 17, 15)) +
+  labs(x = "Flag rate per rater (%)", y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The common arm reproduced study 3 exactly: all
+`r nrow(quick_cmp)` pooled p-values matched (largest difference
+`r signif(max(abs(quick_cmp$p - quick_cmp$p_quick)), 2)`).
+
+**Calibration with rater thresholds.** Under the null, the thres model's
+pooled mean rejected in `r pt("thres", "rsm", "null", "mean_same")`% of
+replications, and any rater was flagged by Q3 in
+`r pt("thres", "rsm", "null", "q3_rater_any")`% and by infit in
+`r pt("thres", "rsm", "null", "infit_rater_any")`% (100 replications,
+Monte Carlo SE about 2.2 percentage points).
+
+**Central tendency (R5).** With common thresholds, infit flagged R5 as
+overfitting in `r ft("common", "rsm", "misfit", "central tendency (R5)", "infit_over")`%
+of replications and Q3 flagged it in
+`r ft("common", "rsm", "misfit", "central tendency (R5)", "q3_flag")`%.
+With rater thresholds both flags vanished
+(`r ft("thres", "rsm", "misfit", "central tendency (R5)", "infit_over")`%
+and `r ft("thres", "rsm", "misfit", "central tendency (R5)", "q3_flag")`%),
+and R5's threshold spread (third minus first threshold) was estimated as
+`r sp("misfit", "central tendency (R5)")` logits (generating 4.32, the
+other raters 2.4). So the thres model removes the flag and describes the
+effect in the thresholds.
+
+**Inconsistency (R2).** Infit flagged R2 as underfitting in
+`r ft("common", "rm", "misfit", "inconsistent (R2)", "infit_under")`% (RM)
+and `r ft("common", "rsm", "misfit", "inconsistent (R2)", "infit_under")`%
+(RSM) of replications. Q3 almost never flagged R2
+(`r ft("common", "rsm", "misfit", "inconsistent (R2)", "q3_flag")`% in the
+RSM) but flagged the raters who share persons with it
+(`r ft("common", "rsm", "misfit", "shares persons with R2", "q3_flag")`%
+in the RSM with common thresholds,
+`r ft("thres", "rsm", "misfit", "shares persons with R2", "q3_flag")`% with
+rater thresholds). A plausible reason: with R2's ratings noisy, the
+partner's ratings carry more of the person's location than the model
+expects, which shows as dependence within the partner.
+
+**Halo (R3, R7).** Q3 flagged each halo rater in
+`r ft("common", "rsm", "halo_two", "halo (R3, R7)", "q3_flag")`% (RSM) and
+`r ft("common", "rm", "halo_two", "halo (R3, R7)", "q3_flag")`% (RM) of
+replications, while infit nearly never did
+(`r ft("common", "rsm", "halo_two", "halo (R3, R7)", "infit_under")`%
+underfit, RSM). The pooled mean detected the halo in
+`r pt("common", "rsm", "halo_two", "mean_same")`% (common thresholds) and
+`r pt("thres", "rsm", "halo_two", "mean_same")`% (rater thresholds) of
+replications.
+
+**Reading the flags together.** Infit overfit points to central tendency
+(or to rater thresholds that should be modelled), infit underfit to an
+inconsistent rater, and a Q3 flag without an infit flag to a halo or to a
+partner of an inconsistent rater. The two Q3-only cases can be told apart
+by whether a partner rater is infit-underfit. With one halo rater and 300
+persons, the per-rater Q3 has moderate power in the RSM and low power for
+dichotomous ratings. These reading rules are in the vignette
+`mfrm-rasch-analysis` and in the help pages of `q3_statistic()` and
+`infit_statistic()`. The pooled halo test is not in the package.
+
+## Appendix
+
+```{r}
+#| label: tbl-s1-null
+#| tbl-cap: "Study 1, null conditions. Per-unit rejection rate (unadjusted ppp, two-sided) or familywise rate (max-T p_adj) at .05, in %, by statistic, model and sample size."
+all_tab |>
+  filter(halo != "unmodelled") |>
+  mutate(rate = 100 * if_else(adjusted, fwer05, rej05),
+         col = paste0(toupper(model_type), " ", n)) |>
+  select(halo, label, col, rate) |>
+  pivot_wider(names_from = col, values_from = rate) |>
+  arrange(halo, label) |>
+  rename(Halo = halo, Statistic = label) |>
+  knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-s1-power
+#| tbl-cap: "Study 1, halo in the data but not in the model. Per-unit rejection rate (ppp) or familywise rate (p_adj) at .05, in %."
+all_tab |>
+  filter(halo == "unmodelled") |>
+  mutate(rate = 100 * if_else(adjusted, fwer05, rej05),
+         col = paste0(toupper(model_type), " ", n)) |>
+  select(label, col, rate) |>
+  pivot_wider(names_from = col, values_from = rate) |>
+  arrange(label) |>
+  rename(Statistic = label) |>
+  knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-s1-q3means
+#| tbl-cap: "Study 1. Mean observed and replicated Q3 by pair type."
+q3_means |>
+  mutate(model_type = toupper(model_type)) |>
+  rename(Model = model_type, Halo = halo, `Pair type` = pair_type,
+         Observed = obs, Replicated = rep) |>
+  knitr::kable(digits = 3)
+```
+
+```{r}
+#| label: tbl-s1-facet
+#| tbl-cap: "Study 1. Rater severity, against the truth centred on the mean rater: coverage of the 95% HDCI (%), RMSE (logits), shrinkage towards the mean rater (%, from the slope of the per-rater mean error on the true location), and mean HDCI width relative to the width the actual errors call for."
+sev |>
+  mutate(model_type = toupper(model_type), coverage = 100 * coverage) |>
+  rename(Model = model_type, Halo = halo, n = n, `Coverage (%)` = coverage,
+         RMSE = rmse, `Shrinkage (%)` = shrink,
+         `Width ratio` = width_ratio) |>
+  mutate(`Shrinkage (%)` = 100 * `Shrinkage (%)`) |>
+  select(Model, Halo, n, `Coverage (%)`, RMSE, `Shrinkage (%)`,
+         `Width ratio`) |>
+  knitr::kable(digits = c(0, 0, 0, 1, 3, 1, 2))
+```
+
+```{r}
+#| label: tbl-s1-conv
+#| tbl-cap: "Study 1. Convergence and run time per condition: max Rhat over all parameters, fits with divergent transitions, median fit time and median time for the statistics."
+null_res$info |>
+  group_by(Condition = cond) |>
+  summarise(`Median max Rhat` = median(rhat_max),
+            `Rhat > 1.05 (%)` = 100 * mean(rhat_max > 1.05),
+            `Divergences (%)` = 100 * mean(n_div > 0),
+            `Fit (s)` = median(fit_sec), `Statistics (s)` = median(stat_sec),
+            .groups = "drop") |>
+  knitr::kable(digits = c(0, 3, 1, 1, 0, 0))
+```
+
+```{r}
+#| label: tbl-s2-pairs
+#| tbl-cap: "Study 2, null. Per pair, by number of shared persons: pairs in the design, share with undefined Q3 (%), and rate of one-sided mid-p < .05 (%)."
+per_pair |>
+  mutate(undefined = 100 * undefined, midp05 = 100 * midp05) |>
+  rename(`Shared persons` = shared, Pairs = pairs,
+         `Undefined (%)` = undefined, `Mid-p < .05 (%)` = midp05) |>
+  knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-s2-family
+#| tbl-cap: "Study 2. Max-T by minimum shared persons m: pairs in the family, familywise rate under the null and power for R1's same-rater pairs (%), 95th percentile of the max-T reference, and share of draws whose maximum comes from a pair with fewer than 10 shared persons (%)."
+fam |>
+  select(cond, min_shared, n_family, rate) |>
+  pivot_wider(names_from = cond, values_from = rate) |>
+  left_join(fam |> filter(cond == "null") |>
+              select(min_shared, tmax_q95, tmax_small), by = "min_shared") |>
+  mutate(across(c(null, halo06, halo10, tmax_small), ~ 100 * .x)) |>
+  rename(m = min_shared, Pairs = n_family, `Null` = null,
+         `Halo SD 0.6` = halo06, `Halo SD 1.0` = halo10,
+         `Max-T q95` = tmax_q95, `Small max (%)` = tmax_small) |>
+  knitr::kable(digits = c(0, 0, 1, 1, 1, 2, 1))
+```
+
+```{r}
+#| label: tbl-s3
+#| tbl-cap: "Study 3. Rejection rate at .05 (%) by model, condition and statistic, n = 300."
+q_rates |>
+  mutate(rej05 = 100 * rej05, model_type = toupper(model_type)) |>
+  pivot_wider(names_from = statistic, values_from = rej05) |>
+  arrange(model_type, cond) |>
+  rename(Model = model_type, Condition = cond) |>
+  knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-s3-misfit
+#| tbl-cap: "Study 3, misfit condition. Per rater type: mean observed minus replicated same-rater Q3, rate of p < .05 and of p_adj < .05 (%)."
+quick$per_rater |>
+  filter(cond == "misfit") |>
+  mutate(rater_type = case_when(
+    rater == "R2" ~ "inconsistent (R2)",
+    rater %in% c("R1", "R3") ~ "shares persons with R2",
+    stretch_true > 1 ~ "central tendency (R5)",
+    TRUE ~ "other")) |>
+  group_by(Model = toupper(model_type), `Rater type` = rater_type) |>
+  summarise(`Q3 obs - rep` = mean(obs_mean - rep_mean),
+            `p < .05 (%)` = 100 * mean(p < .05),
+            `p_adj < .05 (%)` = 100 * mean(p_adj < .05), .groups = "drop") |>
+  knitr::kable(digits = c(0, 0, 3, 1, 1))
+```
+
+```{r}
+#| label: tbl-s4-pooled
+#| tbl-cap: "Study 4. Pooled same-rater Q3 rejection rate and any rater flagged by Q3 or by infit (%), per arm, model and condition."
+pooled_tbl |>
+  mutate(across(c(mean_same, q3_rater_any, infit_rater_any), ~ 100 * .x),
+         model_type = toupper(model_type)) |>
+  rename(Arm = arm, Model = model_type, Condition = cond,
+         `Pooled mean` = mean_same, `Q3 any rater` = q3_rater_any,
+         `Infit any rater` = infit_rater_any) |>
+  knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-s4-flags
+#| tbl-cap: "Study 4. Flag rate per rater by role (%): Q3 same-rater, infit underfit and infit overfit."
+flag_tbl |>
+  mutate(across(c(q3_flag, infit_under, infit_over), ~ 100 * .x),
+         model_type = toupper(model_type)) |>
+  arrange(arm, model_type, cond, role) |>
+  rename(Arm = arm, Model = model_type, Condition = cond, Role = role,
+         Q3 = q3_flag, Underfit = infit_under, Overfit = infit_over) |>
+  knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-s4-spread
+#| tbl-cap: "Study 4, thres arm. Estimated threshold spread (third minus first threshold, logits) by rater role. Generating value 2.4, and 4.32 for R5 in the misfit condition."
+spread |>
+  rename(Condition = cond, Role = role, Mean = mean, SD = sd) |>
+  knitr::kable(digits = 2)
+```
+
+## References

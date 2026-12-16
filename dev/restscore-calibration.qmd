@@ -1,0 +1,226 @@
+---
+title: "Null calibration of item_restscore_statistic()"
+subtitle: "Total-score-conditional against theta-based replicated data"
+author: "Magnus Johansson"
+date: today
+bibliography: restscore-calibration.bib
+---
+
+## Purpose
+
+easyRaschBayes 0.4.0 changed `item_restscore_statistic()` from replicated
+data drawn given posterior draws of the person locations (theta-based, as
+in 0.3.0) to replicated data drawn given each person's total score
+(conditional). The observed item-restscore association is Goodman and
+Kruskal's gamma, compared with Kreiner's expected gamma
+[@kreiner_note_2011]. The function also gained a mid-p posterior
+predictive p-value (`ppp`) and a two-sided max-T adjusted p-value
+(`p_adj`) over items.
+
+The question was: under data generated from the fitted Rasch model, are
+the conditional `ppp` and `p_adj` close to uniform, and how do they
+compare with the 0.3.0 theta-based `ppp`? The same fits were used for the
+infit check in `dev/infit-calibration.qmd`. The study was run on the host
+on 2026-11-06, before 0.4.0 was submitted to CRAN, and the conditional
+method shipped in 0.4.0 (NEWS, "Breaking changes").
+
+```{r}
+#| label: setup
+suppressMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+res_dir <- if (dir.exists("results")) "results" else "dev/results"
+res <- readRDS(file.path(res_dir, "null_restscore.rds"))
+R <- n_distinct(res$rep)
+mcse_p <- function(p, n) sqrt(p * (1 - p) / n)
+method_labs <- c(ppp = "Conditional ppp (0.4.0)",
+                 ppp_old = "Theta-based ppp (0.3.0)",
+                 ppp_adj = "Conditional max-T p_adj (0.4.0)")
+method_cols <- c("#0072B2", "#D55E00", "#009E73")
+names(method_cols) <- method_labs
+method_shapes <- setNames(c(16, 17, 15), method_labs)
+cond_labs <- function(x) {
+  x |>
+    sub("dich_ri", "Dichotomous, random items", x = _) |>
+    sub("dich_fi", "Dichotomous, fixed items", x = _) |>
+    sub("pcm", "PCM", x = _) |>
+    sub("_n", ", n = ", x = _)
+}
+```
+
+## Design
+
+Three models × two sample sizes, `r R` replications per cell:
+
+- *dich_ri*: dichotomous, `response ~ 1 + (1 | item) + (1 | id)`, the
+  specification in the package examples, 10 items;
+- *dich_fi*: dichotomous, `response ~ 0 + item + (1 | id)`, 10 items;
+- *pcm*: partial credit, `response | thres(gr = item) ~ 1 + (1 | id)`,
+  8 items with 4 response categories;
+- n = 300 or 1000 persons, theta ~ N(0, 1).
+
+Dichotomous item locations were evenly spaced from -1.5 to 1.5. PCM item
+locations were evenly spaced from -1 to 1, with thresholds at the location
+-1.2, +0, +1.2. Fits used brms with the default (rstan) backend, 2 chains
+× 1500 iterations (500 warmup), and the statistics used 1000 posterior
+draws. Script: `dev/null_restscore_calibration.R`. Results:
+`dev/results/null_restscore.rds`.
+
+**Measures** [@morris_using_2019]. Under the null a calibrated p-value is
+uniform. Per item, the two-sided rejection rate at 5% uses
+2 × min(p, 1 - p) for `ppp` and the 0.3.0 ppp, and `p_adj` directly. The
+familywise rejection rate (FWER) is the percentage of replications with
+any item rejected at 5%. With `r R` replications its Monte Carlo SE is
+about `r round(100 * mcse_p(.05, R), 1)` percentage points at 5%.
+
+```{r}
+#| label: summary
+long <- res |>
+  transmute(cond, rep, item, ppp, ppp_old, ppp_adj) |>
+  pivot_longer(c(ppp, ppp_old, ppp_adj), names_to = "method",
+               values_to = "p") |>
+  filter(!is.na(p)) |>
+  mutate(p_two = if_else(method == "ppp_adj", p,
+                         pmin(1, 2 * pmin(p, 1 - p))))
+tab <- long |>
+  group_by(cond, method) |>
+  summarise(mean = mean(p), sd = sd(p),
+            rej05 = 100 * mean(p_two < .05),
+            rej10 = 100 * mean(p_two < .10), .groups = "drop") |>
+  left_join(long |>
+              group_by(cond, method, rep) |>
+              summarise(any05 = any(p_two < .05), .groups = "drop") |>
+              group_by(cond, method) |>
+              summarise(fwer05 = 100 * mean(any05), .groups = "drop"),
+            by = c("cond", "method")) |>
+  mutate(Method = factor(method_labs[method], method_labs),
+         Cell = cond_labs(cond))
+```
+
+## Results
+
+```{r}
+#| label: fig-ecdf
+#| fig-cap: "ECDF of the one-sided ppp minus the uniform CDF, per cell. A calibrated p-value stays near 0. A conservative one bends below 0 at small p and above 0 at large p. Points mark every tenth grid value."
+#| fig-height: 5.5
+grid <- seq(0, 1, by = 0.01)
+ecdf_df <- long |>
+  filter(method != "ppp_adj") |>
+  group_by(cond, method) |>
+  reframe(p_grid = grid, diff = ecdf(p)(grid) - grid) |>
+  mutate(Method = factor(method_labs[method], method_labs[1:2]),
+         Cell = cond_labs(cond))
+ggplot(ecdf_df, aes(p_grid, diff, colour = Method, linetype = Method,
+                    shape = Method)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_line(linewidth = 0.7) +
+  geom_point(data = filter(ecdf_df, round(100 * p_grid) %% 10 == 0),
+             size = 1.8) +
+  facet_wrap(~ Cell, ncol = 3) +
+  scale_colour_manual(values = method_cols[1:2]) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  scale_shape_manual(values = method_shapes[1:2]) +
+  labs(x = "Posterior predictive p-value (one-sided)",
+       y = "ECDF minus uniform CDF", colour = NULL, linetype = NULL,
+       shape = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r}
+#| label: fig-rates
+#| fig-cap: "Per-item two-sided rejection rate at 5% for the unadjusted p-values, and the familywise rejection rate of the max-T adjusted p_adj. The dotted line is 5%."
+#| fig-height: 4
+rates <- bind_rows(
+  tab |> filter(method != "ppp_adj") |>
+    transmute(Cell, Method, Measure = "Per item, unadjusted", rate = rej05),
+  tab |> filter(method == "ppp_adj") |>
+    transmute(Cell, Method, Measure = "Familywise, max-T p_adj",
+              rate = fwer05)
+) |>
+  mutate(Measure = factor(Measure, c("Per item, unadjusted",
+                                     "Familywise, max-T p_adj")))
+ggplot(rates, aes(rate, Cell, colour = Method, shape = Method)) +
+  geom_vline(xintercept = 5, linetype = "dotted", colour = "grey40") +
+  geom_point(size = 2.4) +
+  facet_wrap(~ Measure) +
+  scale_colour_manual(values = method_cols) +
+  scale_shape_manual(values = method_shapes) +
+  labs(x = "Rejection rate (%)", y = NULL, colour = NULL, shape = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+```{r}
+#| label: nums
+r <- function(m, v) range(tab[[v]][tab$method == m])
+f1 <- function(x) sprintf("%.1f", x)
+```
+
+- **Conditional `ppp`** (0.4.0): per item, `r f1(r("ppp", "rej05")[1])`-`r f1(r("ppp", "rej05")[2])`%
+  of items were rejected at 5% (two-sided), with the SD of the p-values
+  `r sprintf("%.3f", r("ppp", "sd")[1])`-`r sprintf("%.3f", r("ppp", "sd")[2])`
+  against 0.289 for a uniform. It is close to calibrated, slightly
+  conservative, most so for the PCM (@fig-ecdf).
+- **Theta-based `ppp`** (0.3.0): `r f1(r("ppp_old", "rej05")[1])`-`r f1(r("ppp_old", "rej05")[2])`%
+  per item, two to three times less often than the nominal 5%.
+- **Max-T `p_adj`**: the familywise rejection rate was
+  `r f1(r("ppp_adj", "fwer05")[1])`-`r f1(r("ppp_adj", "fwer05")[2])`%,
+  at or below 5% in every cell. Without adjustment, the conditional `ppp`
+  rejected at least one item in `r f1(r("ppp", "fwer05")[1])`-`r f1(r("ppp", "fwer05")[2])`%
+  of replications.
+
+```{r}
+#| label: gamma
+gam <- res |>
+  group_by(cond) |>
+  summarise(d = mean(gamma_obs - gamma_exp),
+            se = sd(gamma_obs - gamma_exp) / sqrt(n()), .groups = "drop")
+```
+
+The mean difference between observed gamma and Kreiner's expected gamma
+was `r sprintf("%.4f", min(gam$d))` to `r sprintf("%.4f", max(gam$d))`
+across cells (@tbl-gamma), close to zero as expected under the null. The
+largest was for random items at n = 300. The script notes that the item
+prior in that model shrinks the item locations, which moves the expected
+gamma slightly. The `ppp` compares with replicated gamma, so this does not
+affect its calibration.
+
+## Appendix
+
+```{r}
+#| label: tbl-calib
+#| tbl-cap: "Mean and SD of the p-values (uniform: 0.5 and 0.289), per-item two-sided rejection rates at 5% and 10%, and familywise rejection rate at 5% (%), by cell and method. For p_adj the mean and SD are not those of a uniform."
+tab |>
+  arrange(Cell, Method) |>
+  transmute(Cell, Method, Mean = mean, SD = sd, `Rej. 5%` = rej05,
+            `Rej. 10%` = rej10, FWER = fwer05) |>
+  knitr::kable(digits = c(0, 0, 3, 3, 1, 1, 1))
+```
+
+```{r}
+#| label: tbl-gamma
+#| tbl-cap: "Mean observed minus expected gamma and its Monte Carlo SE, pooled over items and replications."
+gam |>
+  transmute(Cell = cond_labs(cond), `Mean difference` = d, `MC SE` = se) |>
+  knitr::kable(digits = 4)
+```
+
+```{r}
+#| label: tbl-conv
+#| tbl-cap: "Convergence and time per replication. Max Rhat is over all parameters, including the person locations, with 2 chains."
+res |>
+  distinct(cond, rep, rhat_max, n_div, fit_sec, new_sec) |>
+  group_by(Cell = cond_labs(cond)) |>
+  summarise(`Median max Rhat` = median(rhat_max),
+            `Highest max Rhat` = max(rhat_max),
+            `Fits with divergences (%)` = 100 * mean(n_div > 0),
+            `Median fit (s)` = median(fit_sec),
+            `Median restscore (s)` = median(new_sec), .groups = "drop") |>
+  knitr::kable(digits = c(0, 3, 3, 1, 0, 0))
+```
+
+## References

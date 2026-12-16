@@ -281,3 +281,205 @@ the normal, so DIF items pull the impact less, with no new model form.
   saved smoke reps skipped and one refitted (null n400 k6): 12 ok, both
   fits 0 divergences, max Rhat 1.02, estimates within 0.008 of the saved
   rep and the same flags. Host command in the script header.
+- 2026-12-15: host run stopped by the user at 914 of 1200 replications
+  (75-77 per cell, all files readable). Preliminary summary (container,
+  script in the session scratchpad, not kept; anchors per the script):
+  * Unbalanced DIF, Type I error rate of DIF-free items (CI excludes 0),
+    true / mean / median / gini anchor, %:
+    n400 k6  fixed 5.5/45.8/14.0/2.0, slopes 3.2/36.7/12.3/2.0;
+    n400 k10 fixed 3.7/17.9/4.7/1.3,  slopes 2.9/11.0/4.1/1.1;
+    n800 k6  fixed 3.0/73.0/13.8/1.3, slopes 2.6/69.7/12.5/0.7;
+    n800 k10 fixed 4.7/31.3/5.2/1.0,  slopes 3.3/24.8/4.0/0.7.
+    Monte Carlo SEs 0.3-2.2 percentage points.
+  * Gini picked a DIF item in 1 of 77 replications (n400 k6), never
+    elsewhere. Power with gini 92-100% (slopes 90-100%).
+  * Null and balanced: all anchors 0-6.6%; slopes near 0% in the null
+    (shrinkage of the DIF SD), fixed 3-6.6%.
+  * DIF-item bias with the true anchor: slopes -0.05 to -0.15 logits,
+    fixed -0.02 to +0.02. Impact with mean anchor under unbalanced DIF
+    +0.14 to +0.26.
+  * Diagnostics: slopes had divergences in 22% of fits (max 231), fixed
+    none. Max Rhat > 1.01 in 99% of fits for both (max over all
+    parameters, persons included); min bulk ESS 15 (slopes), 83 (fixed).
+    Median fit time fixed/slopes 1.3-1.7x.
+  * Impact interval coverage with the true anchor 84-97%, lowest in
+    balanced n400 (84-87%); gini 95-100%. Not yet understood.
+- 2026-12-16: run finished on the host (restarted 2026-12-15 on 4 workers),
+  1200 of 1200 ok, 0 errors; dev/results/dif_anchor_sim.rds + _20261216.
+  Full results match the preliminary ones within Monte Carlo error.
+  Unbalanced DIF, Type I error rate true / mean / median / gini, %:
+    n400 k6  fixed 4.5/46.0/13.8/1.8, slopes 2.8/37.8/11.5/1.5;
+    n400 k10 fixed 4.0/18.4/4.5/1.3,  slopes 3.1/11.4/3.8/1.0;
+    n800 k6  fixed 4.3/71.8/14.8/2.0, slopes 3.8/69.3/13.8/0.5;
+    n800 k10 fixed 4.6/32.0/5.9/1.1,  slopes 3.5/25.4/4.8/0.6.
+  Gini picked a DIF item in 1% of replications (n400 k6), else never;
+  power with gini 89-100%. Slopes: divergences in 22% of fits, DIF-item
+  bias -0.06 to -0.14 with the true anchor; fixed: none, -0.01 to +0.02.
+  Total 85 core-hours fixed, 56 slopes. Impact coverage (true anchor;
+  mean in the null) 86-89% in balanced n400 and 87-88% in null n800 k10,
+  92-98% elsewhere: still not understood.
+- 2026-12-16: impact coverage check (container, saved results only, no
+  refits; scripts impact_cov.R / impact_cov2.R in the session scratchpad,
+  not kept). Reference anchor = true (mean in the null), fixed model.
+  * Bias is 0.00-0.03 in every cell; the low coverage comes from spread.
+  * The impact error tracks the realised difference between the groups'
+    simulated theta means, dhat (rebuilt from each replication's seed as in
+    sim_pcm()): cor(error, dhat - 0.3) = 0.65-0.92.
+  * SD of dhat over the 100 replications / theory sqrt(4/n), per cell:
+    balanced n400 k6 1.26, null n800 k10 1.18, balanced n400 k10 1.16,
+    the other nine 0.92-1.09. These three are exactly the low-coverage
+    cells (86-88%); the other nine cover 92-98%, mean 94.9%.
+  * Seed scheme checked: 1000 other blocks of 100 seeds (cell_id 13-1012,
+    n = 400) give a ratio distribution matching chi-square(99) (2.5/97.5%
+    quantiles 0.865/1.149 vs theory 0.861/1.139). So the seeds are fine
+    and the three cells drew unusually spread person samples by chance
+    (1.26 is beyond all 1000 blocks; rare, but the same draws feed both
+    models and every anchor, so it is one chance event per cell).
+  * Conclusion: no sign of a model or interval problem in the impact.
+    For the chapter: report coverage with this explanation, or add
+    replications to the three cells.
+- 2026-12-16: compared with easyRasch2's anchor study (dev/dif_anchor_tests.qmd
+  there, Study 1; rasch_book chapters/dif-anchor-tests.qmd). Same direction
+  for Gini: below the true anchor's error rate and lower power, here
+  Type I 0.2-2.5% vs true 2.8-5.5%, power at n400 87.5-98% vs 94.5-99%,
+  impact coverage 95-100%. Gini looks better here because (1) forward was
+  not in this comparison (not ported), (2) per-item rates with uncorrected
+  95% intervals instead of single-step FWER, (3) DIF 0.8 instead of 0.6
+  and 200/400 per group, so power is near the ceiling and Gini's cost is
+  small, (4) Gini picked a DIF item in 1% (easyRasch2 constant arm: up to
+  8.4%). Open: whether a Bayesian forward-type anchor would beat Gini.
+- 2026-12-16: decisions (user). (1) New argument `anchor = c("gini",
+  "mean")`; naming items in `anchor_items` overrides it. (2) Uniform DIF
+  (and dichotomous) moves from random slopes to fixed item x group effects,
+  in the same release as Gini. (3) Non-uniform Gini gets its own smaller
+  simulation, full 6-cell design: dev/dif_anchor_nu_sim.R. Null / shift
+  (both thresholds of I1, I2 +0.8) / onethr (first threshold of I1, I2
+  +0.8, item mean 0.4, spacing +0.8) x 6 and 10 items, n = 400, 100
+  replications, one fit per dataset (the current non-uniform model, brms
+  default priors). Anchors mean / true / gini (Gini on the posterior means
+  of the item mean DIF), flags at threshold and item level, plus the
+  spacing contrasts. Uses the package's .extract_dif_threshold() and
+  .apply_dif_anchor(). Output gitignored. Open: few items and ties (2
+  items -> mean anchor with a message?).
+- 2026-12-16: smoke test of dev/dif_anchor_nu_sim.R (container, 4 workers,
+  1 rep per cell): 6 ok, 0 divergences, max Rhat 1.009-1.013, min bulk ESS
+  404-501, fit 28 s (6 items) and 42-52 s (10 items). Full run about 600 x
+  40 s = 7 core-hours, under an hour on 10 cores. In the onethr k10 rep
+  Gini picked I01, a DIF item (item mean DIF 0.4): the case the run is for.
+- 2026-12-16: non-uniform simulation done on the host, 600/600 ok
+  (dev/results/dif_anchor_nu_sim.rds). Analysis script in the session
+  scratchpad (nu_analysis.R); flagged = 95% interval excludes 0. No
+  divergences; max Rhat > 1.01 in 83-86% of fits (max 1.03), min bulk ESS
+  193. Type I error rate / power, %, true / mean / gini:
+  | cell | item level T1 | item power | threshold T1 | threshold power |
+  | null k6 | - / 4.2 / 2.3 | | - / 4.4 / 3.8 | |
+  | null k10 | - / 5.1 / 2.4 | | - / 4.4 / 3.2 | |
+  | shift k6 | 6.8 / 46.5 / 2.0 | 94.0 / 81.5 / 87.5 | 4.3 / 17.4 / 3.3 | 64.5 / 40.5 / 60.8 |
+  | shift k10 | 4.5 / 20.6 / 2.0 | 95.5 / 89.0 / 89.5 | 5.2 / 9.5 / 3.2 | 65.8 / 54.5 / 62.3 |
+  | onethr k6 | 4.3 / 18.5 / 3.8 | 50.0 / 36.5 / 40.0 | 4.0 / 7.4 / 4.9 | 58.0 / 48.0 / 51.0 |
+  | onethr k10 | 4.9 / 8.1 / 2.9 | 43.0 / 33.5 / 31.5 | 5.4 / 6.8 / 4.1 | 47.5 / 40.5 / 44.0 |
+  Gini T1 includes the anchor item (never flagged at item level);
+  without it 2.2-4.3%. Gini picked a DIF item: shift 3% (k6) / 0%,
+  onethr 15% (k6) / 6% (k10). Impact coverage gini 91-100%, true 91-96%,
+  mean 52-95%. Spacing contrasts: Type I 3.3-5.9%, power 42% (k6) / 35%
+  (k10) for a spacing change of 0.8. Conclusion: Gini behaves as in the
+  uniform run (below the nominal rate, some power lost: item level 6-11.5
+  percentage points below the true anchor, threshold level 3.5-7); wrong
+  picks when only one threshold has DIF cost power, not false flags. Mean
+  anchor fails as before. Supports Gini as the default for non-uniform DIF.
+- 2026-12-16: implemented (user's go-ahead, 2-item rule as proposed).
+  * dif_statistic(): new `anchor = c("gini", "mean")`; `anchor_items`
+    overrides it (anchor = "items"). Gini with < 3 items -> "mean" with a
+    message. All anchors go through .apply_dif_anchor(): first centred on
+    all items (the criterion table then reads as DIF relative to the
+    average item), then moved to the anchor.
+  * Uniform and dichotomous DIF: fixed item x group indicators
+    (difitem1..K, named by index so brms does not rename them) plus the
+    focal indicator, priors normal(0, 1) / normal(0, 2) set per coef, so a
+    baseline `class = "b"` prior on other terms is not overwritten. A
+    user `prior` in `...` comes first and wins on duplicates. The
+    dichotomous model now keeps the baseline right-hand side (it was
+    rebuilt as `1 + group + (1 + group | item) + (1 | id)`).
+    .extract_dif_slopes() replaced by .extract_dif_fixed().
+  * New check before fitting: every item needs responses in both groups.
+  * Borrowed from easyRasch2::RMdifAnchor(): the criterion table
+    (`anchor_criterion`: item, dif, gini) and the criterion plot
+    (`anchor_plot`, same layout, marks and caption idea), the anchor in
+    the plot subtitle ("Anchor: I4 (Gini)"), the Details text on the
+    Gini assumption and its conservativeness, and .gini_index(). Bayes
+    addition: `gini_pick_percentage`, how often each item has the
+    highest criterion across posterior draws (the counterpart of
+    RMdifAnchor's forward inclusion frequency). Not borrowed: NA DIF for
+    the untested anchor (kept 0 + flag "Anchor", as before in this
+    package), forward anchor.
+  * Tests: fixed extractor, Gini index/rows, criterion table, item means,
+    formula for uniform and dichotomous DIF via a brmsfit stand-in,
+    2-item rule, empty item x group cell. test-dif + test-basic: 72 pass.
+  * Real fits in the container (n = 300, 6 items, I1/I2 DIF 0.8): uniform
+    Gini picked I4 and flagged I1/I2 only; mean anchor also flagged I6
+    (false); non-uniform Gini picked I3; dichotomous picked I4. Priors
+    confirmed in prior_summary().
+  * NEWS: "Changes to results" section. Vignette .Rmd.orig: anchor text +
+    `dif$anchor_criterion` / `dif$anchor_plot` chunk, strobl_anchor_2021
+    added to vignettes/references.bib. The vignette's DIF fit and results
+    paragraph must be redone on the host (FIT=dif).
+  * Study write-up: dev/dif-anchor-studies.qmd (+ dev/dif_anchor.bib),
+    renders from the saved rds files, all prose numbers checked against
+    the computed tables. Correction found while checking: Study 1 fit
+    time, fixed 164 s vs slopes 104 s median (85 vs 56 core-hours); an
+    earlier aggregate in this session had picked the ESS column by mistake.
+- 2026-12-16: vignette DIF refit on the host (phq9, 9 items): brms/rstan
+  warned "Bulk ESS too low". Only the raw difgroup/difitem coefficients
+  were affected (bulk ESS 354-483, Rhat 1.017-1.020): with K dummies plus
+  the group effect, the split between them is identified only by the
+  priors (a ridge). Reported quantities were fine: anchored DIF ESS
+  4111-5278, Rhat <= 1.001, impact ESS 890. Gini picked q6; q7 had the
+  same criterion (0.471) and no item was the pick in more than 17% of
+  draws (q6 and q7 DIF -0.137 vs -0.134, so no practical difference).
+  Fix (user's yes): K - 1 sum-to-zero contrasts on an orthonormal
+  (normalised Helmert) basis, difc<m> = g * B[item, m], normal(0, 1), and
+  normal(0, sqrt(4 + 1/K)) on the group effect, which is then the
+  mean-anchored impact. Prior on centred DIF and that impact is exactly the
+  K-dummy model's (centred dummies ~ N(0, I - J/K), impact ~ N(0, 4 + 1/K),
+  independent), so the simulated model is unchanged. Prototype on one
+  dataset (scratchpad stz_proto.R): posterior means within 0.011, raw min
+  ESS 464 -> 709, max Rhat 1.017 -> 1.012, fit 8 s -> 4 s; reported ESS
+  somewhat lower in that run (DIF 1777-2319 vs 2331-3228, impact 709 vs
+  886). Package fit after the change: raw ESS difgroup 734, contrasts
+  2292-2800. .stz_basis() added, .extract_dif_fixed() maps contrasts to
+  item DIF, stop for < 2 items. Tests 82 pass.
+- 2026-12-16: dif_reanchor(dif_result, anchor, anchor_items, prob, rope)
+  added (user's yes), exported, in _pkgdown.yml and NEWS. The post-fit
+  steps of dif_statistic() (anchor, criterion, summaries, spacing, plots)
+  moved into .dif_finish(), shared by both; anchor argument checks into
+  .resolve_dif_anchor(). dif_statistic() results gain `impact_draws` and
+  `settings` (prob, rope, items, group levels, DIF type). Re-anchoring
+  first centres on all items, which undoes any earlier anchor exactly.
+  Tests: re-anchoring from Gini / mean / single item equals anchoring from
+  the start, round trip back to Gini, threshold labels and spacing kept,
+  input checks (108 pass in test-dif + test-basic). Real fits (uniform and
+  non-uniform): dif_reanchor(anchor_items = c("I3", "I4")) gave the same
+  draws, summary and impact as a direct dif_statistic() fit with that
+  anchor and the same seed, in 0.2 s. Results saved before this version
+  have no impact_draws, so dif_reanchor() stops with a message.
+- 2026-12-16: vignette DIF refit on the host with the sum-to-zero model:
+  no ESS warning. Raw difgroup bulk ESS 408 (just above rstan's 400 for
+  4 chains), contrasts 3786-5224, max Rhat 1.006. Gini-anchored impact
+  ESS 660, DIF 4308-5308. Gini anchor q6, q7 nearly tied (0.466 vs
+  0.465). Vignette DIF section rewritten from the saved result: q2 0.53
+  and q9 0.47 "DIF likely", impact -0.05 [-0.40, 0.28]; new chunk
+  dif_reanchor(dif, anchor_items = c("q6", "q7")) (estimates move < 0.01,
+  narrower intervals). Needs knitting on the host.
+- 2026-12-16: DIF sign wording made scale-neutral (user): plot x-label 'positive = higher responses for <focal> at the same latent level', @return summary and Details/Sign; vignette DIF text in terms of reporting symptoms more often at the same level of depression.
+- 2026-12-16: refit = FALSE now returns dif_data (with difgroup and
+  difc<m> or difitemgroup) and dif_prior (user prior in `...` first, then
+  the function's DIF priors, then the baseline model's user priors that
+  match a parameter of the DIF model, checked against
+  brms::default_prior(), since brm() rejects priors that update() lets
+  through). New helpers .merge_priors(), .valid_priors(). Check: brm() on
+  the returned spec gave the same priors and identical draws as
+  dif_statistic()'s own fit, uniform and non-uniform, with a baseline
+  sd prior (scratchpad refit_false_check.R). Tests 116 pass.
+
+- 2026-12-16: dif-anchor-studies.qmd gained "The fixed model in the
+  package" (sum-to-zero equivalence), re-rendered.

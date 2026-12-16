@@ -1,0 +1,344 @@
+---
+title: "Null calibration of q3_statistic()"
+subtitle: "Conditional vs theta-based Q3 ppp, and pair-specific vs global max-T references"
+author: "Magnus Johansson"
+date: today
+bibliography: q3-calibration.bib
+---
+
+## Purpose
+
+`q3_statistic()` compares observed and replicated residual correlations
+[Q3, @yen_scaling_1984] for each item pair. Up to 0.3.0 the residuals
+were computed from posterior draws of the person locations (now
+`method = "theta"`). easyRaschBayes 0.4.0 made a conditional Q3 the
+default: residuals are taken from the expected response given each
+person's total score, and replicated data are drawn given the total score.
+`q3_post()` also gained a one-sided max-T adjusted p-value over pairs
+(`q3_p_adj`).
+
+Two null studies, run on the host before 0.4.0 was submitted, supported
+these choices:
+
+- **Study 1** (`dev/null_q3_calibration.R`, 2026-11-08): is the theta-based
+  Q3 ppp conservative, and is a conditional Q3 (then a prototype) close to
+  uniform? Does a max-T over pairs hold the familywise rate?
+- **Study 2** (`dev/null_q3_global_calibration.R`, 2026-11-08):
+  @christensen2017 compare each pair's Q3 with the mean Q3 over all pairs
+  in the dataset and use one cutoff for all pairs. `q3_post()` centres
+  each pair on its own replicated mean and scales by its replicated SD.
+  Do both references keep the familywise rate, and do they spread false
+  flags evenly over pairs?
+
+```{r}
+#| label: setup
+suppressMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+res_dir <- if (dir.exists("results")) "results" else "dev/results"
+s1 <- readRDS(file.path(res_dir, "null_q3.rds"))
+s2 <- readRDS(file.path(res_dir, "null_q3_global.rds"))
+
+pct <- function(x, d = 1) sprintf(paste0("%.", d, "f"), 100 * x)
+rng <- function(x, d = 1) paste0(pct(min(x), d), "-", pct(max(x), d), "%")
+cond_labs <- function(x) {
+  recode(x,
+         dich_fi_n300 = "Dichotomous, fixed items, n = 300",
+         dich_fi_n1000 = "Dichotomous, fixed items, n = 1000",
+         dich_ri_n300 = "Dichotomous, random items, n = 300",
+         dich_ri_n1000 = "Dichotomous, random items, n = 1000",
+         pcm_n300 = "PCM, n = 300", pcm_n1000 = "PCM, n = 1000")
+}
+okabe <- c("#0072B2", "#D55E00", "#009E73", "#CC79A7")
+```
+
+## Design
+
+Both studies used the design of the restscore and infit null studies
+(`dev/restscore-calibration.qmd`), with new seeds: three models × two
+sample sizes, 200 replications per cell.
+
+- `dich_ri`: dichotomous, `response ~ 1 + (1 | item) + (1 | id)`, 10 items
+  (45 pairs);
+- `dich_fi`: dichotomous, `response ~ 0 + item + (1 | id)`, 10 items;
+- `pcm`: partial credit, `response | thres(gr = item) ~ 1 + (1 | id)`, 8
+  items with 4 response categories (28 pairs);
+- n = 300 or 1000 persons, theta ~ N(0, 1).
+
+Dichotomous item locations were evenly spaced from −1.5 to 1.5, PCM item
+locations from −1 to 1 with thresholds at the location −1.2, +0, +1.2.
+Fits used brms (rstan backend), 2 chains × 1500 iterations (500 warmup),
+and 1000 posterior draws.
+
+**Measures** [@morris_using_2019]. Local dependence is one-sided (Q3
+above what the model implies), so a pair is flagged when the ppp, P(observed
+Q3 > replicated Q3) as a mid-p, is above .95, or when the adjusted p is
+below .05. The familywise rate (FWER) is the percentage of replications
+with any pair flagged. With 200 replications its Monte Carlo SE is about
+1.5 percentage points at 5%. A calibrated ppp is uniform, with mean 0.5
+and SD 0.289.
+
+## Study 1: conditional vs theta-based Q3
+
+Per pair and draw, from the same fit:
+
+- *theta* (`q3_statistic()` in 0.3.0): residuals X − E(X | draw's theta),
+  replicated data from `posterior_predict()` with the same draw;
+- *conditional* (prototype, now the default): residuals X − E(X | total
+  score), with E from the item parameters of the draw, replicated data
+  drawn given each person's total score;
+- *conditional max-T*: a one-sided max-T over pairs on the conditional
+  Q3, the forerunner of `q3_p_adj`.
+
+```{r}
+#| label: s1
+long1 <- s1 |>
+  select(cond, rep, item_pair, theta_ppp, cond_ppp, cond_ppp_adj) |>
+  pivot_longer(c(theta_ppp, cond_ppp, cond_ppp_adj),
+               names_to = "method", values_to = "p") |>
+  filter(!is.na(p))
+tab1 <- long1 |>
+  group_by(cond, method) |>
+  summarise(mean = mean(p), sd = sd(p), rej = mean(p > .95),
+            .groups = "drop") |>
+  # cond_ppp_adj is stored as 1 - adjusted p, which is not uniform under
+  # the null, so only its rejection rates are meaningful
+  mutate(across(c(mean, sd), ~ if_else(method == "cond_ppp_adj",
+                                       NA_real_, .x))) |>
+  left_join(long1 |>
+              group_by(cond, method, rep) |>
+              summarise(any = any(p > .95), .groups = "drop") |>
+              group_by(cond, method) |>
+              summarise(fwer = mean(any), .groups = "drop"),
+            by = c("cond", "method"))
+t1 <- function(m, col) tab1[[col]][tab1$method == m]
+q3m <- s1 |>
+  group_by(cond) |>
+  summarise(theta_obs = mean(theta_q3_obs), theta_rep = mean(theta_q3_rep),
+            cond_obs = mean(cond_q3_obs), cond_rep = mean(cond_q3_rep),
+            theta_sd_obs = mean(theta_sd_obs),
+            theta_sd_rep = mean(theta_sd_rep),
+            cond_sd_obs = mean(cond_sd_obs), cond_sd_rep = mean(cond_sd_rep),
+            .groups = "drop")
+```
+
+```{r}
+#| label: fig-s1
+#| fig-cap: "Study 1. ECDF of the one-sided Q3 ppp minus the uniform CDF, per cell. A calibrated p-value stays near 0. A conservative one bends below 0 at small p and above 0 at large p. Points mark every tenth grid value."
+#| fig-height: 7
+grid <- seq(0, 1, by = 0.01)
+ecdf1 <- long1 |>
+  filter(method != "cond_ppp_adj") |>
+  group_by(cond, method) |>
+  reframe(p_grid = grid, diff = ecdf(p)(grid) - grid) |>
+  mutate(Method = if_else(method == "cond_ppp", "Conditional",
+                          "Theta-based"),
+         Cell = cond_labs(cond))
+ggplot(ecdf1, aes(p_grid, diff, colour = Method, linetype = Method,
+                  shape = Method)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_line(linewidth = 0.6) +
+  geom_point(data = filter(ecdf1, p_grid %in% seq(0, 1, by = 0.1)),
+             size = 1.8) +
+  facet_wrap(~ Cell, ncol = 2) +
+  scale_colour_manual(NULL, values = okabe[1:2]) +
+  scale_linetype_manual(NULL, values = c("solid", "dashed")) +
+  scale_shape_manual(NULL, values = c(16, 17)) +
+  labs(x = "Q3 ppp (one-sided)", y = "ECDF minus uniform CDF") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The conditional Q3 ppp was close to uniform: the SD of the p-values was
+`r sprintf("%.3f", min(t1("cond_ppp", "sd")))`-`r sprintf("%.3f", max(t1("cond_ppp", "sd")))`
+and it flagged `r rng(t1("cond_ppp", "rej"))` of pairs at .05 (one-sided).
+The theta-based ppp was conservative: SD
+`r sprintf("%.3f", min(t1("theta_ppp", "sd")))`-`r sprintf("%.3f", max(t1("theta_ppp", "sd")))`,
+`r rng(t1("theta_ppp", "rej"))` of pairs flagged, lowest for the PCM
+(@fig-s1, @tbl-s1).
+
+Without adjustment, at least one pair was flagged in
+`r rng(t1("cond_ppp", "fwer"))` of replications with the conditional
+ppp. The one-sided max-T held the familywise rate at
+`r rng(t1("cond_ppp_adj", "fwer"))`, at or below 5% in every cell.
+
+The two methods differ in where the uncertainty sits (@tbl-s1-q3). With
+the conditional method, the observed residuals depend on the data only
+through the item parameters, so the observed Q3 hardly varies over draws
+(mean SD `r sprintf("%.4f", min(q3m$cond_sd_obs))`-`r sprintf("%.4f", max(q3m$cond_sd_obs))`,
+against `r sprintf("%.3f", min(q3m$cond_sd_rep))`-`r sprintf("%.3f", max(q3m$cond_sd_rep))`
+for the replicated Q3). With the theta method each draw's person locations
+also move the observed residuals (SD
+`r sprintf("%.3f", min(q3m$theta_sd_obs))`-`r sprintf("%.3f", max(q3m$theta_sd_obs))`),
+and a likely cause of the conservative ppp is that these draws are
+fitted to the same responses whose Q3 is tested, which pulls the
+observed Q3 towards the replicated one. The conditional Q3 centres on −1/(k − 1), about
+`r sprintf("%.3f", q3m$cond_obs[q3m$cond == "dich_fi_n1000"])` with 10
+items and `r sprintf("%.3f", q3m$cond_obs[q3m$cond == "pcm_n1000"])` with
+8, because each person's residuals sum to zero given the total score. The
+replicated Q3 has the same centre, so the comparison is not affected.
+
+## Study 2: pair-specific vs global max-T reference
+
+Four max-T variants, crossing the reference and the scale. In every
+draw, x is the vector of Q3 over pairs, observed or replicated, m~j~ is
+pair j's mean replicated Q3 and s~j~ the SD of its replicated Q3 over
+draws:
+
+- `pair_std`: (x~j~ − m~j~) / s~j~, the current `q3_p_adj`;
+- `pair_raw`: x~j~ − m~j~;
+- `global_raw`: x~j~ minus the mean of x over pairs, the Q3\* of
+  @christensen2017;
+- `global_std`: the global centring, then divided by s~j~.
+
+The reference is the maximum over pairs of the replicated values in each
+draw. The observed value of a pair is the mean over draws of its observed
+values, and the adjusted p is P(maximum ≥ observed). Each variant was
+computed for both `q3_statistic()` methods.
+
+```{r}
+#| label: s2
+long2 <- s2 |>
+  select(cond, method, rep, item_pair, sd_rep, starts_with("p_")) |>
+  pivot_longer(starts_with("p_"), names_to = "variant", values_to = "p",
+               names_prefix = "p_")
+fwer2 <- long2 |>
+  group_by(cond, method, variant, rep) |>
+  summarise(any05 = any(p < .05), .groups = "drop") |>
+  group_by(cond, method, variant) |>
+  summarise(fwer05 = mean(any05), .groups = "drop")
+per_pair2 <- long2 |>
+  group_by(cond, method, variant, item_pair) |>
+  summarise(flag = mean(p < .05), sd_rep = mean(sd_rep), .groups = "drop")
+bal2 <- per_pair2 |>
+  group_by(cond, method, variant) |>
+  summarise(flag_max = max(flag),
+            cor_sd = suppressWarnings(cor(flag, sd_rep)), .groups = "drop")
+tab2 <- left_join(fwer2, bal2, by = c("cond", "method", "variant"))
+f2 <- function(m, v) tab2$fwer05[tab2$method == m & tab2$variant == v]
+cor_mean <- tab2 |>
+  group_by(method, variant) |>
+  summarise(cor = mean(cor_sd), .groups = "drop")
+cm <- function(m, v) {
+  sprintf("%.2f", cor_mean$cor[cor_mean$method == m & cor_mean$variant == v])
+}
+chk <- s2 |> distinct(cond, rep, check_cond, check_theta)
+```
+
+```{r}
+#| label: fig-s2
+#| fig-cap: "Study 2. Familywise rate at .05 (any pair with adjusted p < .05) by max-T variant, cell and q3_statistic() method. The dotted line is 5%. With 200 replications the Monte Carlo SE is about 1.5 percentage points."
+#| fig-height: 5
+fwer2 |>
+  mutate(Cell = cond_labs(cond),
+         Method = if_else(method == "conditional", "Conditional",
+                          "Theta-based"),
+         variant = factor(variant, c("pair_std", "pair_raw", "global_raw",
+                                     "global_std"))) |>
+  ggplot(aes(100 * fwer05, Cell, colour = variant, shape = variant)) +
+  geom_vline(xintercept = 5, linetype = "dotted", colour = "grey40") +
+  geom_point(size = 2.2, position = position_dodge(width = 0.6)) +
+  facet_wrap(~ Method) +
+  scale_colour_manual(NULL, values = okabe) +
+  scale_shape_manual(NULL, values = c(16, 17, 15, 4)) +
+  labs(x = "Familywise rate at .05 (%)", y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The script's `pair_std` reproduced `q3_post()`'s `q3_p_adj` in every
+replication (largest difference
+`r signif(max(c(chk$check_cond, chk$check_theta)), 2)`).
+
+With the conditional method all four variants had familywise rates near
+5%: `pair_std` `r rng(f2("conditional", "pair_std"))`, `global_raw`
+`r rng(f2("conditional", "global_raw"))` (@fig-s2, @tbl-s2). The highest
+rates were at n = 300 (`pair_std`
+`r pct(tab2$fwer05[tab2$method == "conditional" & tab2$variant == "pair_std" & tab2$cond == "dich_fi_n300"])`%
+for fixed dichotomous items and
+`r pct(tab2$fwer05[tab2$method == "conditional" & tab2$variant == "pair_std" & tab2$cond == "pcm_n300"])`%
+for the PCM, up to 2 Monte Carlo SEs above 5%). With the theta
+method every variant was conservative
+(`r rng(tab2$fwer05[tab2$method == "theta"])`), following the
+conservative theta-based Q3 of Study 1.
+
+No variant concentrated the false flags on a few pairs: the highest
+per-pair flag rate was `r pct(max(tab2$flag_max))`% of replications. With
+the conditional method, the global variants flagged pairs with a small
+replicated SD more often than the pair-specific ones did: the
+correlation between a pair's flag rate and its replicated SD averaged
+`r cm("conditional", "global_raw")` for `global_raw` and
+`r cm("conditional", "global_std")` for `global_std`, against
+`r cm("conditional", "pair_std")` for `pair_std`. With only 4-16 flagged
+replications per cell these correlations are imprecise, but they fit the
+construction: a common reference ignores that pairs differ in how much
+their Q3 varies under the model.
+
+**Outcome.** The package kept the pair-specific, standardised max-T as
+`q3_p_adj`. No decision about the global reference is recorded in the
+dev notes. The global reference of @christensen2017 was slightly less
+liberal with the conditional method (mean familywise rate over cells
+`r pct(mean(f2("conditional", "global_raw")))`% for `global_raw` against
+`r pct(mean(f2("conditional", "pair_std")))`% for `pair_std`), but it
+tended to favour pairs with little replicated variation. Whether that
+outweighs the lower rate is open.
+
+## Appendix
+
+```{r}
+#| label: tbl-s1
+#| tbl-cap: "Study 1. Q3 ppp: mean and SD (uniform: 0.5 and 0.289), per-pair one-sided rejection rate at .05 and familywise rate (%), by cell and method. For the max-T, mean and SD are not those of a uniform and are left out."
+tab1 |>
+  mutate(Cell = cond_labs(cond),
+         Method = recode(method, cond_ppp = "Conditional",
+                         cond_ppp_adj = "Conditional, max-T",
+                         theta_ppp = "Theta-based"),
+         rej = 100 * rej, fwer = 100 * fwer) |>
+  arrange(Cell, Method) |>
+  transmute(Cell, Method, Mean = mean, SD = sd, `Rej. (%)` = rej,
+            `FWER (%)` = fwer) |>
+  knitr::kable(digits = c(0, 0, 3, 3, 2, 1))
+```
+
+```{r}
+#| label: tbl-s1-q3
+#| tbl-cap: "Study 1. Mean Q3 over pairs and replications, observed and replicated, and the mean SD over draws, by cell and method."
+q3m |>
+  mutate(Cell = cond_labs(cond)) |>
+  select(Cell, `Theta obs` = theta_obs, `Theta rep` = theta_rep,
+         `Cond obs` = cond_obs, `Cond rep` = cond_rep,
+         `Theta SD obs` = theta_sd_obs, `Theta SD rep` = theta_sd_rep,
+         `Cond SD obs` = cond_sd_obs, `Cond SD rep` = cond_sd_rep) |>
+  knitr::kable(digits = 4)
+```
+
+```{r}
+#| label: tbl-s2
+#| tbl-cap: "Study 2. Familywise rate at .05 (%), highest per-pair flag rate (%), and correlation between a pair's flag rate and its mean replicated SD, by cell, method and variant."
+tab2 |>
+  mutate(Cell = cond_labs(cond), fwer05 = 100 * fwer05,
+         flag_max = 100 * flag_max) |>
+  arrange(method, Cell, variant) |>
+  transmute(Method = method, Cell, Variant = variant, `FWER (%)` = fwer05,
+            `Max pair (%)` = flag_max, `Cor. with SD` = cor_sd) |>
+  knitr::kable(digits = c(0, 0, 0, 1, 1, 2))
+```
+
+```{r}
+#| label: tbl-conv
+#| tbl-cap: "Convergence. Max Rhat is over all parameters, including the person locations, with 2 chains."
+bind_rows(
+  s1 |> distinct(cond, rep, rhat_max, n_div) |> mutate(Study = "1"),
+  s2 |> distinct(cond, rep, rhat_max, n_div) |> mutate(Study = "2")
+) |>
+  group_by(Study, Cell = cond_labs(cond)) |>
+  summarise(`Median max Rhat` = median(rhat_max),
+            `Highest max Rhat` = max(rhat_max),
+            `Fits with divergences (%)` = 100 * mean(n_div > 0),
+            .groups = "drop") |>
+  knitr::kable(digits = c(0, 0, 3, 3, 1))
+```
+
+## References

@@ -1,14 +1,20 @@
-# easyRaschBayes 0.4.0.9002
+# easyRaschBayes 0.4.0.9003
 
 ## New features
 
 - `dif_statistic()`: new `anchor_items` argument defines DIF relative to
-  the named items instead of the mean of all items. It is applied to the
-  posterior draws, so the model is not refitted for it. For
-  `dif_type = "non-uniform"`, a new `spacing` element compares the
-  distances between adjacent thresholds across groups, which needs no
-  anchor. The summary gets an `anchor` column. Results with the default
-  anchor are unchanged.
+  the named items. It is applied to the posterior draws, so the model is
+  not refitted for it. For `dif_type = "non-uniform"`, a new `spacing`
+  element compares the distances between adjacent thresholds across
+  groups, which needs no anchor. The summary gets an `anchor` column.
+- `dif_statistic()`: new `anchor_criterion` table and `anchor_plot`
+  showing the Gini criterion (Strobl et al., 2021) at each item.
+- New `dif_reanchor()` applies another anchor to a `dif_statistic()`
+  result without refitting, for example `anchor_items = c("q6", "q7")`.
+  `dif_statistic()` results get `impact_draws` and `settings` for this.
+- `dif_statistic(refit = FALSE)` now also returns `dif_data` and
+  `dif_prior`, so the DIF model can be fitted with `brm()` directly.
+
 - Many-facet Rasch models: `infit_statistic()`, `item_restscore_statistic()`,
   `q3_statistic()` and `plot_residual_pca()` get a `facet_var` argument
   (for example `facet_var = rater`). Each item x rater combination is
@@ -40,6 +46,18 @@
   missing responses the replicated data differ only by simulation noise.
 - `q3_post()` and the theta method of `q3_statistic()` are faster with
   many item pairs.
+
+## Changes to results
+
+- `dif_statistic()`: the default anchor is now the single item chosen with
+  the Gini criterion (`anchor = "gini"`), instead of the mean of all items,
+  which flagged items without DIF when several items had DIF in the same
+  direction. `anchor = "mean"` anchors on the mean of all items, as before
+  but exactly per draw, and is used automatically with fewer than three
+  items. DIF estimates, impact and flags change for all DIF types.
+- `dif_statistic()`: uniform and dichotomous DIF are now item x group
+  effects (sum-to-zero contrasts with normal priors) instead of item random
+  slopes, which shrank DIF towards zero. Results change for both.
 
 ## Bug fixes
 

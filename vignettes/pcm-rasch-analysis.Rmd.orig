@@ -462,10 +462,13 @@ endorse at all.
 `dif_statistic()` refits the model with item-specific differences between
 two groups, here women and men, and summarises the posterior of each
 item's DIF. A difference in the latent means of the groups (impact) is
-estimated separately. DIF is defined relative to the average item, so it
-sums to about zero across items, and positive DIF means the item is easier
-for the second group (here `"Male"`) at the same latent level. The 31
-respondents without gender are left out.
+estimated separately. DIF and impact can only be separated relative to an
+anchor. By default this is the single item chosen with the Gini criterion
+[@strobl_anchor_2021], the point where most items' DIF overlaps, so DIF is
+relative to that item. Positive DIF means that the second group (here
+`"Male"`) gives higher responses to the item than the first group at the
+same level of depression, that is, reports the symptom more often or as
+more frequent. The 31 respondents without gender are left out.
 
 ```{r dif-fit, eval = FALSE}
 df_dif <- df_pcm %>% filter(!is.na(gender))
@@ -488,6 +491,28 @@ dif$summary
 dif$plot
 ```
 
+The anchor criterion shows which items the groups could be aligned at.
+Each peak is an item, and the highest is the anchor. Several peaks of similar
+height would mean that different sets of items agree with each other.
+
+```{r dif-anchor, eval = EVAL, fig.cap = "Gini anchor criterion"}
+dif$anchor_criterion
+dif$anchor_plot
+```
+
+Here the criterion is highest at `q6` and almost as high at `q7` (0.466
+and 0.465), and the two items have almost the same DIF relative to the
+mean of all items (-0.14 and -0.13). No item has the highest criterion in
+more than 17% of the posterior draws, so the anchor point is not sharply
+determined. `dif_reanchor()` applies another anchor to the same posterior
+draws without refitting the model, here both items:
+
+```{r dif-reanchor, eval = EVAL}
+dif_q67 <- dif_reanchor(dif, anchor_items = c("q6", "q7"))
+dif_q67$summary
+dif_q67$impact
+```
+
 `rope = 0` reports the posteriors without a region of practical
 equivalence. Whether a DIF of a given size matters depends on how the
 scores are used, for example through its effect on person locations, so
@@ -502,15 +527,21 @@ plot_icc(fit_pcm, dif_var = gender, dif_data = df_pcm)
 ```
 
 The difference in latent means between men and women (impact) is small
-and uncertain, about 0.08 logits with an interval from -0.26 to 0.42. The
-largest DIF is for `q2` (feeling down), about 0.3 logits easier for men:
-at the same overall level of depression, men report feeling down more
-often than women. `q5` (appetite) is harder for men by about the same
-amount, and `q9` easier by a little less. For these three items the
-probability of direction is about 0.97, so the sign is fairly certain,
-while the size is not: the intervals are about 0.6 logits wide. The
-partial gamma in the curves points the same way (0.41 for `q2`, -0.29 for
-`q5`). Whether differences of this size matter can be judged by their
+and uncertain, about -0.05 logits with an interval from -0.40 to 0.28.
+Relative to the anchor, men report `q2` (feeling down) more often than
+women with the same level of depression, a difference of about 0.53
+logits. The same holds for `q9` (thoughts of being better off dead or of
+self-harm), by about 0.47 logits. For both items the
+interval excludes zero and the probability of direction is above 0.99, so
+the sign is clear, while the size is not: the intervals are about 0.7
+logits wide. Men also tend to report `q1` (little interest) more often
+and `q5` (appetite) less often than women with the same level of
+depression, by about 0.3 and 0.2 logits, but with intervals that include
+zero. With `q6` and `q7` together as anchor, the estimates
+move by less than 0.01 logits and the intervals get somewhat narrower, so
+the conclusions do not depend on which of the two is the anchor. The
+partial gamma in the curves points the same way for `q2` (0.41) and
+`q5` (-0.29). Whether differences of this size matter can be judged by their
 effect on the person locations, for example by comparing the persons'
 locations with and without the items.
 

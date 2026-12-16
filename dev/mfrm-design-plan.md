@@ -763,3 +763,29 @@ README check.
 - Rule for fixed vs random small facets: recommend fixed with
   `contr_sum_zero()` below about 5-6 elements? Decide from the vignette fits,
   not a fixed rule.
+
+## Write-up (2026-12-16)
+
+`dev/mfrm-studies.qmd` (+ `mfrm_studies.bib`, rendered PDF) reports the
+null run, q3_min_shared, the halo quick run and the halo follow-up from the
+saved rds files, rates in %. Checked against the plan's numbers. Additions
+not in the plan: rater severity bias reported as the largest per-rater
+mean error (the mean over raters is zero by construction), Q3 ppp is also
+slightly conservative with the halo term modelled (2.6-4.2%), and the
+pooled halo test's RM null rate is 7.5% (about 1.6 MC SEs above 5%).
+- 2026-12-16, docs from the write-up: `facet_parameters()` gained a "Halo
+  effects" paragraph (unmodelled halo: coverage 81-90% against 91-95%,
+  intervals as wide but errors larger). `q3_statistic()` gained the Q3
+  conservativeness with a halo term (about 3-4%) and the no-minimum
+  result for pairs with few shared persons (q3_min_shared).
+- Correction in mfrm-studies.qmd: rater severities are NOT unbiased. With
+  `(1 | rater)` and 8 raters they shrink towards the mean rater by 4-22%
+  (null conditions, most at n = 300), 13-24% with the halo unmodelled.
+  The table now shows shrinkage and the interval-width ratio (0.66-0.84
+  unmodelled, 0.91-0.99 otherwise) instead of a max-bias column.
+- 2026-12-16: shrinkage documented. `facet_parameters()` has a "Random or
+  fixed facet" paragraph (4-22% shrinkage of 8 random raters in the null
+  run), and "The result is the same whether ... random or fixed" now says
+  the locations are *computed* the same way. The vignette's random-vs-fixed
+  paragraph says the same, edited in both .Rmd.orig and the precompiled
+  .Rmd (prose only, no re-knit needed).

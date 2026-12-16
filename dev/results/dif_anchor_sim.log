@@ -1,419 +1,2194 @@
-2026-12-09 11:53:03 starting 1200 datasets (2 fits each) on 10 workers
-objc[19249]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19249]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19251]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19251]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19250]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19250]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19566]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19566]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19257]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19257]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19256]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19256]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19255]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19255]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19747]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19747]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19826]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19826]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19252]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19252]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[20135]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[20135]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[20269]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[20269]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19253]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19253]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19254]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19254]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19841]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19841]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19258]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19258]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21030]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21030]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[20824]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[20824]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21107]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21107]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21208]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21208]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19850]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19850]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19524]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19524]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[19561]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[19561]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[20045]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[20045]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21444]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21444]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21445]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21445]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21252]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21252]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21548]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21548]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21991]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21991]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22088]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22088]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21327]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21327]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22203]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22203]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[20900]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[20900]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[20928]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[20928]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21425]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21425]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22511]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22511]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[20933]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[20933]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22587]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22587]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22292]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22292]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22804]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22804]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22306]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22306]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21646]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21646]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[23085]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[23085]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[23209]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[23209]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[23264]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[23264]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21897]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21897]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[23525]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[23525]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22429]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22429]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[21972]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[21972]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[23269]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[23269]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[23735]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[23735]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[23271]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[23271]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24111]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24111]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[23906]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[23906]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24191]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24191]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24321]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24321]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[23451]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[23451]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22967]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22967]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[22987]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[22987]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24560]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24560]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24544]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24544]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24633]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24633]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24348]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24348]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25116]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25116]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25154]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25154]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24454]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24454]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[23981]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[23981]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25326]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25326]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24462]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24462]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24061]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24061]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25614]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25614]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24092]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24092]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25733]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25733]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25780]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25780]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25361]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25361]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[26204]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[26204]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[24711]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[24711]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[26526]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[26526]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25464]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25464]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[27624]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[27624]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25007]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25007]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25032]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25032]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[25560]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[25560]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28105]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28105]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28121]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28121]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[27734]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[27734]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28304]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28304]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28662]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28662]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28675]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28675]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[26047]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[26047]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[27928]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[27928]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28871]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28871]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[26118]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[26118]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28054]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28054]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29079]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29079]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[26194]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[26194]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28876]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28876]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29278]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29278]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28319]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28319]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29474]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29474]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29762]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29762]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29032]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29032]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29933]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29933]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28514]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28514]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29934]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29934]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[28598]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[28598]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29072]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29072]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30168]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30168]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30159]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30159]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30202]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30202]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29944]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29944]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30701]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30701]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29493]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29493]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30765]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30765]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30931]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30931]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29588]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29588]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[29621]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[29621]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30076]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30076]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30153]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30153]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[31298]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[31298]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[31346]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[31346]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[31326]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[31326]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30959]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30959]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30417]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30417]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[31829]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[31829]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30984]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30984]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[31833]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[31833]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[31995]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[31995]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30617]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30617]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[30636]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[30636]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[31222]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[31222]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[32391]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[32391]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[32476]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[32476]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[32008]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[32008]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[32451]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[32451]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33005]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33005]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33022]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33022]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[31592]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[31592]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[32013]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[32013]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33203]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33203]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[31723]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[31723]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[32079]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[32079]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[31824]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[31824]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33456]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33456]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33247]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33247]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33619]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33619]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33625]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33625]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34077]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34077]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34078]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34078]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[32834]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[32834]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34266]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34266]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33307]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33307]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[32879]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[32879]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[32952]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[32952]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33428]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33428]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34544]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34544]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34508]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34508]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34294]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34294]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34647]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34647]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[35161]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[35161]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33768]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33768]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[35187]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[35187]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34392]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34392]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[35400]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[35400]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[33893]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[33893]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34005]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34005]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34492]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34492]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[35766]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[35766]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[35795]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[35795]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[35486]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[35486]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[35887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[35887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34652]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34652]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36425]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36425]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36423]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36423]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36446]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36446]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[35535]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[35535]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[34958]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[34958]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[35045]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[35045]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36715]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36715]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[35759]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[35759]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36927]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36927]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36957]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36957]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36615]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36615]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[37409]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[37409]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[37419]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[37419]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36617]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36617]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36106]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36106]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[37579]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[37579]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36271]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36271]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36686]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36686]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[36316]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[36316]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[37835]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[37835]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[38024]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[38024]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[37593]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[37593]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[38146]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[38146]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[38585]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[38585]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[37206]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[37206]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[38690]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[38690]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[38793]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[38793]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[37247]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[37247]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[37685]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[37685]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[37695]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[37695]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[37366]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[37366]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[39049]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[39049]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[39196]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[39196]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[39221]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[39221]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[38168]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[38168]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
-objc[38887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called.
-objc[38887]: +[NSNumber initialize] may have been in progress in another thread when fork() was called. We cannot safely call it or ignore it in the fork() child process. Crashing instead. Set a breakpoint on objc_initializeAfterForkError to debug.
+2026-12-14 21:51:16 starting 1200 datasets (2 fits each) on 10 workers
+starting worker pid=33436 on localhost:11107 at 21:51:16.720
+starting worker pid=33427 on localhost:11107 at 21:51:16.720
+starting worker pid=33428 on localhost:11107 at 21:51:16.720
+starting worker pid=33430 on localhost:11107 at 21:51:16.720
+starting worker pid=33431 on localhost:11107 at 21:51:16.720
+starting worker pid=33432 on localhost:11107 at 21:51:16.725
+starting worker pid=33435 on localhost:11107 at 21:51:16.728
+starting worker pid=33433 on localhost:11107 at 21:51:16.729
+starting worker pid=33429 on localhost:11107 at 21:51:16.730
+starting worker pid=33434 on localhost:11107 at 21:51:16.731
+[[1]]
+NULL
+
+[[2]]
+NULL
+
+[[3]]
+NULL
+
+[[4]]
+NULL
+
+[[5]]
+NULL
+
+[[6]]
+NULL
+
+[[7]]
+NULL
+
+[[8]]
+NULL
+
+[[9]]
+NULL
+
+[[10]]
+NULL
+
+2026-12-14 21:53:10 null_n400_k6 rep 1 ok in 1.9 min
+2026-12-14 21:53:25 unbalanced_n400_k6 rep 1 ok in 2.1 min
+2026-12-14 21:53:25 balanced_n400_k6 rep 1 ok in 2.1 min
+2026-12-14 21:55:04 null_n400_k6 rep 2 ok in 1.7 min
+2026-12-14 21:55:08 unbalanced_n400_k10 rep 1 ok in 3.8 min
+2026-12-14 21:56:02 balanced_n400_k10 rep 1 ok in 4.7 min
+2026-12-14 21:56:46 unbalanced_n400_k6 rep 2 ok in 1.7 min
+2026-12-14 21:56:47 null_n400_k10 rep 1 ok in 5.5 min
+2026-12-14 21:56:54 balanced_n400_k6 rep 2 ok in 1.8 min
+2026-12-14 21:59:55 null_n400_k10 rep 2 ok in 3 min
+2026-12-14 22:00:17 null_n800_k6 rep 1 ok in 9 min
+2026-12-14 22:01:38 balanced_n800_k6 rep 1 ok in 10.3 min
+2026-12-14 22:01:48 unbalanced_n800_k6 rep 1 ok in 10.5 min
+2026-12-14 22:03:18 unbalanced_n400_k10 rep 2 ok in 3.4 min
+2026-12-14 22:03:47 balanced_n400_k10 rep 2 ok in 3.5 min
+2026-12-14 22:04:46 null_n800_k6 rep 2 ok in 8.7 min
+2026-12-14 22:05:32 null_n400_k6 rep 3 ok in 1.7 min
+2026-12-14 22:05:56 balanced_n800_k6 rep 2 ok in 9.2 min
+2026-12-14 22:06:47 unbalanced_n400_k6 rep 3 ok in 2 min
+2026-12-14 22:07:12 null_n800_k10 rep 1 ok in 15.9 min
+2026-12-14 22:07:14 unbalanced_n800_k6 rep 2 ok in 10.5 min
+2026-12-14 22:07:20 balanced_n400_k6 rep 3 ok in 1.8 min
+2026-12-14 22:09:13 unbalanced_n800_k10 rep 1 ok in 16 min
+2026-12-14 22:09:32 balanced_n800_k10 rep 1 ok in 16.1 min
+2026-12-14 22:11:27 null_n400_k10 rep 3 ok in 4.2 min
+2026-12-14 22:11:38 unbalanced_n400_k10 rep 3 ok in 4.3 min
+2026-12-14 22:12:54 balanced_n400_k10 rep 3 ok in 3.7 min
+2026-12-14 22:13:36 null_n800_k6 rep 3 ok in 7.7 min
+2026-12-14 22:14:32 null_n400_k6 rep 4 ok in 1.6 min
+2026-12-14 22:14:55 unbalanced_n800_k6 rep 3 ok in 8.1 min
+2026-12-14 22:15:16 unbalanced_n400_k6 rep 4 ok in 1.7 min
+2026-12-14 22:15:51 balanced_n800_k6 rep 3 ok in 8.7 min
+2026-12-14 22:16:12 balanced_n400_k6 rep 4 ok in 1.7 min
+2026-12-14 22:17:56 unbalanced_n800_k10 rep 2 ok in 16.1 min
+2026-12-14 22:18:15 null_n800_k10 rep 2 ok in 16.6 min
+2026-12-14 22:20:20 null_n400_k10 rep 4 ok in 4.1 min
+2026-12-14 22:21:04 balanced_n800_k10 rep 2 ok in 17.8 min
+2026-12-14 22:21:22 unbalanced_n400_k10 rep 4 ok in 3.4 min
+2026-12-14 22:21:34 balanced_n400_k10 rep 4 ok in 3.3 min
+2026-12-14 22:22:52 null_n800_k6 rep 4 ok in 7.9 min
+2026-12-14 22:23:09 null_n400_k6 rep 5 ok in 1.6 min
+2026-12-14 22:23:39 unbalanced_n800_k6 rep 4 ok in 8.4 min
+2026-12-14 22:24:38 unbalanced_n400_k6 rep 5 ok in 1.8 min
+2026-12-14 22:25:00 balanced_n400_k6 rep 5 ok in 1.9 min
+2026-12-14 22:25:59 balanced_n800_k6 rep 4 ok in 10.1 min
+2026-12-14 22:26:31 null_n800_k10 rep 3 ok in 17 min
+2026-12-14 22:27:56 unbalanced_n800_k10 rep 3 ok in 16.5 min
+2026-12-14 22:28:42 balanced_n800_k10 rep 3 ok in 17.1 min
+2026-12-14 22:30:07 null_n400_k10 rep 5 ok in 4.1 min
+2026-12-14 22:30:21 unbalanced_n400_k10 rep 5 ok in 3.8 min
+2026-12-14 22:31:10 null_n800_k6 rep 5 ok in 7.5 min
+2026-12-14 22:31:23 balanced_n400_k10 rep 5 ok in 3.5 min
+2026-12-14 22:32:07 unbalanced_n800_k6 rep 5 ok in 7.5 min
+2026-12-14 22:32:47 null_n400_k6 rep 6 ok in 1.6 min
+2026-12-14 22:33:14 unbalanced_n400_k6 rep 6 ok in 1.8 min
+2026-12-14 22:34:06 balanced_n400_k6 rep 6 ok in 2 min
+2026-12-14 22:34:49 balanced_n800_k6 rep 5 ok in 9.8 min
+2026-12-14 22:36:16 null_n800_k10 rep 4 ok in 15.9 min
+2026-12-14 22:37:07 unbalanced_n800_k10 rep 4 ok in 16.1 min
+2026-12-14 22:37:30 balanced_n800_k10 rep 4 ok in 16.1 min
+2026-12-14 22:38:41 null_n400_k10 rep 6 ok in 3.9 min
+2026-12-14 22:39:48 unbalanced_n400_k10 rep 6 ok in 3.5 min
+2026-12-14 22:40:17 null_n800_k6 rep 6 ok in 7.5 min
+2026-12-14 22:40:49 balanced_n400_k10 rep 6 ok in 3.7 min
+2026-12-14 22:41:39 unbalanced_n800_k6 rep 6 ok in 8.4 min
+2026-12-14 22:41:54 null_n400_k6 rep 7 ok in 1.6 min
+2026-12-14 22:42:21 unbalanced_n400_k6 rep 7 ok in 1.5 min
+2026-12-14 22:43:20 balanced_n400_k6 rep 7 ok in 1.7 min
+2026-12-14 22:44:13 balanced_n800_k6 rep 6 ok in 10.1 min
+2026-12-14 22:44:29 null_n800_k10 rep 5 ok in 15.8 min
+2026-12-14 22:46:09 unbalanced_n800_k10 rep 5 ok in 16 min
+2026-12-14 22:47:20 balanced_n800_k10 rep 5 ok in 17 min
+2026-12-14 22:48:03 null_n400_k10 rep 7 ok in 3.8 min
+2026-12-14 22:48:28 unbalanced_n400_k10 rep 7 ok in 4 min
+2026-12-14 22:49:44 balanced_n400_k10 rep 7 ok in 3.6 min
+2026-12-14 22:49:48 null_n800_k6 rep 7 ok in 7.9 min
+2026-12-14 22:51:23 null_n400_k6 rep 8 ok in 1.7 min
+2026-12-14 22:51:35 unbalanced_n400_k6 rep 8 ok in 1.8 min
+2026-12-14 22:51:45 unbalanced_n800_k6 rep 7 ok in 9.4 min
+2026-12-14 22:51:52 balanced_n800_k6 rep 7 ok in 8.5 min
+2026-12-14 22:52:52 null_n800_k10 rep 6 ok in 15.4 min
+2026-12-14 22:53:17 balanced_n400_k6 rep 8 ok in 1.9 min
+2026-12-14 22:54:45 unbalanced_n800_k10 rep 6 ok in 16.1 min
+2026-12-14 22:56:41 balanced_n800_k10 rep 6 ok in 16.9 min
+2026-12-14 22:57:20 null_n400_k10 rep 8 ok in 4.5 min
+2026-12-14 22:57:47 unbalanced_n400_k10 rep 8 ok in 4.5 min
+2026-12-14 22:58:08 balanced_n400_k10 rep 8 ok in 3.4 min
+2026-12-14 22:59:44 null_n800_k6 rep 8 ok in 8.2 min
+2026-12-14 22:59:44 null_n400_k6 rep 9 ok in 1.6 min
+2026-12-14 23:00:36 balanced_n800_k6 rep 8 ok in 8.7 min
+2026-12-14 23:00:45 unbalanced_n800_k6 rep 8 ok in 9 min
+2026-12-14 23:01:37 unbalanced_n400_k6 rep 9 ok in 1.9 min
+2026-12-14 23:01:48 balanced_n400_k6 rep 9 ok in 2.1 min
+2026-12-14 23:03:11 null_n800_k10 rep 7 ok in 15.9 min
+2026-12-14 23:04:47 unbalanced_n800_k10 rep 7 ok in 16.7 min
+2026-12-14 23:05:00 null_n400_k10 rep 9 ok in 3.2 min
+2026-12-14 23:06:32 balanced_n800_k10 rep 7 ok in 18.1 min
+2026-12-14 23:07:05 unbalanced_n400_k10 rep 9 ok in 3.9 min
+2026-12-14 23:07:24 null_n800_k6 rep 9 ok in 6.8 min
+2026-12-14 23:08:58 null_n400_k6 rep 10 ok in 1.6 min
+2026-12-14 23:09:08 balanced_n400_k10 rep 9 ok in 4.3 min
+2026-12-14 23:09:29 unbalanced_n800_k6 rep 9 ok in 8.7 min
+2026-12-14 23:10:27 balanced_n800_k6 rep 9 ok in 8.8 min
+2026-12-14 23:10:48 unbalanced_n400_k6 rep 10 ok in 1.8 min
+2026-12-14 23:11:06 balanced_n400_k6 rep 10 ok in 2 min
+2026-12-14 23:12:36 null_n800_k10 rep 8 ok in 15.9 min
+2026-12-14 23:13:50 unbalanced_n800_k10 rep 8 ok in 16.5 min
+2026-12-14 23:13:54 balanced_n800_k10 rep 8 ok in 16.1 min
+2026-12-14 23:14:41 null_n400_k10 rep 10 ok in 3.6 min
+2026-12-14 23:16:21 unbalanced_n400_k10 rep 10 ok in 3.7 min
+2026-12-14 23:16:43 null_n800_k6 rep 10 ok in 7.2 min
+2026-12-14 23:17:43 balanced_n400_k10 rep 10 ok in 3.9 min
+2026-12-14 23:18:27 null_n400_k6 rep 11 ok in 1.7 min
+2026-12-14 23:19:15 unbalanced_n400_k6 rep 11 ok in 1.5 min
+2026-12-14 23:19:38 unbalanced_n800_k6 rep 10 ok in 9.2 min
+2026-12-14 23:20:26 null_n800_k10 rep 9 ok in 15.4 min
+2026-12-14 23:20:26 balanced_n400_k6 rep 11 ok in 2 min
+2026-12-14 23:21:16 balanced_n800_k6 rep 10 ok in 10.5 min
+2026-12-14 23:22:39 unbalanced_n800_k10 rep 9 ok in 16.1 min
+2026-12-14 23:22:54 balanced_n800_k10 rep 9 ok in 15.8 min
+2026-12-14 23:24:36 null_n400_k10 rep 11 ok in 4.2 min
+2026-12-14 23:24:37 unbalanced_n400_k10 rep 11 ok in 3.3 min
+2026-12-14 23:26:12 balanced_n400_k10 rep 11 ok in 3.6 min
+2026-12-14 23:27:14 null_n800_k6 rep 11 ok in 8 min
+2026-12-14 23:27:47 null_n400_k6 rep 12 ok in 1.6 min
+2026-12-14 23:28:02 unbalanced_n800_k6 rep 11 ok in 8.4 min
+2026-12-14 23:28:54 unbalanced_n400_k6 rep 12 ok in 1.7 min
+2026-12-14 23:29:40 balanced_n400_k6 rep 12 ok in 1.9 min
+2026-12-14 23:29:55 balanced_n800_k6 rep 11 ok in 9.5 min
+2026-12-14 23:30:03 null_n800_k10 rep 10 ok in 16.1 min
+2026-12-14 23:30:36 unbalanced_n800_k10 rep 10 ok in 15.9 min
+2026-12-14 23:31:46 balanced_n800_k10 rep 10 ok in 15.4 min
+2026-12-14 23:33:41 unbalanced_n400_k10 rep 12 ok in 3.6 min
+2026-12-14 23:33:56 null_n400_k10 rep 12 ok in 4 min
+2026-12-14 23:34:22 balanced_n400_k10 rep 12 ok in 3.8 min
+2026-12-14 23:36:00 null_n400_k6 rep 13 ok in 1.6 min
+2026-12-14 23:36:16 null_n800_k6 rep 12 ok in 8.2 min
+2026-12-14 23:37:40 balanced_n800_k6 rep 12 ok in 8 min
+2026-12-14 23:37:47 unbalanced_n400_k6 rep 13 ok in 1.8 min
+2026-12-14 23:38:13 balanced_n400_k6 rep 13 ok in 2 min
+2026-12-14 23:38:33 unbalanced_n800_k6 rep 12 ok in 9.6 min
+2026-12-14 23:38:49 null_n800_k10 rep 11 ok in 15.9 min
+2026-12-14 23:41:09 balanced_n800_k10 rep 11 ok in 16.5 min
+2026-12-14 23:41:14 unbalanced_n800_k10 rep 11 ok in 16.6 min
+2026-12-14 23:42:17 null_n400_k10 rep 13 ok in 3.7 min
+2026-12-14 23:42:42 unbalanced_n400_k10 rep 13 ok in 3.9 min
+2026-12-14 23:44:34 balanced_n400_k10 rep 13 ok in 3.4 min
+2026-12-14 23:45:21 null_n800_k6 rep 13 ok in 7.7 min
+2026-12-14 23:46:15 null_n400_k6 rep 14 ok in 1.7 min
+2026-12-14 23:46:36 balanced_n800_k6 rep 13 ok in 8.4 min
+2026-12-14 23:46:38 unbalanced_n800_k6 rep 13 ok in 8.8 min
+2026-12-14 23:47:13 unbalanced_n400_k6 rep 14 ok in 1.9 min
+2026-12-14 23:47:57 null_n800_k10 rep 12 ok in 16.2 min
+2026-12-14 23:48:17 balanced_n400_k6 rep 14 ok in 2 min
+2026-12-14 23:50:12 balanced_n800_k10 rep 12 ok in 16.3 min
+2026-12-14 23:50:12 unbalanced_n800_k10 rep 12 ok in 16.5 min
+2026-12-14 23:51:50 null_n400_k10 rep 14 ok in 3.9 min
+2026-12-14 23:52:44 unbalanced_n400_k10 rep 14 ok in 4.5 min
+2026-12-14 23:53:48 null_n800_k6 rep 14 ok in 7.2 min
+2026-12-14 23:53:55 balanced_n400_k10 rep 14 ok in 3.7 min
+2026-12-14 23:55:39 null_n400_k6 rep 15 ok in 1.8 min
+2026-12-14 23:55:50 unbalanced_n400_k6 rep 15 ok in 1.9 min
+2026-12-14 23:55:53 unbalanced_n800_k6 rep 14 ok in 9.3 min
+2026-12-14 23:55:54 balanced_n800_k6 rep 14 ok in 8.7 min
+2026-12-14 23:57:30 balanced_n400_k6 rep 15 ok in 1.9 min
+2026-12-14 23:57:39 null_n800_k10 rep 13 ok in 16.4 min
+2026-12-14 23:58:51 unbalanced_n800_k10 rep 13 ok in 16.6 min
+2026-12-14 23:58:59 balanced_n800_k10 rep 13 ok in 16.3 min
+2026-12-15 00:01:36 unbalanced_n400_k10 rep 15 ok in 3.9 min
+2026-12-15 00:01:52 null_n400_k10 rep 15 ok in 4.4 min
+2026-12-15 00:02:47 balanced_n400_k10 rep 15 ok in 3.9 min
+2026-12-15 00:03:48 null_n800_k6 rep 15 ok in 8 min
+2026-12-15 00:04:25 null_n400_k6 rep 16 ok in 1.6 min
+2026-12-15 00:04:37 unbalanced_n800_k6 rep 15 ok in 8.7 min
+2026-12-15 00:05:32 unbalanced_n400_k6 rep 16 ok in 1.7 min
+2026-12-15 00:05:41 balanced_n800_k6 rep 15 ok in 9.8 min
+2026-12-15 00:05:49 null_n800_k10 rep 14 ok in 15.6 min
+2026-12-15 00:06:16 balanced_n400_k6 rep 16 ok in 1.9 min
+2026-12-15 00:08:29 unbalanced_n800_k10 rep 14 ok in 16.7 min
+2026-12-15 00:09:21 balanced_n800_k10 rep 14 ok in 16.6 min
+2026-12-15 00:09:43 unbalanced_n400_k10 rep 16 ok in 3.4 min
+2026-12-15 00:10:18 null_n400_k10 rep 16 ok in 4.5 min
+2026-12-15 00:11:44 null_n800_k6 rep 16 ok in 7.1 min
+2026-12-15 00:11:54 balanced_n400_k10 rep 16 ok in 3.4 min
+2026-12-15 00:13:24 unbalanced_n400_k6 rep 17 ok in 1.5 min
+2026-12-15 00:13:24 null_n400_k6 rep 17 ok in 1.7 min
+2026-12-15 00:14:22 unbalanced_n800_k6 rep 16 ok in 8.8 min
+2026-12-15 00:14:44 null_n800_k10 rep 15 ok in 15.8 min
+2026-12-15 00:15:13 balanced_n400_k6 rep 17 ok in 1.8 min
+2026-12-15 00:15:20 balanced_n800_k6 rep 16 ok in 9.7 min
+2026-12-15 00:17:20 unbalanced_n800_k10 rep 15 ok in 15.7 min
+2026-12-15 00:18:25 balanced_n800_k10 rep 15 ok in 16.6 min
+2026-12-15 00:18:49 unbalanced_n400_k10 rep 17 ok in 3.5 min
+2026-12-15 00:18:55 null_n400_k10 rep 17 ok in 3.7 min
+2026-12-15 00:20:53 null_n800_k6 rep 17 ok in 7.5 min
+2026-12-15 00:20:53 balanced_n400_k10 rep 17 ok in 3.6 min
+2026-12-15 00:22:31 null_n400_k6 rep 18 ok in 1.6 min
+2026-12-15 00:22:38 unbalanced_n400_k6 rep 18 ok in 1.7 min
+2026-12-15 00:23:58 unbalanced_n800_k6 rep 17 ok in 9.6 min
+2026-12-15 00:24:15 balanced_n400_k6 rep 18 ok in 1.7 min
+2026-12-15 00:24:40 balanced_n800_k6 rep 17 ok in 9.9 min
+2026-12-15 00:25:05 null_n800_k10 rep 16 ok in 15.7 min
+2026-12-15 00:25:53 unbalanced_n800_k10 rep 16 ok in 16.2 min
+2026-12-15 00:27:04 balanced_n800_k10 rep 16 ok in 16.8 min
+2026-12-15 00:28:36 unbalanced_n400_k10 rep 18 ok in 3.5 min
+2026-12-15 00:28:48 null_n400_k10 rep 18 ok in 4.1 min
+2026-12-15 00:29:19 balanced_n400_k10 rep 18 ok in 3.4 min
+2026-12-15 00:29:47 null_n800_k6 rep 18 ok in 7.2 min
+2026-12-15 00:31:01 null_n400_k6 rep 19 ok in 1.7 min
+2026-12-15 00:31:32 unbalanced_n400_k6 rep 19 ok in 1.7 min
+2026-12-15 00:32:50 unbalanced_n800_k6 rep 18 ok in 8.9 min
+2026-12-15 00:32:59 balanced_n400_k6 rep 19 ok in 2 min
+2026-12-15 00:33:58 balanced_n800_k6 rep 18 ok in 9.7 min
+2026-12-15 00:34:26 null_n800_k10 rep 17 ok in 16 min
+2026-12-15 00:35:28 unbalanced_n800_k10 rep 17 ok in 16.6 min
+2026-12-15 00:36:09 balanced_n800_k10 rep 17 ok in 17.2 min
+2026-12-15 00:38:03 unbalanced_n400_k10 rep 19 ok in 3.6 min
+2026-12-15 00:38:14 null_n400_k10 rep 19 ok in 4.3 min
+2026-12-15 00:38:56 balanced_n400_k10 rep 19 ok in 3.5 min
+2026-12-15 00:38:57 null_n800_k6 rep 19 ok in 7.4 min
+2026-12-15 00:40:34 unbalanced_n400_k6 rep 20 ok in 1.6 min
+2026-12-15 00:40:45 null_n400_k6 rep 20 ok in 1.8 min
+2026-12-15 00:41:58 unbalanced_n800_k6 rep 19 ok in 9.1 min
+2026-12-15 00:42:19 balanced_n800_k6 rep 19 ok in 9.3 min
+2026-12-15 00:42:23 balanced_n400_k6 rep 20 ok in 1.8 min
+2026-12-15 00:43:25 null_n800_k10 rep 18 ok in 16.3 min
+2026-12-15 00:44:34 unbalanced_n800_k10 rep 18 ok in 16 min
+2026-12-15 00:45:03 balanced_n800_k10 rep 18 ok in 16.2 min
+2026-12-15 00:46:05 null_n400_k10 rep 20 ok in 3.7 min
+2026-12-15 00:47:05 unbalanced_n400_k10 rep 20 ok in 3.7 min
+2026-12-15 00:48:08 balanced_n400_k10 rep 20 ok in 3.6 min
+2026-12-15 00:48:39 null_n800_k6 rep 20 ok in 7.9 min
+2026-12-15 00:49:46 null_n400_k6 rep 21 ok in 1.6 min
+2026-12-15 00:49:48 unbalanced_n800_k6 rep 20 ok in 7.8 min
+2026-12-15 00:50:06 unbalanced_n400_k6 rep 21 ok in 1.4 min
+2026-12-15 00:51:35 balanced_n400_k6 rep 21 ok in 1.8 min
+2026-12-15 00:52:00 balanced_n800_k6 rep 20 ok in 9.7 min
+2026-12-15 00:52:42 null_n800_k10 rep 19 ok in 16.6 min
+2026-12-15 00:53:17 unbalanced_n800_k10 rep 19 ok in 15.2 min
+2026-12-15 00:53:50 balanced_n800_k10 rep 19 ok in 15.6 min
+2026-12-15 00:55:20 null_n400_k10 rep 21 ok in 3.3 min
+2026-12-15 00:56:34 unbalanced_n400_k10 rep 21 ok in 3.9 min
+2026-12-15 00:56:57 balanced_n400_k10 rep 21 ok in 3.7 min
+2026-12-15 00:57:36 null_n800_k6 rep 21 ok in 7.8 min
+2026-12-15 00:58:33 null_n400_k6 rep 22 ok in 1.6 min
+2026-12-15 00:59:08 unbalanced_n400_k6 rep 22 ok in 1.5 min
+2026-12-15 00:59:22 unbalanced_n800_k6 rep 21 ok in 9.3 min
+2026-12-15 01:00:26 balanced_n800_k6 rep 21 ok in 8.8 min
+2026-12-15 01:00:35 balanced_n400_k6 rep 22 ok in 2 min
+2026-12-15 01:00:51 null_n800_k10 rep 20 ok in 15.8 min
+2026-12-15 01:01:55 unbalanced_n800_k10 rep 20 ok in 15.8 min
+2026-12-15 01:03:48 null_n400_k10 rep 22 ok in 3.2 min
+2026-12-15 01:03:57 balanced_n800_k10 rep 20 ok in 16.9 min
+2026-12-15 01:04:29 unbalanced_n400_k10 rep 22 ok in 3.6 min
+2026-12-15 01:05:21 balanced_n400_k10 rep 22 ok in 3.4 min
+2026-12-15 01:06:55 null_n400_k6 rep 23 ok in 1.6 min
+2026-12-15 01:07:35 null_n800_k6 rep 22 ok in 8.5 min
+2026-12-15 01:08:20 balanced_n800_k6 rep 22 ok in 7.9 min
+2026-12-15 01:08:35 unbalanced_n400_k6 rep 23 ok in 1.7 min
+2026-12-15 01:09:01 unbalanced_n800_k6 rep 22 ok in 9.6 min
+2026-12-15 01:09:29 balanced_n400_k6 rep 23 ok in 1.9 min
+2026-12-15 01:09:48 null_n800_k10 rep 21 ok in 16 min
+2026-12-15 01:11:31 unbalanced_n800_k10 rep 21 ok in 16.2 min
+2026-12-15 01:12:52 balanced_n800_k10 rep 21 ok in 16.3 min
+2026-12-15 01:13:13 null_n400_k10 rep 23 ok in 3.7 min
+2026-12-15 01:13:28 unbalanced_n400_k10 rep 23 ok in 3.7 min
+2026-12-15 01:14:58 balanced_n400_k10 rep 23 ok in 3.4 min
+2026-12-15 01:15:16 null_n800_k6 rep 23 ok in 6.9 min
+2026-12-15 01:16:38 null_n400_k6 rep 24 ok in 1.7 min
+2026-12-15 01:17:14 unbalanced_n400_k6 rep 24 ok in 2 min
+2026-12-15 01:17:38 unbalanced_n800_k6 rep 23 ok in 9.1 min
+2026-12-15 01:18:25 balanced_n400_k6 rep 24 ok in 1.8 min
+2026-12-15 01:18:29 balanced_n800_k6 rep 23 ok in 9.5 min
+2026-12-15 01:19:42 null_n800_k10 rep 22 ok in 15.9 min
+2026-12-15 01:20:15 unbalanced_n800_k10 rep 22 ok in 16.3 min
+2026-12-15 01:20:46 balanced_n800_k10 rep 22 ok in 16.3 min
+2026-12-15 01:22:35 null_n400_k10 rep 24 ok in 4.1 min
+2026-12-15 01:23:15 unbalanced_n400_k10 rep 24 ok in 3.6 min
+2026-12-15 01:23:36 balanced_n400_k10 rep 24 ok in 3.3 min
+2026-12-15 01:24:37 null_n800_k6 rep 24 ok in 7.4 min
+2026-12-15 01:25:13 null_n400_k6 rep 25 ok in 1.6 min
+2026-12-15 01:26:05 unbalanced_n800_k6 rep 24 ok in 8.4 min
+2026-12-15 01:26:34 unbalanced_n400_k6 rep 25 ok in 2 min
+2026-12-15 01:26:57 balanced_n400_k6 rep 25 ok in 1.7 min
+2026-12-15 01:27:32 balanced_n800_k6 rep 24 ok in 9.1 min
+2026-12-15 01:28:53 unbalanced_n800_k10 rep 23 ok in 15.7 min
+2026-12-15 01:28:53 null_n800_k10 rep 23 ok in 16 min
+2026-12-15 01:29:50 balanced_n800_k10 rep 23 ok in 16.4 min
+2026-12-15 01:31:03 null_n400_k10 rep 25 ok in 3.5 min
+2026-12-15 01:32:24 unbalanced_n400_k10 rep 25 ok in 3.5 min
+2026-12-15 01:32:30 balanced_n400_k10 rep 25 ok in 3.6 min
+2026-12-15 01:33:53 null_n800_k6 rep 25 ok in 7.8 min
+2026-12-15 01:34:03 null_n400_k6 rep 26 ok in 1.6 min
+2026-12-15 01:34:48 unbalanced_n800_k6 rep 25 ok in 8.2 min
+2026-12-15 01:35:28 unbalanced_n400_k6 rep 26 ok in 1.6 min
+2026-12-15 01:36:01 balanced_n400_k6 rep 26 ok in 2 min
+2026-12-15 01:36:42 null_n800_k10 rep 24 ok in 15.9 min
+2026-12-15 01:37:01 balanced_n800_k6 rep 25 ok in 10.1 min
+2026-12-15 01:38:11 unbalanced_n800_k10 rep 24 ok in 15.6 min
+2026-12-15 01:39:26 balanced_n800_k10 rep 24 ok in 16.2 min
+2026-12-15 01:40:29 null_n400_k10 rep 26 ok in 3.8 min
+2026-12-15 01:41:14 unbalanced_n400_k10 rep 26 ok in 4.2 min
+2026-12-15 01:41:24 balanced_n400_k10 rep 26 ok in 3.2 min
+2026-12-15 01:42:48 null_n800_k6 rep 26 ok in 8 min
+2026-12-15 01:42:57 null_n400_k6 rep 27 ok in 1.5 min
+2026-12-15 01:43:23 unbalanced_n800_k6 rep 26 ok in 7.9 min
+2026-12-15 01:44:27 unbalanced_n400_k6 rep 27 ok in 1.7 min
+2026-12-15 01:44:50 balanced_n400_k6 rep 27 ok in 1.9 min
+2026-12-15 01:44:50 balanced_n800_k6 rep 26 ok in 8.8 min
+2026-12-15 01:45:31 null_n800_k10 rep 25 ok in 15.7 min
+2026-12-15 01:46:58 unbalanced_n800_k10 rep 25 ok in 15.9 min
+2026-12-15 01:48:26 null_n400_k10 rep 27 ok in 3.6 min
+2026-12-15 01:48:43 unbalanced_n400_k10 rep 27 ok in 3.2 min
+2026-12-15 01:49:33 balanced_n800_k10 rep 25 ok in 17.1 min
+2026-12-15 01:50:29 balanced_n400_k10 rep 27 ok in 3.5 min
+2026-12-15 01:51:34 null_n800_k6 rep 27 ok in 8.2 min
+2026-12-15 01:52:09 null_n400_k6 rep 28 ok in 1.7 min
+2026-12-15 01:53:26 unbalanced_n400_k6 rep 28 ok in 1.9 min
+2026-12-15 01:54:02 unbalanced_n800_k6 rep 27 ok in 9.6 min
+2026-12-15 01:54:07 balanced_n400_k6 rep 28 ok in 2 min
+2026-12-15 01:54:39 balanced_n800_k6 rep 27 ok in 9.8 min
+2026-12-15 01:55:13 null_n800_k10 rep 26 ok in 15.8 min
+2026-12-15 01:56:32 unbalanced_n800_k10 rep 26 ok in 16 min
+2026-12-15 01:57:37 balanced_n800_k10 rep 26 ok in 16.4 min
+2026-12-15 01:58:08 null_n400_k10 rep 28 ok in 3.5 min
+2026-12-15 01:58:48 unbalanced_n400_k10 rep 28 ok in 3.6 min
+2026-12-15 01:59:56 balanced_n400_k10 rep 28 ok in 3.4 min
+2026-12-15 02:01:31 null_n400_k6 rep 29 ok in 1.6 min
+2026-12-15 02:01:45 null_n800_k6 rep 28 ok in 8.3 min
+2026-12-15 02:02:20 balanced_n800_k6 rep 28 ok in 8.2 min
+2026-12-15 02:03:10 unbalanced_n400_k6 rep 29 ok in 1.6 min
+2026-12-15 02:03:20 unbalanced_n800_k6 rep 28 ok in 9.3 min
+2026-12-15 02:03:32 balanced_n400_k6 rep 29 ok in 1.8 min
+2026-12-15 02:04:18 null_n800_k10 rep 27 ok in 15.9 min
+2026-12-15 02:04:36 unbalanced_n800_k10 rep 27 ok in 15.9 min
+2026-12-15 02:06:23 balanced_n800_k10 rep 27 ok in 16.8 min
+2026-12-15 02:08:04 null_n400_k10 rep 29 ok in 4.5 min
+2026-12-15 02:08:11 balanced_n400_k10 rep 29 ok in 3.6 min
+2026-12-15 02:08:22 unbalanced_n400_k10 rep 29 ok in 4.1 min
+2026-12-15 02:09:57 null_n400_k6 rep 30 ok in 1.6 min
+2026-12-15 02:10:14 null_n800_k6 rep 29 ok in 7.9 min
+2026-12-15 02:11:28 unbalanced_n400_k6 rep 30 ok in 1.5 min
+2026-12-15 02:11:46 balanced_n800_k6 rep 29 ok in 8.4 min
+2026-12-15 02:12:01 balanced_n400_k6 rep 30 ok in 1.8 min
+2026-12-15 02:12:12 unbalanced_n800_k6 rep 29 ok in 9 min
+2026-12-15 02:13:16 null_n800_k10 rep 28 ok in 15.6 min
+2026-12-15 02:14:21 unbalanced_n800_k10 rep 28 ok in 16.2 min
+2026-12-15 02:15:04 balanced_n800_k10 rep 28 ok in 16.3 min
+2026-12-15 02:16:20 null_n400_k10 rep 30 ok in 4.1 min
+2026-12-15 02:17:14 unbalanced_n400_k10 rep 30 ok in 4 min
+2026-12-15 02:17:51 balanced_n400_k10 rep 30 ok in 3.5 min
+2026-12-15 02:19:22 null_n400_k6 rep 31 ok in 1.5 min
+2026-12-15 02:19:42 null_n800_k6 rep 30 ok in 8.2 min
+2026-12-15 02:20:14 unbalanced_n800_k6 rep 30 ok in 8.5 min
+2026-12-15 02:20:37 balanced_n800_k6 rep 30 ok in 8.6 min
+2026-12-15 02:21:02 unbalanced_n400_k6 rep 31 ok in 1.7 min
+2026-12-15 02:21:28 balanced_n400_k6 rep 31 ok in 1.8 min
+2026-12-15 02:22:07 null_n800_k10 rep 29 ok in 15.7 min
+2026-12-15 02:24:14 balanced_n800_k10 rep 29 ok in 16 min
+2026-12-15 02:24:16 unbalanced_n800_k10 rep 29 ok in 16.2 min
+2026-12-15 02:24:56 null_n400_k10 rep 31 ok in 3.5 min
+2026-12-15 02:26:17 unbalanced_n400_k10 rep 31 ok in 4.2 min
+2026-12-15 02:27:29 balanced_n400_k10 rep 31 ok in 3.3 min
+2026-12-15 02:28:12 null_n800_k6 rep 31 ok in 8 min
+2026-12-15 02:29:00 unbalanced_n800_k6 rep 31 ok in 8.4 min
+2026-12-15 02:29:08 null_n400_k6 rep 32 ok in 1.6 min
+2026-12-15 02:30:01 unbalanced_n400_k6 rep 32 ok in 1.8 min
+2026-12-15 02:30:15 balanced_n800_k6 rep 31 ok in 9.2 min
+2026-12-15 02:30:49 balanced_n400_k6 rep 32 ok in 1.8 min
+2026-12-15 02:30:52 null_n800_k10 rep 30 ok in 15.8 min
+2026-12-15 02:32:42 unbalanced_n800_k10 rep 30 ok in 16.4 min
+2026-12-15 02:33:14 balanced_n800_k10 rep 30 ok in 16 min
+2026-12-15 02:34:49 unbalanced_n400_k10 rep 32 ok in 4 min
+2026-12-15 02:34:55 null_n400_k10 rep 32 ok in 4.1 min
+2026-12-15 02:36:10 balanced_n400_k10 rep 32 ok in 3.5 min
+2026-12-15 02:37:02 null_n800_k6 rep 32 ok in 7.9 min
+2026-12-15 02:37:53 null_n400_k6 rep 33 ok in 1.7 min
+2026-12-15 02:38:17 unbalanced_n800_k6 rep 32 ok in 8.3 min
+2026-12-15 02:38:51 unbalanced_n400_k6 rep 33 ok in 1.8 min
+2026-12-15 02:39:46 null_n800_k10 rep 31 ok in 15.5 min
+2026-12-15 02:40:04 balanced_n400_k6 rep 33 ok in 2.2 min
+2026-12-15 02:40:10 balanced_n800_k6 rep 32 ok in 9.9 min
+2026-12-15 02:41:00 unbalanced_n800_k10 rep 31 ok in 16.1 min
+2026-12-15 02:42:32 balanced_n800_k10 rep 31 ok in 16.2 min
+2026-12-15 02:43:19 null_n400_k10 rep 33 ok in 3.2 min
+2026-12-15 02:44:06 unbalanced_n400_k10 rep 33 ok in 3.9 min
+2026-12-15 02:44:41 balanced_n400_k10 rep 33 ok in 3.7 min
+2026-12-15 02:46:16 null_n400_k6 rep 34 ok in 1.6 min
+2026-12-15 02:46:20 null_n800_k6 rep 33 ok in 8.1 min
+2026-12-15 02:48:02 unbalanced_n400_k6 rep 34 ok in 1.8 min
+2026-12-15 02:48:06 balanced_n400_k6 rep 34 ok in 1.8 min
+2026-12-15 02:48:15 unbalanced_n800_k6 rep 33 ok in 9.4 min
+2026-12-15 02:48:54 null_n800_k10 rep 32 ok in 15.7 min
+2026-12-15 02:49:35 balanced_n800_k6 rep 33 ok in 9.8 min
+2026-12-15 02:50:51 unbalanced_n800_k10 rep 32 ok in 16 min
+2026-12-15 02:52:05 balanced_n800_k10 rep 32 ok in 17.2 min
+2026-12-15 02:52:39 unbalanced_n400_k10 rep 34 ok in 3.1 min
+2026-12-15 02:52:43 null_n400_k10 rep 34 ok in 3.8 min
+2026-12-15 02:54:21 balanced_n400_k10 rep 34 ok in 3.5 min
+2026-12-15 02:55:53 null_n400_k6 rep 35 ok in 1.5 min
+2026-12-15 02:56:03 null_n800_k6 rep 34 ok in 8 min
+2026-12-15 02:56:18 unbalanced_n800_k6 rep 34 ok in 8.2 min
+2026-12-15 02:57:39 unbalanced_n400_k6 rep 35 ok in 1.8 min
+2026-12-15 02:58:01 balanced_n400_k6 rep 35 ok in 2 min
+2026-12-15 02:58:20 balanced_n800_k6 rep 34 ok in 10.1 min
+2026-12-15 02:58:43 null_n800_k10 rep 33 ok in 16.2 min
+2026-12-15 02:59:17 unbalanced_n800_k10 rep 33 ok in 16 min
+2026-12-15 03:02:18 null_n400_k10 rep 35 ok in 4 min
+2026-12-15 03:02:24 balanced_n800_k10 rep 33 ok in 18.3 min
+2026-12-15 03:02:26 unbalanced_n400_k10 rep 35 ok in 3.7 min
+2026-12-15 03:02:51 balanced_n400_k10 rep 35 ok in 3.6 min
+2026-12-15 03:03:46 null_n800_k6 rep 35 ok in 7.5 min
+2026-12-15 03:04:30 null_n400_k6 rep 36 ok in 1.7 min
+2026-12-15 03:05:37 unbalanced_n400_k6 rep 36 ok in 1.9 min
+2026-12-15 03:06:26 balanced_n400_k6 rep 36 ok in 1.9 min
+2026-12-15 03:07:10 unbalanced_n800_k6 rep 35 ok in 9.5 min
+2026-12-15 03:07:15 balanced_n800_k6 rep 35 ok in 9.2 min
+2026-12-15 03:08:15 null_n800_k10 rep 34 ok in 16.2 min
+2026-12-15 03:08:58 unbalanced_n800_k10 rep 34 ok in 16.3 min
+2026-12-15 03:10:17 balanced_n800_k10 rep 34 ok in 17.6 min
+2026-12-15 03:11:10 null_n400_k10 rep 36 ok in 3.9 min
+2026-12-15 03:11:46 unbalanced_n400_k10 rep 36 ok in 3.5 min
+2026-12-15 03:12:38 balanced_n400_k10 rep 36 ok in 3.7 min
+2026-12-15 03:13:11 null_n800_k6 rep 36 ok in 7.6 min
+2026-12-15 03:14:20 null_n400_k6 rep 37 ok in 1.7 min
+2026-12-15 03:14:49 unbalanced_n400_k6 rep 37 ok in 1.6 min
+2026-12-15 03:16:06 balanced_n400_k6 rep 37 ok in 1.8 min
+2026-12-15 03:16:09 balanced_n800_k6 rep 36 ok in 9 min
+2026-12-15 03:16:10 unbalanced_n800_k6 rep 36 ok in 9.7 min
+2026-12-15 03:18:38 unbalanced_n800_k10 rep 35 ok in 16.2 min
+2026-12-15 03:18:57 balanced_n800_k10 rep 35 ok in 16.5 min
+2026-12-15 03:19:01 null_n400_k10 rep 37 ok in 2.8 min
+2026-12-15 03:19:50 null_n800_k10 rep 35 ok in 17.5 min
+2026-12-15 03:22:03 unbalanced_n400_k10 rep 37 ok in 3.4 min
+2026-12-15 03:22:31 balanced_n400_k10 rep 37 ok in 3.6 min
+2026-12-15 03:22:57 null_n800_k6 rep 37 ok in 8.1 min
+2026-12-15 03:24:12 null_n400_k6 rep 38 ok in 1.7 min
+2026-12-15 03:24:40 unbalanced_n400_k6 rep 38 ok in 1.7 min
+2026-12-15 03:25:06 balanced_n800_k6 rep 37 ok in 9 min
+2026-12-15 03:25:13 unbalanced_n800_k6 rep 37 ok in 9.1 min
+2026-12-15 03:26:07 balanced_n400_k6 rep 38 ok in 1.9 min
+2026-12-15 03:26:29 null_n800_k10 rep 36 ok in 16.2 min
+2026-12-15 03:27:50 unbalanced_n800_k10 rep 36 ok in 16.7 min
+2026-12-15 03:28:46 balanced_n800_k10 rep 36 ok in 17 min
+2026-12-15 03:30:07 unbalanced_n400_k10 rep 38 ok in 3.6 min
+2026-12-15 03:30:09 null_n400_k10 rep 38 ok in 4 min
+2026-12-15 03:31:14 balanced_n400_k10 rep 38 ok in 3.4 min
+2026-12-15 03:32:35 null_n800_k6 rep 38 ok in 7.9 min
+2026-12-15 03:32:48 null_n400_k6 rep 39 ok in 1.6 min
+2026-12-15 03:33:39 unbalanced_n800_k6 rep 38 ok in 8.5 min
+2026-12-15 03:34:20 unbalanced_n400_k6 rep 39 ok in 1.7 min
+2026-12-15 03:34:31 balanced_n800_k6 rep 38 ok in 9.3 min
+2026-12-15 03:34:40 balanced_n400_k6 rep 39 ok in 1.9 min
+2026-12-15 03:35:17 null_n800_k10 rep 37 ok in 16.3 min
+2026-12-15 03:36:13 unbalanced_n800_k10 rep 37 ok in 16.4 min
+2026-12-15 03:38:10 null_n400_k10 rep 39 ok in 3.5 min
+2026-12-15 03:39:23 unbalanced_n400_k10 rep 39 ok in 4.1 min
+2026-12-15 03:39:57 balanced_n400_k10 rep 39 ok in 3.7 min
+2026-12-15 03:40:01 balanced_n800_k10 rep 37 ok in 18 min
+2026-12-15 03:41:32 null_n400_k6 rep 40 ok in 1.5 min
+2026-12-15 03:41:50 null_n800_k6 rep 39 ok in 8.2 min
+2026-12-15 03:43:09 unbalanced_n800_k6 rep 39 ok in 8.8 min
+2026-12-15 03:43:14 unbalanced_n400_k6 rep 40 ok in 1.7 min
+2026-12-15 03:43:40 balanced_n400_k6 rep 40 ok in 1.8 min
+2026-12-15 03:44:15 balanced_n800_k6 rep 39 ok in 9.7 min
+2026-12-15 03:44:21 null_n800_k10 rep 38 ok in 15.6 min
+2026-12-15 03:45:57 balanced_n800_k10 rep 38 ok in 15.8 min
+2026-12-15 03:46:09 unbalanced_n800_k10 rep 38 ok in 16 min
+2026-12-15 03:48:09 null_n400_k10 rep 40 ok in 3.9 min
+2026-12-15 03:48:38 unbalanced_n400_k10 rep 40 ok in 4.3 min
+2026-12-15 03:49:28 balanced_n400_k10 rep 40 ok in 3.5 min
+2026-12-15 03:51:02 null_n400_k6 rep 41 ok in 1.6 min
+2026-12-15 03:51:17 null_n800_k6 rep 40 ok in 8.1 min
+2026-12-15 03:52:10 unbalanced_n800_k6 rep 40 ok in 8.9 min
+2026-12-15 03:52:59 unbalanced_n400_k6 rep 41 ok in 1.9 min
+2026-12-15 03:53:06 balanced_n400_k6 rep 41 ok in 1.8 min
+2026-12-15 03:53:14 balanced_n800_k6 rep 40 ok in 9.6 min
+2026-12-15 03:53:49 null_n800_k10 rep 39 ok in 15.7 min
+2026-12-15 03:57:00 null_n400_k10 rep 41 ok in 3.8 min
+2026-12-15 03:57:23 unbalanced_n800_k10 rep 39 ok in 18 min
+2026-12-15 03:57:32 unbalanced_n400_k10 rep 41 ok in 3.7 min
+2026-12-15 03:57:33 balanced_n800_k10 rep 39 ok in 17.6 min
+2026-12-15 04:00:01 balanced_n400_k10 rep 41 ok in 3 min
+2026-12-15 04:00:33 null_n800_k6 rep 41 ok in 8.4 min
+2026-12-15 04:01:17 unbalanced_n800_k6 rep 41 ok in 8.3 min
+2026-12-15 04:01:47 null_n400_k6 rep 42 ok in 1.8 min
+2026-12-15 04:01:59 null_n800_k10 rep 40 ok in 15.8 min
+2026-12-15 04:02:12 unbalanced_n400_k6 rep 42 ok in 1.6 min
+2026-12-15 04:02:43 balanced_n800_k6 rep 41 ok in 9.6 min
+2026-12-15 04:03:12 balanced_n400_k6 rep 42 ok in 1.9 min
+2026-12-15 04:05:01 unbalanced_n800_k10 rep 40 ok in 16.9 min
+2026-12-15 04:05:24 balanced_n800_k10 rep 40 ok in 16.8 min
+2026-12-15 04:06:36 null_n400_k10 rep 42 ok in 3.9 min
+2026-12-15 04:06:53 unbalanced_n400_k10 rep 42 ok in 3.7 min
+2026-12-15 04:08:35 balanced_n400_k10 rep 42 ok in 3.6 min
+2026-12-15 04:09:32 null_n800_k6 rep 42 ok in 7.7 min
+2026-12-15 04:10:11 null_n400_k6 rep 43 ok in 1.6 min
+2026-12-15 04:10:29 unbalanced_n800_k6 rep 42 ok in 8.5 min
+2026-12-15 04:11:05 unbalanced_n400_k6 rep 43 ok in 1.6 min
+2026-12-15 04:11:55 balanced_n400_k6 rep 43 ok in 1.7 min
+2026-12-15 04:12:13 balanced_n800_k6 rep 42 ok in 10 min
+2026-12-15 04:13:37 null_n800_k10 rep 41 ok in 16.2 min
+2026-12-15 04:13:39 unbalanced_n800_k10 rep 41 ok in 16.1 min
+2026-12-15 04:15:01 balanced_n800_k10 rep 41 ok in 17.5 min
+2026-12-15 04:15:47 null_n400_k10 rep 43 ok in 3.6 min
+2026-12-15 04:18:10 unbalanced_n400_k10 rep 43 ok in 4.6 min
+2026-12-15 04:18:12 balanced_n400_k10 rep 43 ok in 4.6 min
+2026-12-15 04:18:39 null_n800_k6 rep 43 ok in 8.2 min
+2026-12-15 04:20:02 null_n400_k6 rep 44 ok in 1.8 min
+2026-12-15 04:20:14 unbalanced_n800_k6 rep 43 ok in 9.1 min
+2026-12-15 04:20:35 unbalanced_n400_k6 rep 44 ok in 1.9 min
+2026-12-15 04:21:24 balanced_n800_k6 rep 43 ok in 9.5 min
+2026-12-15 04:21:33 null_n800_k10 rep 42 ok in 16.1 min
+2026-12-15 04:21:50 balanced_n400_k6 rep 44 ok in 1.8 min
+2026-12-15 04:23:20 unbalanced_n800_k10 rep 42 ok in 16.7 min
+2026-12-15 04:23:52 balanced_n800_k10 rep 42 ok in 17 min
+2026-12-15 04:25:52 null_n400_k10 rep 44 ok in 4.3 min
+2026-12-15 04:26:18 unbalanced_n400_k10 rep 44 ok in 4.5 min
+2026-12-15 04:27:30 balanced_n400_k10 rep 44 ok in 4.2 min
+2026-12-15 04:28:34 null_n800_k6 rep 44 ok in 8.3 min
+2026-12-15 04:29:16 null_n400_k6 rep 45 ok in 1.8 min
+2026-12-15 04:29:17 unbalanced_n800_k6 rep 44 ok in 8.7 min
+2026-12-15 04:30:19 unbalanced_n400_k6 rep 45 ok in 1.7 min
+2026-12-15 04:31:09 balanced_n800_k6 rep 44 ok in 9.8 min
+2026-12-15 04:31:12 balanced_n400_k6 rep 45 ok in 1.9 min
+2026-12-15 04:31:14 unbalanced_n800_k10 rep 43 ok in 15.4 min
+2026-12-15 04:31:23 null_n800_k10 rep 43 ok in 16.4 min
+2026-12-15 04:34:47 null_n400_k10 rep 45 ok in 3.6 min
+2026-12-15 04:35:20 unbalanced_n400_k10 rep 45 ok in 4.1 min
+2026-12-15 04:35:28 balanced_n400_k10 rep 45 ok in 4.1 min
+2026-12-15 04:35:35 balanced_n800_k10 rep 43 ok in 17.4 min
+2026-12-15 04:37:17 null_n400_k6 rep 46 ok in 1.7 min
+2026-12-15 04:37:32 null_n800_k6 rep 45 ok in 8.2 min
+2026-12-15 04:38:59 unbalanced_n400_k6 rep 46 ok in 1.7 min
+2026-12-15 04:39:05 unbalanced_n800_k6 rep 45 ok in 8.8 min
+2026-12-15 04:39:36 balanced_n400_k6 rep 46 ok in 2.1 min
+2026-12-15 04:39:38 null_n800_k10 rep 44 ok in 15.8 min
+2026-12-15 04:40:16 balanced_n800_k6 rep 45 ok in 9.1 min
+2026-12-15 04:42:43 null_n400_k10 rep 46 ok in 3.1 min
+2026-12-15 04:42:54 balanced_n800_k10 rep 44 ok in 16.6 min
+2026-12-15 04:43:03 unbalanced_n800_k10 rep 44 ok in 17.2 min
+2026-12-15 04:43:33 unbalanced_n400_k10 rep 46 ok in 3.3 min
+2026-12-15 04:45:57 balanced_n400_k10 rep 46 ok in 3.2 min
+2026-12-15 04:47:13 null_n800_k6 rep 46 ok in 8.2 min
+2026-12-15 04:47:36 null_n400_k6 rep 47 ok in 1.7 min
+2026-12-15 04:47:44 unbalanced_n800_k6 rep 46 ok in 8.7 min
+2026-12-15 04:49:07 unbalanced_n400_k6 rep 47 ok in 1.9 min
+2026-12-15 04:49:36 balanced_n800_k6 rep 46 ok in 10 min
+2026-12-15 04:49:38 balanced_n400_k6 rep 47 ok in 2 min
+2026-12-15 04:50:48 null_n800_k10 rep 45 ok in 16 min
+2026-12-15 04:51:42 unbalanced_n800_k10 rep 45 ok in 16.4 min
+2026-12-15 04:52:26 balanced_n800_k10 rep 45 ok in 17 min
+2026-12-15 04:53:04 null_n400_k10 rep 47 ok in 3.4 min
+2026-12-15 04:54:43 unbalanced_n400_k10 rep 47 ok in 3.9 min
+2026-12-15 04:55:38 balanced_n400_k10 rep 47 ok in 3.9 min
+2026-12-15 04:55:42 null_n800_k6 rep 47 ok in 8 min
+2026-12-15 04:57:30 null_n400_k6 rep 48 ok in 1.9 min
+2026-12-15 04:57:32 unbalanced_n400_k6 rep 48 ok in 1.8 min
+2026-12-15 04:57:50 unbalanced_n800_k6 rep 47 ok in 8.7 min
+2026-12-15 04:58:43 balanced_n800_k6 rep 47 ok in 9.1 min
+2026-12-15 04:58:49 null_n800_k10 rep 46 ok in 15.9 min
+2026-12-15 04:58:56 unbalanced_n800_k10 rep 46 ok in 15.9 min
+2026-12-15 04:59:18 balanced_n400_k6 rep 48 ok in 1.8 min
+2026-12-15 04:59:40 balanced_n800_k10 rep 46 ok in 16.1 min
+2026-12-15 05:02:44 balanced_n400_k10 rep 48 ok in 3.4 min
+2026-12-15 05:03:06 null_n400_k10 rep 48 ok in 4.3 min
+2026-12-15 05:03:08 unbalanced_n400_k10 rep 48 ok in 4.2 min
+2026-12-15 05:04:52 null_n400_k6 rep 49 ok in 1.7 min
+2026-12-15 05:04:57 null_n800_k6 rep 48 ok in 7.4 min
+2026-12-15 05:06:32 unbalanced_n400_k6 rep 49 ok in 1.7 min
+2026-12-15 05:07:08 balanced_n400_k6 rep 49 ok in 2.2 min
+2026-12-15 05:07:33 unbalanced_n800_k6 rep 48 ok in 9.7 min
+2026-12-15 05:08:21 null_n800_k10 rep 47 ok in 15.9 min
+2026-12-15 05:08:23 balanced_n800_k6 rep 48 ok in 9.7 min
+2026-12-15 05:09:04 unbalanced_n800_k10 rep 47 ok in 16 min
+2026-12-15 05:11:27 balanced_n800_k10 rep 47 ok in 16.7 min
+2026-12-15 05:12:30 unbalanced_n400_k10 rep 49 ok in 4.1 min
+2026-12-15 05:12:33 null_n400_k10 rep 49 ok in 4.2 min
+2026-12-15 05:12:48 balanced_n400_k10 rep 49 ok in 3.7 min
+2026-12-15 05:14:28 null_n800_k6 rep 49 ok in 7.9 min
+2026-12-15 05:14:34 null_n400_k6 rep 50 ok in 1.8 min
+2026-12-15 05:15:30 unbalanced_n800_k6 rep 49 ok in 8.4 min
+2026-12-15 05:15:49 null_n800_k10 rep 48 ok in 16.1 min
+2026-12-15 05:16:11 unbalanced_n400_k6 rep 50 ok in 1.7 min
+2026-12-15 05:16:28 balanced_n400_k6 rep 50 ok in 1.9 min
+2026-12-15 05:17:00 balanced_n800_k6 rep 49 ok in 9.5 min
+2026-12-15 05:18:48 unbalanced_n800_k10 rep 48 ok in 16.1 min
+2026-12-15 05:19:25 balanced_n800_k10 rep 48 ok in 16.3 min
+2026-12-15 05:20:24 null_n400_k10 rep 50 ok in 3.9 min
+2026-12-15 05:20:25 unbalanced_n400_k10 rep 50 ok in 3.4 min
+2026-12-15 05:22:08 balanced_n400_k10 rep 50 ok in 3.3 min
+2026-12-15 05:23:25 null_n800_k6 rep 50 ok in 7.9 min
+2026-12-15 05:23:51 null_n400_k6 rep 51 ok in 1.7 min
+2026-12-15 05:25:08 unbalanced_n800_k6 rep 50 ok in 9.3 min
+2026-12-15 05:25:23 unbalanced_n400_k6 rep 51 ok in 2 min
+2026-12-15 05:25:47 balanced_n400_k6 rep 51 ok in 1.9 min
+2026-12-15 05:25:55 balanced_n800_k6 rep 50 ok in 9.7 min
+2026-12-15 05:27:16 null_n800_k10 rep 49 ok in 15.8 min
+2026-12-15 05:29:16 null_n400_k10 rep 51 ok in 3.3 min
+2026-12-15 05:29:21 unbalanced_n800_k10 rep 49 ok in 16.9 min
+2026-12-15 05:30:00 balanced_n800_k10 rep 49 ok in 17.5 min
+2026-12-15 05:30:32 unbalanced_n400_k10 rep 51 ok in 3.3 min
+2026-12-15 05:32:23 balanced_n400_k10 rep 51 ok in 3.1 min
+2026-12-15 05:33:02 unbalanced_n800_k6 rep 51 ok in 7.6 min
+2026-12-15 05:33:40 null_n800_k6 rep 51 ok in 8.5 min
+2026-12-15 05:34:24 null_n400_k6 rep 52 ok in 2 min
+2026-12-15 05:34:54 unbalanced_n400_k6 rep 52 ok in 1.9 min
+2026-12-15 05:35:01 balanced_n800_k6 rep 51 ok in 9.2 min
+2026-12-15 05:35:23 balanced_n400_k6 rep 52 ok in 1.7 min
+2026-12-15 05:35:38 null_n800_k10 rep 50 ok in 16.2 min
+2026-12-15 05:36:35 balanced_n800_k10 rep 50 ok in 16.2 min
+2026-12-15 05:39:07 null_n400_k10 rep 52 ok in 3.7 min
+2026-12-15 05:39:20 unbalanced_n800_k10 rep 50 ok in 18.9 min
+2026-12-15 05:39:23 unbalanced_n400_k10 rep 52 ok in 3.8 min
+2026-12-15 05:40:15 balanced_n400_k10 rep 52 ok in 3.7 min
+2026-12-15 05:41:58 null_n400_k6 rep 53 ok in 1.7 min
+2026-12-15 05:42:40 null_n800_k6 rep 52 ok in 8.3 min
+2026-12-15 05:43:46 unbalanced_n400_k6 rep 53 ok in 1.8 min
+2026-12-15 05:43:48 unbalanced_n800_k6 rep 52 ok in 8.9 min
+2026-12-15 05:44:25 balanced_n400_k6 rep 53 ok in 1.8 min
+2026-12-15 05:44:29 balanced_n800_k6 rep 52 ok in 9.5 min
+2026-12-15 05:45:19 null_n800_k10 rep 51 ok in 16 min
+2026-12-15 05:46:21 unbalanced_n800_k10 rep 51 ok in 16.4 min
+2026-12-15 05:47:34 balanced_n800_k10 rep 51 ok in 17 min
+2026-12-15 05:48:43 null_n400_k10 rep 53 ok in 4.2 min
+2026-12-15 05:49:06 unbalanced_n400_k10 rep 53 ok in 3.8 min
+2026-12-15 05:49:38 balanced_n400_k10 rep 53 ok in 3.3 min
+2026-12-15 05:51:19 null_n400_k6 rep 54 ok in 1.7 min
+2026-12-15 05:51:23 null_n800_k6 rep 53 ok in 7.6 min
+2026-12-15 05:52:41 unbalanced_n800_k6 rep 53 ok in 8.9 min
+2026-12-15 05:52:59 unbalanced_n400_k6 rep 54 ok in 1.7 min
+2026-12-15 05:53:31 balanced_n400_k6 rep 54 ok in 2.1 min
+2026-12-15 05:53:32 balanced_n800_k6 rep 53 ok in 9.1 min
+2026-12-15 05:54:41 null_n800_k10 rep 52 ok in 15.6 min
+2026-12-15 05:55:18 unbalanced_n800_k10 rep 52 ok in 16 min
+2026-12-15 05:56:37 balanced_n800_k10 rep 52 ok in 17.2 min
+2026-12-15 05:57:33 null_n400_k10 rep 54 ok in 4 min
+2026-12-15 05:58:52 unbalanced_n400_k10 rep 54 ok in 4.2 min
+2026-12-15 05:59:20 balanced_n400_k10 rep 54 ok in 4 min
+2026-12-15 06:01:06 null_n400_k6 rep 55 ok in 1.8 min
+2026-12-15 06:01:08 unbalanced_n800_k6 rep 54 ok in 8.1 min
+2026-12-15 06:01:10 null_n800_k6 rep 54 ok in 8.5 min
+2026-12-15 06:02:51 unbalanced_n400_k6 rep 55 ok in 1.7 min
+2026-12-15 06:02:57 balanced_n400_k6 rep 55 ok in 1.8 min
+2026-12-15 06:03:10 balanced_n800_k6 rep 54 ok in 9.6 min
+2026-12-15 06:03:30 null_n800_k10 rep 53 ok in 15.9 min
+2026-12-15 06:04:45 unbalanced_n800_k10 rep 53 ok in 16 min
+2026-12-15 06:05:06 balanced_n800_k10 rep 53 ok in 16 min
+2026-12-15 06:06:55 null_n400_k10 rep 55 ok in 3.8 min
+2026-12-15 06:07:14 unbalanced_n400_k10 rep 55 ok in 3.7 min
+2026-12-15 06:08:19 balanced_n400_k10 rep 55 ok in 3.6 min
+2026-12-15 06:09:16 null_n800_k6 rep 55 ok in 8.1 min
+2026-12-15 06:10:02 null_n400_k6 rep 56 ok in 1.7 min
+2026-12-15 06:10:58 unbalanced_n400_k6 rep 56 ok in 1.7 min
+2026-12-15 06:11:27 unbalanced_n800_k6 rep 55 ok in 8.6 min
+2026-12-15 06:12:00 balanced_n800_k6 rep 55 ok in 9 min
+2026-12-15 06:12:16 balanced_n400_k6 rep 56 ok in 2.2 min
+2026-12-15 06:12:19 null_n800_k10 rep 54 ok in 15.7 min
+2026-12-15 06:13:32 unbalanced_n800_k10 rep 54 ok in 16 min
+2026-12-15 06:15:33 balanced_n800_k10 rep 54 ok in 16.7 min
+2026-12-15 06:16:31 null_n400_k10 rep 56 ok in 4.3 min
+2026-12-15 06:16:44 unbalanced_n400_k10 rep 56 ok in 4.4 min
+2026-12-15 06:17:23 balanced_n400_k10 rep 56 ok in 3.9 min
+2026-12-15 06:18:49 null_n800_k6 rep 56 ok in 7.9 min
+2026-12-15 06:19:00 null_n400_k6 rep 57 ok in 1.6 min
+2026-12-15 06:19:52 unbalanced_n800_k6 rep 56 ok in 8.4 min
+2026-12-15 06:20:33 unbalanced_n400_k6 rep 57 ok in 1.7 min
+2026-12-15 06:20:46 balanced_n800_k6 rep 56 ok in 8.8 min
+2026-12-15 06:21:00 balanced_n400_k6 rep 57 ok in 2 min
+2026-12-15 06:21:13 null_n800_k10 rep 55 ok in 16.1 min
+2026-12-15 06:22:47 unbalanced_n800_k10 rep 55 ok in 15.9 min
+2026-12-15 06:23:32 balanced_n800_k10 rep 55 ok in 16.3 min
+2026-12-15 06:25:04 null_n400_k10 rep 57 ok in 4.1 min
+2026-12-15 06:25:31 unbalanced_n400_k10 rep 57 ok in 4.3 min
+2026-12-15 06:26:39 balanced_n400_k10 rep 57 ok in 3.9 min
+2026-12-15 06:28:10 null_n800_k6 rep 57 ok in 8.3 min
+2026-12-15 06:28:25 null_n400_k6 rep 58 ok in 1.8 min
+2026-12-15 06:29:17 unbalanced_n800_k6 rep 57 ok in 8.7 min
+2026-12-15 06:29:25 balanced_n800_k6 rep 57 ok in 8.7 min
+2026-12-15 06:30:10 unbalanced_n400_k6 rep 58 ok in 2 min
+2026-12-15 06:30:31 balanced_n400_k6 rep 58 ok in 2.1 min
+2026-12-15 06:31:10 null_n800_k10 rep 56 ok in 15.6 min
+2026-12-15 06:32:06 unbalanced_n800_k10 rep 56 ok in 15.6 min
+2026-12-15 06:32:45 balanced_n800_k10 rep 56 ok in 16 min
+2026-12-15 06:34:03 null_n400_k10 rep 58 ok in 3.5 min
+2026-12-15 06:35:19 unbalanced_n400_k10 rep 58 ok in 4.2 min
+2026-12-15 06:35:54 balanced_n400_k10 rep 58 ok in 3.8 min
+2026-12-15 06:36:59 null_n800_k6 rep 58 ok in 7.7 min
+2026-12-15 06:37:31 unbalanced_n800_k6 rep 58 ok in 8.1 min
+2026-12-15 06:37:36 null_n400_k6 rep 59 ok in 1.7 min
+2026-12-15 06:38:47 unbalanced_n400_k6 rep 59 ok in 1.8 min
+2026-12-15 06:38:53 null_n800_k10 rep 57 ok in 15.3 min
+2026-12-15 06:39:29 balanced_n400_k6 rep 59 ok in 2 min
+2026-12-15 06:40:04 balanced_n800_k6 rep 58 ok in 9.9 min
+2026-12-15 06:41:00 unbalanced_n800_k10 rep 57 ok in 15.9 min
+2026-12-15 06:41:38 balanced_n800_k10 rep 57 ok in 16.1 min
+2026-12-15 06:43:43 unbalanced_n400_k10 rep 59 ok in 3.6 min
+2026-12-15 06:44:04 null_n400_k10 rep 59 ok in 4.6 min
+2026-12-15 06:44:49 balanced_n400_k10 rep 59 ok in 3.8 min
+2026-12-15 06:46:32 null_n800_k6 rep 59 ok in 8.9 min
+2026-12-15 06:46:42 null_n400_k6 rep 60 ok in 1.9 min
+2026-12-15 06:47:33 unbalanced_n800_k6 rep 59 ok in 8.8 min
+2026-12-15 06:48:09 unbalanced_n400_k6 rep 60 ok in 1.6 min
+2026-12-15 06:48:17 null_n800_k10 rep 58 ok in 15.5 min
+2026-12-15 06:48:36 balanced_n400_k6 rep 60 ok in 1.9 min
+2026-12-15 06:49:03 balanced_n800_k6 rep 59 ok in 10.2 min
+2026-12-15 06:49:39 unbalanced_n800_k10 rep 58 ok in 15.6 min
+2026-12-15 06:52:28 balanced_n800_k10 rep 58 ok in 17.1 min
+2026-12-15 06:52:48 null_n400_k10 rep 60 ok in 4.2 min
+2026-12-15 06:53:00 unbalanced_n400_k10 rep 60 ok in 3.9 min
+2026-12-15 06:53:08 balanced_n400_k10 rep 60 ok in 3.5 min
+2026-12-15 06:54:43 null_n400_k6 rep 61 ok in 1.6 min
+2026-12-15 06:55:19 null_n800_k6 rep 60 ok in 7.8 min
+2026-12-15 06:56:32 unbalanced_n400_k6 rep 61 ok in 1.8 min
+2026-12-15 06:57:14 balanced_n800_k6 rep 60 ok in 9 min
+2026-12-15 06:57:14 unbalanced_n800_k6 rep 60 ok in 9.1 min
+2026-12-15 06:57:19 balanced_n400_k6 rep 61 ok in 2 min
+2026-12-15 06:57:44 null_n800_k10 rep 59 ok in 16.1 min
+2026-12-15 06:59:50 unbalanced_n800_k10 rep 59 ok in 16.1 min
+2026-12-15 07:00:48 null_n400_k10 rep 61 ok in 3.5 min
+2026-12-15 07:01:32 unbalanced_n400_k10 rep 61 ok in 3.8 min
+2026-12-15 07:01:50 balanced_n800_k10 rep 59 ok in 17.8 min
+2026-12-15 07:03:15 balanced_n400_k10 rep 61 ok in 3.4 min
+2026-12-15 07:04:43 null_n800_k6 rep 61 ok in 8.2 min
+2026-12-15 07:04:51 null_n400_k6 rep 62 ok in 1.6 min
+2026-12-15 07:06:11 balanced_n800_k6 rep 61 ok in 8.9 min
+2026-12-15 07:06:12 unbalanced_n800_k6 rep 61 ok in 9 min
+2026-12-15 07:06:25 unbalanced_n400_k6 rep 62 ok in 1.7 min
+2026-12-15 07:06:32 balanced_n400_k6 rep 62 ok in 1.7 min
+2026-12-15 07:08:14 null_n800_k10 rep 60 ok in 15.8 min
+2026-12-15 07:09:31 balanced_n800_k10 rep 60 ok in 16.5 min
+2026-12-15 07:09:33 unbalanced_n800_k10 rep 60 ok in 16.8 min
+2026-12-15 07:10:23 null_n400_k10 rep 62 ok in 3.9 min
+2026-12-15 07:12:03 unbalanced_n400_k10 rep 62 ok in 3.8 min
+2026-12-15 07:12:45 balanced_n400_k10 rep 62 ok in 3.2 min
+2026-12-15 07:14:07 null_n800_k6 rep 62 ok in 7.9 min
+2026-12-15 07:14:20 null_n400_k6 rep 63 ok in 1.6 min
+2026-12-15 07:14:24 unbalanced_n800_k6 rep 62 ok in 8.2 min
+2026-12-15 07:15:52 balanced_n800_k6 rep 62 ok in 9.4 min
+2026-12-15 07:15:56 unbalanced_n400_k6 rep 63 ok in 1.8 min
+2026-12-15 07:16:27 balanced_n400_k6 rep 63 ok in 2.1 min
+2026-12-15 07:16:45 null_n800_k10 rep 61 ok in 16 min
+2026-12-15 07:17:36 unbalanced_n800_k10 rep 61 ok in 16.1 min
+2026-12-15 07:18:32 balanced_n800_k10 rep 61 ok in 16.7 min
+2026-12-15 07:20:40 null_n400_k10 rep 63 ok in 4.2 min
+2026-12-15 07:21:20 unbalanced_n400_k10 rep 63 ok in 4.6 min
+2026-12-15 07:21:36 balanced_n400_k10 rep 63 ok in 4 min
+2026-12-15 07:22:44 null_n800_k6 rep 63 ok in 8.3 min
+2026-12-15 07:23:19 null_n400_k6 rep 64 ok in 1.7 min
+2026-12-15 07:24:17 unbalanced_n800_k6 rep 63 ok in 8.4 min
+2026-12-15 07:24:29 unbalanced_n400_k6 rep 64 ok in 1.7 min
+2026-12-15 07:24:44 balanced_n800_k6 rep 63 ok in 8.8 min
+2026-12-15 07:24:48 null_n800_k10 rep 62 ok in 15.2 min
+2026-12-15 07:25:08 balanced_n400_k6 rep 64 ok in 1.8 min
+2026-12-15 07:26:26 unbalanced_n800_k10 rep 62 ok in 16.1 min
+2026-12-15 07:28:29 unbalanced_n400_k10 rep 64 ok in 3.3 min
+2026-12-15 07:28:30 balanced_n800_k10 rep 62 ok in 16.4 min
+2026-12-15 07:28:35 null_n400_k10 rep 64 ok in 3.8 min
+2026-12-15 07:30:22 balanced_n400_k10 rep 64 ok in 3.9 min
+2026-12-15 07:31:44 null_n800_k6 rep 64 ok in 7.5 min
+2026-12-15 07:31:56 null_n400_k6 rep 65 ok in 1.6 min
+2026-12-15 07:32:58 unbalanced_n800_k6 rep 64 ok in 8.5 min
+2026-12-15 07:33:32 unbalanced_n400_k6 rep 65 ok in 1.8 min
+2026-12-15 07:33:44 balanced_n400_k6 rep 65 ok in 1.8 min
+2026-12-15 07:35:00 null_n800_k10 rep 63 ok in 16.5 min
+2026-12-15 07:35:08 balanced_n800_k6 rep 64 ok in 10.4 min
+2026-12-15 07:37:11 unbalanced_n800_k10 rep 63 ok in 16.5 min
+2026-12-15 07:37:49 balanced_n800_k10 rep 63 ok in 16.5 min
+2026-12-15 07:39:04 null_n400_k10 rep 65 ok in 4.1 min
+2026-12-15 07:39:33 unbalanced_n400_k10 rep 65 ok in 4.4 min
+2026-12-15 07:40:40 balanced_n400_k10 rep 65 ok in 3.5 min
+2026-12-15 07:40:43 null_n800_k6 rep 65 ok in 7.8 min
+2026-12-15 07:42:25 unbalanced_n800_k6 rep 65 ok in 8.9 min
+2026-12-15 07:42:26 null_n400_k6 rep 66 ok in 1.8 min
+2026-12-15 07:42:38 unbalanced_n400_k6 rep 66 ok in 1.9 min
+2026-12-15 07:43:15 balanced_n800_k6 rep 65 ok in 9.5 min
+2026-12-15 07:44:17 null_n800_k10 rep 64 ok in 15.8 min
+2026-12-15 07:44:19 unbalanced_n800_k10 rep 64 ok in 15.8 min
+2026-12-15 07:44:28 balanced_n400_k6 rep 66 ok in 2.1 min
+2026-12-15 07:45:17 balanced_n800_k10 rep 64 ok in 16.7 min
+2026-12-15 07:48:11 null_n400_k10 rep 66 ok in 3.9 min
+2026-12-15 07:48:21 unbalanced_n400_k10 rep 66 ok in 4 min
+2026-12-15 07:48:55 balanced_n400_k10 rep 66 ok in 4.4 min
+2026-12-15 07:50:33 null_n400_k6 rep 67 ok in 1.6 min
+2026-12-15 07:50:35 null_n800_k6 rep 66 ok in 8.1 min
+2026-12-15 07:51:21 unbalanced_n800_k6 rep 66 ok in 8.7 min
+2026-12-15 07:52:24 unbalanced_n400_k6 rep 67 ok in 1.9 min
+2026-12-15 07:52:25 balanced_n800_k6 rep 66 ok in 9.2 min
+2026-12-15 07:52:48 balanced_n400_k6 rep 67 ok in 2.2 min
+2026-12-15 07:53:15 null_n800_k10 rep 65 ok in 15.4 min
+2026-12-15 07:55:07 unbalanced_n800_k10 rep 65 ok in 16 min
+2026-12-15 07:55:50 balanced_n800_k10 rep 65 ok in 16.3 min
+2026-12-15 07:56:47 null_n400_k10 rep 67 ok in 4 min
+2026-12-15 07:57:11 unbalanced_n400_k10 rep 67 ok in 3.9 min
+2026-12-15 07:58:47 balanced_n400_k10 rep 67 ok in 3.7 min
+2026-12-15 07:59:35 null_n800_k6 rep 67 ok in 8.2 min
+2026-12-15 08:00:40 null_n400_k6 rep 68 ok in 1.9 min
+2026-12-15 08:00:53 unbalanced_n800_k6 rep 67 ok in 8.5 min
+2026-12-15 08:01:36 unbalanced_n400_k6 rep 68 ok in 2 min
+2026-12-15 08:01:57 null_n800_k10 rep 66 ok in 16.7 min
+2026-12-15 08:02:35 balanced_n800_k6 rep 67 ok in 10.2 min
+2026-12-15 08:02:36 balanced_n400_k6 rep 68 ok in 1.9 min
+2026-12-15 08:04:02 unbalanced_n800_k10 rep 66 ok in 15.8 min
+2026-12-15 08:04:36 balanced_n800_k10 rep 66 ok in 16.2 min
+2026-12-15 08:06:20 unbalanced_n400_k10 rep 68 ok in 3.7 min
+2026-12-15 08:06:34 null_n400_k10 rep 68 ok in 4 min
+2026-12-15 08:07:51 balanced_n400_k10 rep 68 ok in 3.8 min
+2026-12-15 08:08:52 null_n800_k6 rep 68 ok in 8 min
+2026-12-15 08:09:27 null_n400_k6 rep 69 ok in 1.6 min
+2026-12-15 08:09:58 balanced_n800_k6 rep 68 ok in 8 min
+2026-12-15 08:10:55 unbalanced_n400_k6 rep 69 ok in 2 min
+2026-12-15 08:11:26 unbalanced_n800_k6 rep 68 ok in 9.8 min
+2026-12-15 08:11:28 balanced_n400_k6 rep 69 ok in 2 min
+2026-12-15 08:11:43 null_n800_k10 rep 67 ok in 15.9 min
+2026-12-15 08:12:45 unbalanced_n800_k10 rep 67 ok in 16 min
+2026-12-15 08:12:56 balanced_n800_k10 rep 67 ok in 15.7 min
+2026-12-15 08:15:15 null_n400_k10 rep 69 ok in 3.8 min
+2026-12-15 08:15:18 unbalanced_n400_k10 rep 69 ok in 3.6 min
+2026-12-15 08:16:15 balanced_n400_k10 rep 69 ok in 3.5 min
+2026-12-15 08:17:37 null_n800_k6 rep 69 ok in 7.6 min
+2026-12-15 08:17:46 null_n400_k6 rep 70 ok in 1.5 min
+2026-12-15 08:18:41 unbalanced_n800_k6 rep 69 ok in 7.8 min
+2026-12-15 08:19:27 unbalanced_n400_k6 rep 70 ok in 1.8 min
+2026-12-15 08:20:01 balanced_n400_k6 rep 70 ok in 2.2 min
+2026-12-15 08:20:51 null_n800_k10 rep 68 ok in 16.3 min
+2026-12-15 08:20:59 balanced_n800_k6 rep 69 ok in 9.5 min
+2026-12-15 08:22:43 balanced_n800_k10 rep 68 ok in 16.2 min
+2026-12-15 08:23:04 unbalanced_n800_k10 rep 68 ok in 16.7 min
+2026-12-15 08:24:38 null_n400_k10 rep 70 ok in 3.8 min
+2026-12-15 08:24:41 unbalanced_n400_k10 rep 70 ok in 3.7 min
+2026-12-15 08:26:14 balanced_n400_k10 rep 70 ok in 3.5 min
+2026-12-15 08:26:42 null_n800_k6 rep 70 ok in 8 min
+2026-12-15 08:28:00 null_n400_k6 rep 71 ok in 1.8 min
+2026-12-15 08:28:14 unbalanced_n400_k6 rep 71 ok in 1.5 min
+2026-12-15 08:28:33 null_n800_k10 rep 69 ok in 15.6 min
+2026-12-15 08:28:39 unbalanced_n800_k6 rep 70 ok in 9.2 min
+2026-12-15 08:29:32 balanced_n800_k6 rep 70 ok in 9.5 min
+2026-12-15 08:29:53 balanced_n400_k6 rep 71 ok in 1.9 min
+2026-12-15 08:31:31 balanced_n800_k10 rep 69 ok in 16.2 min
+2026-12-15 08:31:47 unbalanced_n800_k10 rep 69 ok in 16.5 min
+2026-12-15 08:32:52 null_n400_k10 rep 71 ok in 3.3 min
+2026-12-15 08:33:38 unbalanced_n400_k10 rep 71 ok in 3.7 min
+2026-12-15 08:34:58 balanced_n400_k10 rep 71 ok in 3.5 min
+2026-12-15 08:36:33 null_n800_k6 rep 71 ok in 8.3 min
+2026-12-15 08:36:41 null_n400_k6 rep 72 ok in 1.7 min
+2026-12-15 08:37:03 unbalanced_n800_k6 rep 71 ok in 8.5 min
+2026-12-15 08:38:30 unbalanced_n400_k6 rep 72 ok in 1.9 min
+2026-12-15 08:38:33 balanced_n800_k6 rep 71 ok in 9.9 min
+2026-12-15 08:38:38 balanced_n400_k6 rep 72 ok in 2 min
+2026-12-15 08:38:57 null_n800_k10 rep 70 ok in 15.9 min
+2026-12-15 08:40:45 unbalanced_n800_k10 rep 70 ok in 16.1 min
+2026-12-15 08:41:13 balanced_n800_k10 rep 70 ok in 16.5 min
+2026-12-15 08:42:39 unbalanced_n400_k10 rep 72 ok in 3.7 min
+2026-12-15 08:42:56 null_n400_k10 rep 72 ok in 4.3 min
+2026-12-15 08:44:31 null_n800_k6 rep 72 ok in 7.5 min
+2026-12-15 08:44:37 balanced_n400_k10 rep 72 ok in 3.9 min
+2026-12-15 08:46:13 null_n400_k6 rep 73 ok in 1.7 min
+2026-12-15 08:46:14 unbalanced_n400_k6 rep 73 ok in 1.6 min
+2026-12-15 08:46:54 unbalanced_n800_k6 rep 72 ok in 8.4 min
+2026-12-15 08:47:48 null_n800_k10 rep 71 ok in 16 min
+2026-12-15 08:48:00 balanced_n400_k6 rep 73 ok in 1.8 min
+2026-12-15 08:48:01 balanced_n800_k6 rep 72 ok in 9.5 min
+2026-12-15 08:49:01 unbalanced_n800_k10 rep 71 ok in 16.2 min
+2026-12-15 08:50:45 balanced_n800_k10 rep 71 ok in 17.1 min
+2026-12-15 08:51:36 null_n400_k10 rep 73 ok in 3.6 min
+2026-12-15 08:52:11 unbalanced_n400_k10 rep 73 ok in 4.2 min
+2026-12-15 08:52:43 balanced_n400_k10 rep 73 ok in 3.7 min
+2026-12-15 08:54:16 null_n400_k6 rep 74 ok in 1.5 min
+2026-12-15 08:54:31 null_n800_k6 rep 73 ok in 8.3 min
+2026-12-15 08:55:04 unbalanced_n800_k6 rep 73 ok in 8.2 min
+2026-12-15 08:55:56 unbalanced_n400_k6 rep 74 ok in 1.7 min
+2026-12-15 08:56:15 balanced_n400_k6 rep 74 ok in 1.7 min
+2026-12-15 08:56:56 null_n800_k10 rep 72 ok in 15.7 min
+2026-12-15 08:57:17 balanced_n800_k6 rep 73 ok in 9.5 min
+2026-12-15 08:58:37 unbalanced_n800_k10 rep 72 ok in 16 min
+2026-12-15 08:59:13 balanced_n800_k10 rep 72 ok in 16.3 min
+2026-12-15 09:00:47 null_n400_k10 rep 74 ok in 3.9 min
+2026-12-15 09:01:27 unbalanced_n400_k10 rep 74 ok in 4.2 min
+2026-12-15 09:02:24 balanced_n400_k10 rep 74 ok in 3.8 min
+2026-12-15 09:03:45 null_n800_k6 rep 74 ok in 8.7 min
+2026-12-15 09:04:05 null_n400_k6 rep 75 ok in 1.7 min
+2026-12-15 09:04:33 unbalanced_n800_k6 rep 74 ok in 8.6 min
+2026-12-15 09:05:05 balanced_n800_k6 rep 74 ok in 8.8 min
+2026-12-15 09:05:39 unbalanced_n400_k6 rep 75 ok in 1.9 min
+2026-12-15 09:06:12 balanced_n400_k6 rep 75 ok in 2.1 min
+2026-12-15 09:06:12 null_n800_k10 rep 73 ok in 15.4 min
+2026-12-15 09:07:27 unbalanced_n800_k10 rep 73 ok in 15.9 min
+2026-12-15 09:09:40 balanced_n800_k10 rep 73 ok in 17.5 min
+2026-12-15 09:10:22 unbalanced_n400_k10 rep 75 ok in 4.2 min
+2026-12-15 09:10:32 null_n400_k10 rep 75 ok in 4.3 min
+2026-12-15 09:11:35 balanced_n400_k10 rep 75 ok in 4.1 min
+2026-12-15 09:12:36 null_n800_k6 rep 75 ok in 8.1 min
+2026-12-15 09:13:10 null_n400_k6 rep 76 ok in 1.6 min
+2026-12-15 09:13:52 unbalanced_n800_k6 rep 75 ok in 8.8 min
+2026-12-15 09:14:21 balanced_n800_k6 rep 75 ok in 8.7 min
+2026-12-15 09:14:30 unbalanced_n400_k6 rep 76 ok in 1.9 min
+2026-12-15 09:14:50 null_n800_k10 rep 74 ok in 15.6 min
+2026-12-15 09:15:03 balanced_n400_k6 rep 76 ok in 1.9 min
+2026-12-15 09:17:13 unbalanced_n800_k10 rep 74 ok in 16.4 min
+2026-12-15 09:18:58 unbalanced_n400_k10 rep 76 ok in 3.9 min
+2026-12-15 09:19:12 null_n400_k10 rep 76 ok in 4.4 min
+2026-12-15 09:19:47 balanced_n800_k10 rep 74 ok in 18.3 min
+2026-12-15 09:20:52 balanced_n400_k10 rep 76 ok in 3.6 min
+2026-12-15 09:21:49 unbalanced_n800_k6 rep 76 ok in 7.5 min
+2026-12-15 09:22:00 null_n800_k6 rep 76 ok in 8.1 min
+2026-12-15 09:22:48 null_n400_k6 rep 77 ok in 1.9 min
+2026-12-15 09:23:49 unbalanced_n400_k6 rep 77 ok in 2 min
+2026-12-15 09:24:04 balanced_n400_k6 rep 77 ok in 2.1 min
+2026-12-15 09:24:42 balanced_n800_k6 rep 76 ok in 10.2 min
+2026-12-15 09:25:20 null_n800_k10 rep 75 ok in 15.7 min
+2026-12-15 09:26:26 unbalanced_n800_k10 rep 75 ok in 16.1 min
+Error in serialize(data, node$con) : ignoring SIGPIPE signal
+Calls: <Anonymous> ... doTryCatch -> sendData -> sendData.SOCKnode -> serialize
+In addition: There were 50 or more warnings (use warnings() to see the first 50)
+Execution halted
+2026-12-15 09:27:47 null_n400_k10 rep 77 ok in 3.1 min
+Error in serialize(data, node$con) : ignoring SIGPIPE signal
+Calls: <Anonymous> ... doTryCatch -> sendData -> sendData.SOCKnode -> serialize
+In addition: There were 50 or more warnings (use warnings() to see the first 50)
+Execution halted
+2026-12-15 09:27:55 balanced_n800_k10 rep 75 ok in 17.4 min
+Error in serialize(data, node$con) : ignoring SIGPIPE signal
+Calls: <Anonymous> ... doTryCatch -> sendData -> sendData.SOCKnode -> serialize
+In addition: There were 50 or more warnings (use warnings() to see the first 50)
+Execution halted
+2026-12-15 09:28:47 unbalanced_n400_k10 rep 77 ok in 3.4 min
+Error in serialize(data, node$con) : ignoring SIGPIPE signal
+Calls: <Anonymous> ... doTryCatch -> sendData -> sendData.SOCKnode -> serialize
+In addition: There were 50 or more warnings (use warnings() to see the first 50)
+Execution halted
+2026-12-15 21:48:43 starting 1200 datasets (2 fits each) on 4 workers
+starting worker pid=14534 on localhost:11380 at 21:48:44.114
+starting worker pid=14533 on localhost:11380 at 21:48:44.114
+starting worker pid=14532 on localhost:11380 at 21:48:44.114
+starting worker pid=14531 on localhost:11380 at 21:48:44.114
+[[1]]
+NULL
+
+[[2]]
+NULL
+
+[[3]]
+NULL
+
+[[4]]
+NULL
+
+2026-12-15 21:48:45 2026-12-15 21:48:45 2026-12-15 21:48:45 unbalanced_n400_k6 rep null_n800_k6 rep2026-12-15 21:48:45 null_n400_k6 rep  11 ok1 ok in ok inbalanced_n400_k6  rep 1 0  in ok in 0  min
+0 min
+min
+0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 1 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 1 ok in 2026-12-15 21:48:45 null_n400_k10 rep 1 ok in 0 min
+0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 1 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 1 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 1 ok 2026-12-15 21:48:45 unbalanced_n800_k10in 0 min
+ rep 1 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 1 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 2 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 2 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 2 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 2 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 2 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 2 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 2 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 2 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 2 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 2 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 2 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 2 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 3 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 3 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 3 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 3 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 3 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 3 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 3 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 3 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 3 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 3 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 3 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 3 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 4 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 4 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 4 ok in 0 2026-12-15 21:48:452026-12-15 21:48:45 min
+unbalanced_n800_k6 rep  null_n800_k6 rep 4 4 ok ok in in 0 min
+0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 4 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 4 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 4 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k102026-12-15 21:48:45 balanced_n800_k10 rep2026-12-15 21:48:45 null_n800_k10   reprep2026-12-15 21:48:45 4   ok in4unbalanced_n800_k10 rep 4 ok ok 4 okin 0  in 0 min
+ in  min
+00 min
+ min
+2026-12-15 21:48:45 null_n400_k6 rep 5 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 5 ok in2026-12-15 21:48:45 balanced_n400_k6  rep 0 min
+5 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 5 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 5 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 5 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 5 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 5 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 5 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 5 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 5 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 5 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 6 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 6 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 6 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 6 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 6 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 6 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 6 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 6 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 6 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 6 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 6 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 6 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 7 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 7 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 7 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 7 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 7 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 7 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 7 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 7 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 7 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 7 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 7 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 7 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 8 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 8 ok in2026-12-15 21:48:45 unbalanced_n400_k6  0 min
+rep 8 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 8 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 8 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 8 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 8 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 8 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 8 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 8 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 8 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 8 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 9 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 9 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 9 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 9 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 9 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 9 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 9 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 9 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 9 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 9 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 9 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 9 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 10 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 10 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 10 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 10 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 10 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 10 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 10 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 10 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 10 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 10 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 10 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 10 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 11 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 11 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 11 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 11 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 11 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 11 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 11 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 11 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 11 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 11 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 11 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 11 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 12 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 12 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 12 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 12 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 12 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 12 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 12 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 12 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 12 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 12 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 12 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 12 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 13 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 13 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 13 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 13 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 13 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 13 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 13 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 13 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 13 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 13 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 13 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 13 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 14 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 14 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 14 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 14 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 14 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 14 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 14 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 14 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 14 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 14 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 14 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 14 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 15 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 15 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 15 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 15 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 15 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 15 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 15 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 15 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 15 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 15 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 15 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 15 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 16 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 16 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 16 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 16 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 16 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 16 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 16 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 16 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 16 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 16 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 16 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 16 ok in 0 min
+2026-12-15 21:48:45 2026-12-15 21:48:45 null_n400_k6 rep 17 ok in unbalanced_n400_k6 rep0 min
+ 17 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 17 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 17 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 17 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 17 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 17 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 17 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 17 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 17 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 17 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 17 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 18 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 18 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 18 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 18 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 18 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 18 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 18 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 18 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 18 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 18 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 18 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 18 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 19 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 19 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 19 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 19 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 19 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 19 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 19 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 19 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 19 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 19 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 19 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 19 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 20 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 20 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 20 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 20 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 20 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 20 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 20 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 20 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 20 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 20 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 20 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 20 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 21 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 21 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 21 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 21 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 21 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 21 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 21 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 21 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 21 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 21 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 21 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 21 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 22 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 22 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 22 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 22 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 22 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 22 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 22 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 22 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 22 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 22 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 22 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 22 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 23 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 23 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 23 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 23 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 23 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 23 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 23 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 23 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 23 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 23 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 23 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 23 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 24 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 24 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 24 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 24 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 24 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 24 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 24 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 24 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 24 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 24 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 24 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 24 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 25 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 25 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 25 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 25 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 25 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 25 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 25 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 25 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 25 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 25 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 25 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 25 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 26 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 26 ok in2026-12-15 21:48:45  0 min
+balanced_n400_k6 rep 26 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 26 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 26 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 26 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 26 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 26 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 26 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 26 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 26 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 26 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 27 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 27 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 27 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 27 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 27 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 27 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 27 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 27 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 27 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 27 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 27 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 27 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 28 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 28 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 28 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 28 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 28 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 28 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 28 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 28 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 28 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 28 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 28 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 28 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 29 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 29 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 29 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 29 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 29 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 29 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 29 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 29 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 29 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 29 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 29 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 29 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 30 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 30 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 30 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 30 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 30 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 30 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 30 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 30 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 30 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 30 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 30 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 30 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 31 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 31 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 31 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 31 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 31 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 31 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 31 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 31 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 31 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 31 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 31 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 31 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 32 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 32 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 32 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 32 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 32 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 32 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 32 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 32 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 32 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 32 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 32 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 32 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 33 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 33 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 33 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 33 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 33 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 33 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 33 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 33 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 33 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 33 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 33 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 2026-12-15 21:48:45 rep 34 balanced_n800_k10 rep ok in 0 min
+33 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 34 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 34 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 34 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 34 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 34 ok in2026-12-15 21:48:45 null_n400_k10 rep 0 min
+ 34 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 34 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 34 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 34 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 34 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 34 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 35 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 35 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 35 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 35 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 35 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 35 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 35 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 35 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 35 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 35 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 35 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 35 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 36 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 36 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 36 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 36 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 36 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 36 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 36 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 36 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 36 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 36 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 36 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 36 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 37 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 37 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 37 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 37 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 37 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 37 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 2026-12-15 21:48:45 unbalanced_n400_k10 37 ok inrep 37 2026-12-15 21:48:45 balanced_n400_k10 rep 0 37 ok  ok in 0 min
+in 0 min
+min
+2026-12-15 21:48:45 null_n800_k10 rep 37 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 37 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 37 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 38 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 38 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 38 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 38 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 38 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 38 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 38 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 38 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 38 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 38 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 38 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 38 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 39 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 39 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 39 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 39 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 39 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 39 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 39 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 39 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 39 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 39 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 39 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 39 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 40 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 40 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 40 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 40 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 40 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 40 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 40 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 40 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 40 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 40 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 40 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 40 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 41 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 41 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 41 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 41 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 41 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 41 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 41 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 41 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 41 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 41 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 41 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 41 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 42 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 42 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 42 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 42 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 42 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 42 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 42 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 42 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 42 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 42 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 42 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 42 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 43 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 43 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 43 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 43 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 43 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 43 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 43 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 43 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k102026-12-15 21:48:45 null_n800_k10  rep rep 43 ok in 43 ok in 0 0 min
+min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 43 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 43 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 44 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 44 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 44 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 44 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 44 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 44 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 44 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 44 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 2026-12-15 21:48:45 null_n800_k10 rep 44 ok44 ok in 0  in 0 min
+min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 44 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 44 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 45 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 45 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 45 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 45 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 45 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 45 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 45 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 45 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 45 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 45 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 45 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 45 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 46 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 46 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 46 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 46 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 46 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 46 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 46 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 46 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 46 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 46 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 46 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 46 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 47 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 47 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 47 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 47 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 47 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 47 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 47 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 47 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 47 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 47 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 47 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 47 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 48 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 48 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 48 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 48 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 48 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 48 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 48 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 48 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 48 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 48 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 48 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 48 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 49 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 49 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 49 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 49 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 49 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 49 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 49 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 49 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 49 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 49 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 49 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 49 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 50 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 50 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 50 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 50 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 50 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 50 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 50 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 50 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 50 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 50 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 50 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 50 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 51 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 51 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 51 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 51 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 51 ok in 0 2026-12-15 21:48:45 balanced_n800_k6 rep 51 ok in 0 min
+min
+2026-12-15 21:48:45 null_n400_k10 rep 51 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 51 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 51 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 51 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 51 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 51 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 52 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 52 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 52 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 52 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 52 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 52 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 52 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 52 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 52 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 52 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 52 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 52 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 53 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 53 ok 2026-12-15 21:48:45 balanced_n400_k6 rep 53 ok inin 0  0 min
+min
+2026-12-15 21:48:45 null_n800_k6 rep 53 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 53 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 53 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 53 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 53 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 53 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 53 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 53 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 53 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 54 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 54 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 54 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 54 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 54 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 54 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 54 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 54 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 54 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 54 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 54 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 54 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 55 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 55 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 55 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 55 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 55 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 55 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 55 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 55 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 55 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 55 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 55 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 55 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 56 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 56 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 56 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 56 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 56 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 56 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 56 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 56 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 56 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 56 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 56 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 56 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 57 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 57 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 57 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 57 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 57 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 57 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 57 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 57 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 57 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 57 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 57 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 57 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 58 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 58 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 58 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 58 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 58 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 58 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 58 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 58 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 58 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 58 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 58 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 58 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 59 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 59 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 59 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 59 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 59 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 59 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 59 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 59 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 59 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 59 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 59 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 59 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 60 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 60 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 60 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 60 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 60 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 60 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 60 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 60 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 60 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 60 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 60 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 60 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 61 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 61 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 61 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 61 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 61 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 61 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 61 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 61 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 61 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 61 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 61 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 61 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 62 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 62 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 62 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 62 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 62 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 62 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 62 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 62 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 62 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 62 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 62 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 62 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 63 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 63 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 63 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 63 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 63 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 63 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 63 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 63 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 63 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 63 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 63 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 63 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 64 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 64 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 64 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 64 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 64 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 64 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 64 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 64 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 64 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 64 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 64 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 64 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 65 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 65 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 65 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 65 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 65 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 65 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 65 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 65 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 65 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 65 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 65 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 65 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 66 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 66 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 66 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 66 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 66 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 66 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 66 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 66 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 66 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 66 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 67 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 67 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 67 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 67 ok 2026-12-15 21:48:45 unbalanced_n800_k6 repin  67 ok in0 min
+ 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 66 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 67 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 67 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 67 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 67 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 67 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 67 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 67 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 66 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 68 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 68 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 68 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 68 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 68 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 68 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 68 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 68 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 68 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 68 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 68 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 68 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 69 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 69 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 69 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 69 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 69 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 69 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 69 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 69 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 69 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 69 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 69 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 69 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 70 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 70 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 70 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 70 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 70 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 70 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 70 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 70 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 70 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 70 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 70 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 70 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 71 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 71 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 71 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 71 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 71 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 71 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 71 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 71 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 71 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 71 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 71 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 71 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 72 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 72 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 72 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 72 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 72 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 72 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 72 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 72 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 72 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 72 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 72 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 72 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 73 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 73 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 73 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 73 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 73 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 73 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 73 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 73 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 73 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 73 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 73 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 73 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 74 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 74 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 74 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 74 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 74 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 74 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 74 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 74 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 74 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 2026-12-15 21:48:45 74 unbalanced_n800_k10 rep ok in 74 ok in 0 min
+0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 74 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 75 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 75 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 75 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 75 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 75 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 75 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 75 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 75 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 75 ok in 0 min
+2026-12-15 21:48:45 null_n800_k10 rep 75 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k10 rep 75 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k10 rep 75 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 76 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 76 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 76 ok in 0 min
+2026-12-15 21:48:45 null_n800_k6 rep 76 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n800_k6 rep 76 ok in 0 min
+2026-12-15 21:48:45 balanced_n800_k6 rep 76 ok in 0 min
+2026-12-15 21:48:45 null_n400_k10 rep 76 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k10 rep 76 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k10 rep 76 ok in 0 min
+2026-12-15 21:48:45 null_n400_k6 rep 77 ok in 0 min
+2026-12-15 21:48:45 unbalanced_n400_k6 rep 77 ok in 0 min
+2026-12-15 21:48:45 balanced_n400_k6 rep 77 ok in 0 min
+2026-12-15 21:53:11 null_n800_k6 rep 77 ok in 4.4 min
+2026-12-15 21:57:51 unbalanced_n800_k6 rep 77 ok in 4.7 min
+2026-12-15 22:00:42 unbalanced_n800_k10 rep 76 ok in 11.9 min
+2026-12-15 22:00:42 null_n400_k10 rep 77 ok in 0 min
+2026-12-15 22:00:42 unbalanced_n400_k10 rep 77 ok in 0 min
+2026-12-15 22:00:54 null_n800_k10 rep 76 ok in 12.1 min
+2026-12-15 22:00:58 balanced_n800_k10 rep 76 ok in 12.2 min
+2026-12-15 22:02:50 balanced_n800_k6 rep 77 ok in 5 min
+2026-12-15 22:03:25 balanced_n400_k10 rep 77 ok in 2.7 min
+2026-12-15 22:04:57 null_n400_k6 rep 78 ok in 1.5 min
+2026-12-15 22:06:29 unbalanced_n400_k6 rep 78 ok in 1.5 min
+2026-12-15 22:08:04 balanced_n400_k6 rep 78 ok in 1.6 min
+2026-12-15 22:12:05 null_n800_k6 rep 78 ok in 4 min
+2026-12-15 22:12:27 null_n800_k10 rep 77 ok in 11.5 min
+2026-12-15 22:12:48 unbalanced_n800_k10 rep 77 ok in 11.8 min
+2026-12-15 22:15:02 balanced_n800_k10 rep 77 ok in 12.2 min
+2026-12-15 22:15:59 null_n400_k10 rep 78 ok in 3.2 min
+2026-12-15 22:18:02 unbalanced_n800_k6 rep 78 ok in 6 min
+2026-12-15 22:18:05 unbalanced_n400_k10 rep 78 ok in 3.1 min
+2026-12-15 22:19:04 balanced_n400_k10 rep 78 ok in 3.1 min
+2026-12-15 22:19:05 balanced_n800_k6 rep 78 ok in 6.6 min
+2026-12-15 22:20:40 null_n400_k6 rep 79 ok in 1.6 min
+2026-12-15 22:22:09 unbalanced_n400_k6 rep 79 ok in 1.5 min
+2026-12-15 22:23:53 balanced_n400_k6 rep 79 ok in 1.7 min
+2026-12-15 22:27:53 null_n800_k6 rep 79 ok in 4 min
+2026-12-15 22:29:07 null_n800_k10 rep 78 ok in 11.1 min
+2026-12-15 22:29:26 unbalanced_n800_k10 rep 78 ok in 11.4 min
+2026-12-15 22:30:48 balanced_n800_k10 rep 78 ok in 11.7 min
+2026-12-15 22:32:45 null_n400_k10 rep 79 ok in 3.3 min
+2026-12-15 22:33:58 unbalanced_n800_k6 rep 79 ok in 6.1 min
+2026-12-15 22:34:03 unbalanced_n400_k10 rep 79 ok in 3.3 min
+2026-12-15 22:35:49 balanced_n400_k10 rep 79 ok in 3.1 min
+2026-12-15 22:36:07 balanced_n800_k6 rep 79 ok in 7 min
+2026-12-15 22:37:34 null_n400_k6 rep 80 ok in 1.5 min
+2026-12-15 22:39:04 unbalanced_n400_k6 rep 80 ok in 1.5 min
+2026-12-15 22:40:33 balanced_n400_k6 rep 80 ok in 1.5 min
+2026-12-15 22:44:30 null_n800_k6 rep 80 ok in 3.9 min
+2026-12-15 22:45:38 null_n800_k10 rep 79 ok in 11.7 min
+2026-12-15 22:45:51 unbalanced_n800_k10 rep 79 ok in 11.8 min
+2026-12-15 22:47:19 balanced_n800_k10 rep 79 ok in 11.5 min
+2026-12-15 22:48:59 null_n400_k10 rep 80 ok in 3.1 min
+2026-12-15 22:50:12 unbalanced_n800_k6 rep 80 ok in 5.7 min
+2026-12-15 22:50:32 unbalanced_n400_k10 rep 80 ok in 3.2 min
+2026-12-15 22:51:59 balanced_n400_k10 rep 80 ok in 3 min
+2026-12-15 22:52:47 balanced_n800_k6 rep 80 ok in 7.1 min
+2026-12-15 22:54:21 null_n400_k6 rep 81 ok in 1.6 min
+2026-12-15 22:55:56 unbalanced_n400_k6 rep 81 ok in 1.6 min
+2026-12-15 22:57:43 balanced_n400_k6 rep 81 ok in 1.8 min
+2026-12-15 23:01:23 null_n800_k10 rep 80 ok in 11.2 min
+2026-12-15 23:01:54 null_n800_k6 rep 81 ok in 4.2 min
+2026-12-15 23:01:58 unbalanced_n800_k10 rep 80 ok in 11.4 min
+2026-12-15 23:03:41 balanced_n800_k10 rep 80 ok in 11.7 min
+2026-12-15 23:05:07 null_n400_k10 rep 81 ok in 3.2 min
+2026-12-15 23:06:57 unbalanced_n400_k10 rep 81 ok in 3.3 min
+2026-12-15 23:07:22 unbalanced_n800_k6 rep 81 ok in 6 min
+2026-12-15 23:08:20 balanced_n400_k10 rep 81 ok in 3.2 min
+2026-12-15 23:08:34 balanced_n800_k6 rep 81 ok in 6.7 min
+2026-12-15 23:10:04 null_n400_k6 rep 82 ok in 1.5 min
+2026-12-15 23:11:35 unbalanced_n400_k6 rep 82 ok in 1.5 min
+2026-12-15 23:13:27 balanced_n400_k6 rep 82 ok in 1.9 min
+2026-12-15 23:17:31 null_n800_k6 rep 82 ok in 4.1 min
+2026-12-15 23:18:12 null_n800_k10 rep 81 ok in 11.2 min
+2026-12-15 23:19:00 unbalanced_n800_k10 rep 81 ok in 11.6 min
+2026-12-15 23:20:33 balanced_n800_k10 rep 81 ok in 12.2 min
+2026-12-15 23:21:51 null_n400_k10 rep 82 ok in 2.8 min
+2026-12-15 23:23:27 unbalanced_n800_k6 rep 82 ok in 5.9 min
+2026-12-15 23:23:57 unbalanced_n400_k10 rep 82 ok in 3.4 min
+2026-12-15 23:24:54 balanced_n800_k6 rep 82 ok in 6.7 min
+2026-12-15 23:24:59 balanced_n400_k10 rep 82 ok in 3.1 min
+2026-12-15 23:26:26 null_n400_k6 rep 83 ok in 1.4 min
+2026-12-15 23:27:54 unbalanced_n400_k6 rep 83 ok in 1.5 min
+2026-12-15 23:29:29 balanced_n400_k6 rep 83 ok in 1.6 min
+2026-12-15 23:33:40 null_n800_k6 rep 83 ok in 4.2 min
+2026-12-15 23:34:51 null_n800_k10 rep 82 ok in 11.4 min
+2026-12-15 23:35:51 unbalanced_n800_k10 rep 82 ok in 11.9 min
+2026-12-15 23:36:47 balanced_n800_k10 rep 82 ok in 11.9 min
+2026-12-15 23:38:47 null_n400_k10 rep 83 ok in 2.9 min
+2026-12-15 23:39:17 unbalanced_n800_k6 rep 83 ok in 5.6 min
+2026-12-15 23:39:44 unbalanced_n400_k10 rep 83 ok in 3 min
+2026-12-15 23:41:31 balanced_n800_k6 rep 83 ok in 6.7 min
+2026-12-15 23:41:51 balanced_n400_k10 rep 83 ok in 3.1 min
+2026-12-15 23:43:18 null_n400_k6 rep 84 ok in 1.4 min
+2026-12-15 23:44:55 unbalanced_n400_k6 rep 84 ok in 1.6 min
+2026-12-15 23:46:39 balanced_n400_k6 rep 84 ok in 1.7 min
+2026-12-15 23:50:15 null_n800_k10 rep 83 ok in 11 min
+2026-12-15 23:50:39 null_n800_k6 rep 84 ok in 4 min
+2026-12-15 23:51:19 unbalanced_n800_k10 rep 83 ok in 11.6 min
+2026-12-15 23:54:17 null_n400_k10 rep 84 ok in 3 min
+2026-12-15 23:54:26 balanced_n800_k10 rep 83 ok in 12.9 min
+2026-12-15 23:56:40 unbalanced_n800_k6 rep 84 ok in 6.4 min
+2026-12-15 23:57:39 unbalanced_n400_k10 rep 84 ok in 3.4 min
+2026-12-15 23:57:42 balanced_n800_k6 rep 84 ok in 7 min
+2026-12-15 23:58:11 balanced_n400_k10 rep 84 ok in 3.7 min
+2026-12-15 23:59:43 null_n400_k6 rep 85 ok in 1.5 min
+2026-12-16 00:01:14 unbalanced_n400_k6 rep 85 ok in 1.5 min
+2026-12-16 00:02:59 balanced_n400_k6 rep 85 ok in 1.7 min
+2026-12-16 00:07:04 null_n800_k6 rep 85 ok in 4.1 min
+2026-12-16 00:08:03 null_n800_k10 rep 84 ok in 11.4 min
+2026-12-16 00:09:22 balanced_n800_k10 rep 84 ok in 11.7 min
+2026-12-16 00:09:35 unbalanced_n800_k10 rep 84 ok in 11.9 min
+2026-12-16 00:12:44 null_n400_k10 rep 85 ok in 3.4 min
+2026-12-16 00:12:55 unbalanced_n400_k10 rep 85 ok in 3.3 min
+2026-12-16 00:13:47 unbalanced_n800_k6 rep 85 ok in 6.7 min
+2026-12-16 00:14:38 balanced_n800_k6 rep 85 ok in 6.6 min
+2026-12-16 00:15:41 balanced_n400_k10 rep 85 ok in 3 min
+2026-12-16 00:17:06 null_n400_k6 rep 86 ok in 1.4 min
+2026-12-16 00:18:42 unbalanced_n400_k6 rep 86 ok in 1.6 min
+2026-12-16 00:20:12 balanced_n400_k6 rep 86 ok in 1.5 min
+2026-12-16 00:24:13 null_n800_k10 rep 85 ok in 11.3 min
+2026-12-16 00:24:18 null_n800_k6 rep 86 ok in 4.1 min
+2026-12-16 00:25:08 unbalanced_n800_k10 rep 85 ok in 11.4 min
+2026-12-16 00:26:41 balanced_n800_k10 rep 85 ok in 12 min
+2026-12-16 00:28:20 null_n400_k10 rep 86 ok in 3.2 min
+2026-12-16 00:29:39 unbalanced_n400_k10 rep 86 ok in 3 min
+2026-12-16 00:30:43 balanced_n800_k6 rep 86 ok in 6.4 min
+2026-12-16 00:30:57 unbalanced_n800_k6 rep 86 ok in 6.7 min
+2026-12-16 00:31:26 balanced_n400_k10 rep 86 ok in 3.1 min
+2026-12-16 00:33:02 null_n400_k6 rep 87 ok in 1.6 min
+2026-12-16 00:34:26 unbalanced_n400_k6 rep 87 ok in 1.4 min
+2026-12-16 00:36:12 balanced_n400_k6 rep 87 ok in 1.8 min
+2026-12-16 00:40:16 null_n800_k6 rep 87 ok in 4.1 min
+2026-12-16 00:40:43 null_n800_k10 rep 86 ok in 11.1 min
+2026-12-16 00:42:11 unbalanced_n800_k10 rep 86 ok in 11.5 min
+2026-12-16 00:42:23 balanced_n800_k10 rep 86 ok in 11.4 min
+2026-12-16 00:45:16 null_n400_k10 rep 87 ok in 3.1 min
+2026-12-16 00:45:18 unbalanced_n400_k10 rep 87 ok in 2.9 min
+2026-12-16 00:46:25 unbalanced_n800_k6 rep 87 ok in 6.1 min
+2026-12-16 00:47:00 balanced_n800_k6 rep 87 ok in 6.3 min
+2026-12-16 00:48:06 balanced_n400_k10 rep 87 ok in 2.8 min
+2026-12-16 00:49:40 null_n400_k6 rep 88 ok in 1.6 min
+2026-12-16 00:51:03 unbalanced_n400_k6 rep 88 ok in 1.4 min
+2026-12-16 00:52:46 balanced_n400_k6 rep 88 ok in 1.7 min
+2026-12-16 00:56:47 null_n800_k6 rep 88 ok in 4 min
+2026-12-16 00:56:59 null_n800_k10 rep 87 ok in 11.7 min
+2026-12-16 00:57:50 unbalanced_n800_k10 rep 87 ok in 11.4 min
+2026-12-16 00:59:15 balanced_n800_k10 rep 87 ok in 12.2 min
+2026-12-16 01:00:51 null_n400_k10 rep 88 ok in 3 min
+2026-12-16 01:02:10 unbalanced_n400_k10 rep 88 ok in 2.9 min
+2026-12-16 01:02:23 unbalanced_n800_k6 rep 88 ok in 5.6 min
+2026-12-16 01:03:30 balanced_n800_k6 rep 88 ok in 6.5 min
+2026-12-16 01:03:56 balanced_n400_k10 rep 88 ok in 3.1 min
+2026-12-16 01:05:25 null_n400_k6 rep 89 ok in 1.5 min
+2026-12-16 01:06:50 unbalanced_n400_k6 rep 89 ok in 1.4 min
+2026-12-16 01:08:33 balanced_n400_k6 rep 89 ok in 1.7 min
+2026-12-16 01:12:38 null_n800_k6 rep 89 ok in 4.1 min
+2026-12-16 01:13:17 null_n800_k10 rep 88 ok in 11.1 min
+2026-12-16 01:14:06 unbalanced_n800_k10 rep 88 ok in 11.7 min
+2026-12-16 01:15:10 balanced_n800_k10 rep 88 ok in 11.7 min
+2026-12-16 01:17:17 null_n400_k10 rep 89 ok in 3.2 min
+2026-12-16 01:18:24 unbalanced_n400_k10 rep 89 ok in 3.2 min
+2026-12-16 01:18:49 unbalanced_n800_k6 rep 89 ok in 6.2 min
+2026-12-16 01:19:53 balanced_n800_k6 rep 89 ok in 6.6 min
+2026-12-16 01:20:04 balanced_n400_k10 rep 89 ok in 2.8 min
+2026-12-16 01:21:34 null_n400_k6 rep 90 ok in 1.5 min
+2026-12-16 01:23:04 unbalanced_n400_k6 rep 90 ok in 1.5 min
+2026-12-16 01:24:43 balanced_n400_k6 rep 90 ok in 1.6 min
+2026-12-16 01:28:36 null_n800_k6 rep 90 ok in 3.9 min
+2026-12-16 01:29:56 unbalanced_n800_k10 rep 89 ok in 11.1 min
+2026-12-16 01:29:57 null_n800_k10 rep 89 ok in 11.5 min
+2026-12-16 01:31:36 balanced_n800_k10 rep 89 ok in 11.7 min
+2026-12-16 01:33:11 null_n400_k10 rep 90 ok in 3.2 min
+2026-12-16 01:34:11 unbalanced_n800_k6 rep 90 ok in 5.6 min
+2026-12-16 01:34:44 unbalanced_n400_k10 rep 90 ok in 3.1 min
+2026-12-16 01:36:12 balanced_n400_k10 rep 90 ok in 3 min
+2026-12-16 01:36:31 balanced_n800_k6 rep 90 ok in 6.6 min
+2026-12-16 01:38:01 null_n400_k6 rep 91 ok in 1.5 min
+2026-12-16 01:39:28 unbalanced_n400_k6 rep 91 ok in 1.4 min
+2026-12-16 01:41:12 balanced_n400_k6 rep 91 ok in 1.7 min
+2026-12-16 01:45:18 null_n800_k6 rep 91 ok in 4.1 min
+2026-12-16 01:45:48 null_n800_k10 rep 90 ok in 11.6 min
+2026-12-16 01:45:55 unbalanced_n800_k10 rep 90 ok in 11.2 min
+2026-12-16 01:47:13 balanced_n800_k10 rep 90 ok in 11 min
+2026-12-16 01:49:11 null_n400_k10 rep 91 ok in 3.3 min
+2026-12-16 01:50:28 unbalanced_n400_k10 rep 91 ok in 3.2 min
+2026-12-16 01:51:13 unbalanced_n800_k6 rep 91 ok in 5.9 min
+2026-12-16 01:52:12 balanced_n400_k10 rep 91 ok in 3 min
+2026-12-16 01:52:29 balanced_n800_k6 rep 91 ok in 6.7 min
+2026-12-16 01:53:57 null_n400_k6 rep 92 ok in 1.5 min
+2026-12-16 01:55:22 unbalanced_n400_k6 rep 92 ok in 1.4 min
+2026-12-16 01:56:50 balanced_n400_k6 rep 92 ok in 1.5 min
+2026-12-16 02:00:52 null_n800_k6 rep 92 ok in 4 min
+2026-12-16 02:01:53 null_n800_k10 rep 91 ok in 11.4 min
+2026-12-16 02:02:46 unbalanced_n800_k10 rep 91 ok in 11.6 min
+2026-12-16 02:03:40 balanced_n800_k10 rep 91 ok in 11.5 min
+2026-12-16 02:05:55 null_n400_k10 rep 92 ok in 3.2 min
+2026-12-16 02:06:09 unbalanced_n800_k6 rep 92 ok in 5.3 min
+2026-12-16 02:06:53 unbalanced_n400_k10 rep 92 ok in 3.2 min
+2026-12-16 02:08:07 balanced_n800_k6 rep 92 ok in 6.2 min
+2026-12-16 02:08:47 balanced_n400_k10 rep 92 ok in 2.9 min
+2026-12-16 02:10:15 null_n400_k6 rep 93 ok in 1.5 min
+2026-12-16 02:12:04 unbalanced_n400_k6 rep 93 ok in 1.8 min
+2026-12-16 02:13:44 balanced_n400_k6 rep 93 ok in 1.7 min
+2026-12-16 02:17:19 null_n800_k10 rep 92 ok in 11.2 min
+2026-12-16 02:17:44 null_n800_k6 rep 93 ok in 4 min
+2026-12-16 02:18:01 unbalanced_n800_k10 rep 92 ok in 11.1 min
+2026-12-16 02:19:54 balanced_n800_k10 rep 92 ok in 11.8 min
+2026-12-16 02:21:07 null_n400_k10 rep 93 ok in 3.1 min
+2026-12-16 02:22:50 unbalanced_n400_k10 rep 93 ok in 2.9 min
+2026-12-16 02:23:43 unbalanced_n800_k6 rep 93 ok in 6.4 min
+2026-12-16 02:24:07 balanced_n400_k10 rep 93 ok in 3 min
+2026-12-16 02:24:36 balanced_n800_k6 rep 93 ok in 6.9 min
+2026-12-16 02:26:06 null_n400_k6 rep 94 ok in 1.5 min
+2026-12-16 02:27:33 unbalanced_n400_k6 rep 94 ok in 1.4 min
+2026-12-16 02:29:18 balanced_n400_k6 rep 94 ok in 1.8 min
+2026-12-16 02:33:21 null_n800_k6 rep 94 ok in 4 min
+2026-12-16 02:34:10 null_n800_k10 rep 93 ok in 11.3 min
+2026-12-16 02:35:17 balanced_n800_k10 rep 93 ok in 11.2 min
+2026-12-16 02:35:31 unbalanced_n800_k10 rep 93 ok in 11.8 min
+2026-12-16 02:38:37 null_n400_k10 rep 94 ok in 3.3 min
+2026-12-16 02:39:02 unbalanced_n400_k10 rep 94 ok in 3.5 min
+2026-12-16 02:39:10 unbalanced_n800_k6 rep 94 ok in 5.8 min
+2026-12-16 02:40:15 balanced_n800_k6 rep 94 ok in 6.1 min
+2026-12-16 02:41:36 balanced_n400_k10 rep 94 ok in 3 min
+2026-12-16 02:43:07 null_n400_k6 rep 95 ok in 1.5 min
+2026-12-16 02:44:41 unbalanced_n400_k6 rep 95 ok in 1.6 min
+2026-12-16 02:46:27 balanced_n400_k6 rep 95 ok in 1.8 min
+2026-12-16 02:50:26 null_n800_k6 rep 95 ok in 4 min
+2026-12-16 02:50:49 null_n800_k10 rep 94 ok in 11.8 min
+2026-12-16 02:51:02 unbalanced_n800_k10 rep 94 ok in 11.9 min
+2026-12-16 02:52:03 balanced_n800_k10 rep 94 ok in 11.8 min
+2026-12-16 02:54:09 null_n400_k10 rep 95 ok in 3.1 min
+2026-12-16 02:55:18 unbalanced_n400_k10 rep 95 ok in 3.3 min
+2026-12-16 02:56:47 unbalanced_n800_k6 rep 95 ok in 6.3 min
+2026-12-16 02:57:05 balanced_n400_k10 rep 95 ok in 2.9 min
+2026-12-16 02:57:35 balanced_n800_k6 rep 95 ok in 6.8 min
+2026-12-16 02:59:06 null_n400_k6 rep 96 ok in 1.5 min
+2026-12-16 03:00:37 unbalanced_n400_k6 rep 96 ok in 1.5 min
+2026-12-16 03:02:25 balanced_n400_k6 rep 96 ok in 1.8 min
+2026-12-16 03:06:27 null_n800_k6 rep 96 ok in 4 min
+2026-12-16 03:07:38 null_n800_k10 rep 95 ok in 12.3 min
+2026-12-16 03:08:12 unbalanced_n800_k10 rep 95 ok in 11.4 min
+2026-12-16 03:09:03 balanced_n800_k10 rep 95 ok in 12 min
+2026-12-16 03:11:36 null_n400_k10 rep 96 ok in 3.4 min
+2026-12-16 03:12:16 unbalanced_n400_k10 rep 96 ok in 3.2 min
+2026-12-16 03:12:51 unbalanced_n800_k6 rep 96 ok in 6.4 min
+2026-12-16 03:14:35 balanced_n400_k10 rep 96 ok in 3 min
+2026-12-16 03:14:35 balanced_n800_k6 rep 96 ok in 7 min
+2026-12-16 03:16:02 null_n400_k6 rep 97 ok in 1.4 min
+2026-12-16 03:17:38 unbalanced_n400_k6 rep 97 ok in 1.6 min
+2026-12-16 03:19:22 balanced_n400_k6 rep 97 ok in 1.7 min
+2026-12-16 03:23:27 null_n800_k6 rep 97 ok in 4.1 min
+2026-12-16 03:23:27 null_n800_k10 rep 96 ok in 11.2 min
+2026-12-16 03:24:38 unbalanced_n800_k10 rep 96 ok in 11.8 min
+2026-12-16 03:25:41 balanced_n800_k10 rep 96 ok in 11.1 min
+2026-12-16 03:27:55 null_n400_k10 rep 97 ok in 3.3 min
+2026-12-16 03:29:18 unbalanced_n400_k10 rep 97 ok in 3.6 min
+2026-12-16 03:30:17 unbalanced_n800_k6 rep 97 ok in 6.8 min
+2026-12-16 03:30:21 balanced_n800_k6 rep 97 ok in 6.9 min
+2026-12-16 03:30:51 balanced_n400_k10 rep 97 ok in 2.9 min
+2026-12-16 03:32:14 null_n400_k6 rep 98 ok in 1.4 min
+2026-12-16 03:33:44 unbalanced_n400_k6 rep 98 ok in 1.5 min
+2026-12-16 03:35:22 balanced_n400_k6 rep 98 ok in 1.6 min
+2026-12-16 03:39:29 null_n800_k6 rep 98 ok in 4.1 min
+2026-12-16 03:40:05 null_n800_k10 rep 97 ok in 10.8 min
+2026-12-16 03:41:54 unbalanced_n800_k10 rep 97 ok in 11.6 min
+2026-12-16 03:41:58 balanced_n800_k10 rep 97 ok in 11.6 min
+2026-12-16 03:45:05 null_n400_k10 rep 98 ok in 3.2 min
+2026-12-16 03:45:08 unbalanced_n400_k10 rep 98 ok in 3.2 min
+2026-12-16 03:45:50 unbalanced_n800_k6 rep 98 ok in 6.3 min
+2026-12-16 03:46:28 balanced_n800_k6 rep 98 ok in 6.4 min
+2026-12-16 03:47:48 balanced_n400_k10 rep 98 ok in 2.7 min
+2026-12-16 03:49:22 null_n400_k6 rep 99 ok in 1.6 min
+2026-12-16 03:50:53 unbalanced_n400_k6 rep 99 ok in 1.5 min
+2026-12-16 03:52:34 balanced_n400_k6 rep 99 ok in 1.7 min
+2026-12-16 03:56:36 null_n800_k6 rep 99 ok in 4 min
+2026-12-16 03:56:45 null_n800_k10 rep 98 ok in 11.6 min
+2026-12-16 03:57:25 unbalanced_n800_k10 rep 98 ok in 11.6 min
+2026-12-16 03:58:08 balanced_n800_k10 rep 98 ok in 11.7 min
+2026-12-16 04:00:51 null_n400_k10 rep 99 ok in 3.4 min
+2026-12-16 04:01:14 unbalanced_n400_k10 rep 99 ok in 3.1 min
+2026-12-16 04:02:28 unbalanced_n800_k6 rep 99 ok in 5.9 min
+2026-12-16 04:03:38 balanced_n800_k6 rep 99 ok in 6.9 min
+2026-12-16 04:03:57 balanced_n400_k10 rep 99 ok in 3.1 min
+2026-12-16 04:05:22 null_n400_k6 rep 100 ok in 1.4 min
+2026-12-16 04:06:58 unbalanced_n400_k6 rep 100 ok in 1.6 min
+2026-12-16 04:08:48 balanced_n400_k6 rep 100 ok in 1.8 min
+2026-12-16 04:12:35 null_n800_k10 rep 99 ok in 11.3 min
+2026-12-16 04:13:04 null_n800_k6 rep 100 ok in 4.3 min
+2026-12-16 04:13:39 unbalanced_n800_k10 rep 99 ok in 11.2 min
+2026-12-16 04:15:24 balanced_n800_k10 rep 99 ok in 11.8 min
+2026-12-16 04:16:58 null_n400_k10 rep 100 ok in 3.3 min
+2026-12-16 04:18:34 unbalanced_n400_k10 rep 100 ok in 3.2 min
+2026-12-16 04:18:38 unbalanced_n800_k6 rep 100 ok in 6.1 min
+2026-12-16 04:19:39 balanced_n800_k6 rep 100 ok in 6.6 min
+2026-12-16 04:20:01 balanced_n400_k10 rep 100 ok in 3.1 min
+2026-12-16 04:28:22 null_n800_k10 rep 100 ok in 9.8 min
+2026-12-16 04:28:53 unbalanced_n800_k10 rep 100 ok in 10.2 min
+2026-12-16 04:29:08 balanced_n800_k10 rep 100 ok in 9.5 min
+There were 50 or more warnings (use warnings() to see the first 50)
+There were 50 or more warnings (use warnings() to see the first 50)
+There were 50 or more warnings (use warnings() to see the first 50)
+There were 50 or more warnings (use warnings() to see the first 50)
+2026-12-16 04:29:08 finished. 1200 ok, 0 errors
+saved 1200 replications
