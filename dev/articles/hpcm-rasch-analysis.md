@@ -753,16 +753,26 @@ puts all items in one panel per event. The predictions are leave-one-out
 ``` r
 
 plot_calibration(fit_pcm, by = "pooled", ndraws_use = 500, ncol = 3)
-#> Error in `plot_calibration()`:
-#> ! could not find function "plot_calibration"
+#> 66 of 9000 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".
 ```
+
+![\*\*Figure 11.\*\* \*PAV-adjusted calibration, partial credit model,
+all items pooled\*](figures/hpcm-calibration-pcm-1.png)
+
+**Figure 11.** *PAV-adjusted calibration, partial credit model, all
+items pooled*
 
 ``` r
 
 plot_calibration_hpcm(fit_hpcm, by = "pooled", ndraws_use = 500, ncol = 3)
-#> Error in `plot_calibration_hpcm()`:
-#> ! could not find function "plot_calibration_hpcm"
+#> 100 of 9000 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".
 ```
+
+![\*\*Figure 12.\*\* \*PAV-adjusted calibration, hurdle partial credit
+model, all items pooled\*](figures/hpcm-calibration-hpcm-1.png)
+
+**Figure 12.** *PAV-adjusted calibration, hurdle partial credit model,
+all items pooled*
 
 The PCM’s curve for the highest event is below the diagonal at high
 predictions: the PCM predicts the highest category too often for persons

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9002</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9003</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -889,12 +889,22 @@ one panel per event. The predictions are leave-one-out (LOO)
 predictions, the default.</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_calibration.html">plot_calibration</a></span><span class="op">(</span><span class="va">fit_pcm</span>, by <span class="op">=</span> <span class="st">"pooled"</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Error in `plot_calibration()`:</span></span>
-<span><span class="co">#&gt; ! could not find function "plot_calibration"</span></span></code></pre></div>
+<span><span class="co">#&gt; 66 of 9000 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/hpcm-calibration-pcm-1.png" alt="**Figure 11.** *PAV-adjusted calibration, partial credit model, all items pooled*" width="100%"><p class="caption">
+<strong>Figure 11.</strong> <em>PAV-adjusted calibration, partial credit
+model, all items pooled</em>
+</p>
+</div>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_calibration_hpcm.html">plot_calibration_hpcm</a></span><span class="op">(</span><span class="va">fit_hpcm</span>, by <span class="op">=</span> <span class="st">"pooled"</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Error in `plot_calibration_hpcm()`:</span></span>
-<span><span class="co">#&gt; ! could not find function "plot_calibration_hpcm"</span></span></code></pre></div>
+<span><span class="co">#&gt; 100 of 9000 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/hpcm-calibration-hpcm-1.png" alt="**Figure 12.** *PAV-adjusted calibration, hurdle partial credit model, all items pooled*" width="100%"><p class="caption">
+<strong>Figure 12.</strong> <em>PAV-adjusted calibration, hurdle partial
+credit model, all items pooled</em>
+</p>
+</div>
 <p>The PCM’s curve for the highest event is below the diagonal at high
 predictions: the PCM predicts the highest category too often for persons
 it places high. Its curve for the lowest event, any symptom reported, is

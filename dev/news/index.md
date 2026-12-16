@@ -1,17 +1,32 @@
 # Changelog
 
-## easyRaschBayes 0.4.0.9002
+## easyRaschBayes 0.4.0.9003
 
 ### New features
 
 - [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md):
-  new `anchor_items` argument defines DIF relative to the named items
-  instead of the mean of all items. It is applied to the posterior
-  draws, so the model is not refitted for it. For
-  `dif_type = "non-uniform"`, a new `spacing` element compares the
-  distances between adjacent thresholds across groups, which needs no
-  anchor. The summary gets an `anchor` column. Results with the default
-  anchor are unchanged.
+  new `anchor_items` argument defines DIF relative to the named items.
+  It is applied to the posterior draws, so the model is not refitted for
+  it. For `dif_type = "non-uniform"`, a new `spacing` element compares
+  the distances between adjacent thresholds across groups, which needs
+  no anchor. The summary gets an `anchor` column.
+
+- [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md):
+  new `anchor_criterion` table and `anchor_plot` showing the Gini
+  criterion (Strobl et al., 2021) at each item.
+
+- New
+  [`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_reanchor.md)
+  applies another anchor to a
+  [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md)
+  result without refitting, for example `anchor_items = c("q6", "q7")`.
+  [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md)
+  results get `impact_draws` and `settings` for this.
+
+- `dif_statistic(refit = FALSE)` now also returns `dif_data` and
+  `dif_prior`, so the DIF model can be fitted with
+  [`brm()`](https://paulbuerkner.com/brms/reference/brm.html) directly.
+
 - Many-facet Rasch models:
   [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/infit_statistic.md),
   [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/item_restscore_statistic.md),
@@ -32,16 +47,20 @@
   all raters and items. A message notes when the model has a person x
   rater (halo) term, since the conditional methods then assess fit after
   the halo is accounted for.
+
 - [`facet_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/facet_parameters.md):
   locations (severity) of the facet elements, for example raters, with
   the number of ratings, observed average and fair average rating. With
   `draws = TRUE` the draws can go to
   [`RMUreliability()`](https://pgmj.github.io/easyRaschBayes/dev/reference/RMUreliability.md).
+
 - [`contr_sum_zero()`](https://pgmj.github.io/easyRaschBayes/dev/reference/contr_sum_zero.md):
   orthonormal sum-to-zero contrasts, which give every level of a fixed
   factor the same prior variance (unlike
   [`contr.sum()`](https://rdrr.io/r/stats/contrast.html)).
+
 - New vignette “Many-Facet Rasch Models with easyRaschBayes”.
+
 - [`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
   and
   [`plot_calibration_hpcm()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration_hpcm.md):
@@ -50,6 +69,7 @@
   (`facet_var`), with a band from replicated data. LOO predictions are
   the default (`loo = TRUE`), since in-sample predictions make correct
   models look miscalibrated. `output = "data"` returns the curves.
+
 - The conditional methods of
   [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/infit_statistic.md),
   [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/item_restscore_statistic.md)
@@ -59,10 +79,25 @@
   (planned missing data, many-facet designs). Results for complete data
   are unchanged. With missing responses the replicated data differ only
   by simulation noise.
+
 - [`q3_post()`](https://pgmj.github.io/easyRaschBayes/dev/reference/q3_post.md)
   and the theta method of
   [`q3_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/q3_statistic.md)
   are faster with many item pairs.
+
+### Changes to results
+
+- [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md):
+  the default anchor is now the single item chosen with the Gini
+  criterion (`anchor = "gini"`), instead of the mean of all items, which
+  flagged items without DIF when several items had DIF in the same
+  direction. `anchor = "mean"` anchors on the mean of all items, as
+  before but exactly per draw, and is used automatically with fewer than
+  three items. DIF estimates, impact and flags change for all DIF types.
+- [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md):
+  uniform and dichotomous DIF are now item x group effects (sum-to-zero
+  contrasts with normal priors) instead of item random slopes, which
+  shrank DIF towards zero. Results change for both.
 
 ### Bug fixes
 

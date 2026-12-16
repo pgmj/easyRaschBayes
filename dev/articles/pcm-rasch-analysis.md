@@ -387,9 +387,14 @@ for the numbers.
 ``` r
 
 plot_calibration(fit_pcm, ndraws_use = 500)
-#> Error in `plot_calibration()`:
-#> ! could not find function "plot_calibration"
+#> 22 of 5400 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".
 ```
+
+![\*\*Figure 5.\*\* \*PAV-adjusted calibration of the response category
+events, LOO predictions\*](figures/pcm-calibration-1.png)
+
+**Figure 5.** *PAV-adjusted calibration of the response category events,
+LOO predictions*
 
 A curve flatter than the diagonal means that the model’s predictions are
 too extreme for that event, as for an item that discriminates less than
@@ -423,7 +428,7 @@ pca$eigenvalue
 #> # A tibble: 1 × 6
 #>   eigenvalue_obs eigenvalue_rep eigenvalue_diff   ppp var_explained_obs
 #>            <dbl>          <dbl>           <dbl> <dbl>             <dbl>
-#> 1           1.66           1.24           0.424     1             0.181
+#> 1           1.66           1.23           0.428     1             0.180
 #> # ℹ 1 more variable: var_explained_rep <dbl>
 pca$plot
 ```
@@ -473,16 +478,16 @@ q3_results$summary
 #> # A tibble: 36 × 8
 #>    item_pair item_1 item_2 q3_obs q3_rep q3_diff q3_ppp q3_p_adj
 #>    <chr>     <chr>  <chr>   <dbl>  <dbl>   <dbl>  <dbl>    <dbl>
-#>  1 q1 : q2   q1     q2      0.239 -0.121   0.361  1        0    
-#>  2 q3 : q5   q3     q5      0.075 -0.139   0.214  1        0    
-#>  3 q3 : q4   q3     q4      0.062 -0.128   0.19   1        0    
-#>  4 q7 : q8   q7     q8      0.066 -0.115   0.181  1        0    
+#>  1 q1 : q2   q1     q2      0.239 -0.12    0.359  1        0    
+#>  2 q3 : q5   q3     q5      0.074 -0.135   0.209  1        0    
+#>  3 q3 : q4   q3     q4      0.062 -0.126   0.188  1        0    
+#>  4 q7 : q8   q7     q8      0.065 -0.113   0.178  1        0    
 #>  5 q2 : q9   q2     q9      0.049 -0.123   0.171  1        0    
-#>  6 q2 : q6   q2     q6      0.016 -0.132   0.148  1        0.006
-#>  7 q4 : q5   q4     q5     -0.01  -0.123   0.113  0.996    0.11 
-#>  8 q6 : q9   q6     q9     -0.003 -0.115   0.112  1        0.072
-#>  9 q8 : q9   q8     q9     -0.109 -0.196   0.086  0.958    0.744
-#> 10 q1 : q4   q1     q4     -0.023 -0.105   0.082  0.984    0.568
+#>  6 q2 : q6   q2     q6      0.016 -0.131   0.147  1        0.008
+#>  7 q4 : q5   q4     q5     -0.01  -0.123   0.113  0.996    0.116
+#>  8 q6 : q9   q6     q9     -0.003 -0.113   0.11   1        0.066
+#>  9 q8 : q9   q8     q9     -0.109 -0.2     0.091  0.982    0.514
+#> 10 q1 : q4   q1     q4     -0.023 -0.107   0.084  0.976    0.528
 #> # ℹ 26 more rows
 q3_results$plot
 ```
@@ -586,10 +591,14 @@ people endorse at all.
 refits the model with item-specific differences between two groups, here
 women and men, and summarises the posterior of each item’s DIF. A
 difference in the latent means of the groups (impact) is estimated
-separately. DIF is defined relative to the average item, so it sums to
-about zero across items, and positive DIF means the item is easier for
-the second group (here `"Male"`) at the same latent level. The 31
-respondents without gender are left out.
+separately. DIF and impact can only be separated relative to an anchor.
+By default this is the single item chosen with the Gini criterion
+([Strobl et al. 2021](#ref-strobl_anchor_2021)), the point where most
+items’ DIF overlaps, so DIF is relative to that item. Positive DIF means
+that the second group (here `"Male"`) gives higher responses to the item
+than the first group at the same level of depression, that is, reports
+the symptom more often or as more frequent. The 31 respondents without
+gender are left out.
 
 ``` r
 
@@ -614,26 +623,88 @@ dif$impact
 #> # A tibble: 1 × 4
 #>   estimate    sd  lower upper
 #>      <dbl> <dbl>  <dbl> <dbl>
-#> 1   0.0816 0.174 -0.260 0.418
+#> 1  -0.0505 0.176 -0.401 0.283
 dif$summary
-#> # A tibble: 9 × 8
-#>   item  dif_estimate dif_sd dif_lower dif_upper    pd rope_percentage flag      
-#>   <chr>        <dbl>  <dbl>     <dbl>     <dbl> <dbl>           <dbl> <chr>     
-#> 1 q1          0.142   0.152   -0.144    0.453   0.835              NA Inconclus…
-#> 2 q2          0.312   0.161    0.0204   0.664   0.982              NA DIF likely
-#> 3 q3          0.0297  0.150   -0.262    0.328   0.567              NA Inconclus…
-#> 4 q4         -0.210   0.156   -0.533    0.0792  0.926              NA Inconclus…
-#> 5 q5         -0.280   0.157   -0.603    0.00590 0.971              NA Inconclus…
-#> 6 q6         -0.104   0.147   -0.385    0.183   0.776              NA Inconclus…
-#> 7 q7         -0.103   0.150   -0.407    0.185   0.762              NA Inconclus…
-#> 8 q8         -0.0456  0.154   -0.349    0.259   0.625              NA Inconclus…
-#> 9 q9          0.265   0.157   -0.0219   0.589   0.965              NA Inconclus…
+#> # A tibble: 9 × 9
+#>   item  dif_estimate dif_sd dif_lower dif_upper     pd rope_percentage flag     
+#>   <chr>        <dbl>  <dbl>     <dbl>     <dbl>  <dbl>           <dbl> <chr>    
+#> 1 q1         0.318    0.188   -0.0541     0.682  0.955              NA Inconclu…
+#> 2 q2         0.534    0.183    0.189      0.903  0.998              NA DIF like…
+#> 3 q3         0.174    0.181   -0.191      0.537  0.836              NA Inconclu…
+#> 4 q4        -0.139    0.192   -0.508      0.242  0.767              NA Inconclu…
+#> 5 q5        -0.219    0.179   -0.580      0.131  0.886              NA Inconclu…
+#> 6 q6         0        0        0          0     NA                  NA Anchor   
+#> 7 q7         0.00919  0.183   -0.350      0.385  0.511              NA Inconclu…
+#> 8 q8         0.0802   0.189   -0.293      0.446  0.664              NA Inconclu…
+#> 9 q9         0.470    0.183    0.107      0.835  0.995              NA DIF like…
+#> # ℹ 1 more variable: anchor <lgl>
 dif$plot
 ```
 
 ![\*\*Figure 9.\*\* \*DIF by gender\*](figures/pcm-dif-1.png)
 
 **Figure 9.** *DIF by gender*
+
+The anchor criterion shows which items the groups could be aligned at.
+Each peak is an item, and the highest is the anchor. Several peaks of
+similar height would mean that different sets of items agree with each
+other.
+
+``` r
+
+dif$anchor_criterion
+#> # A tibble: 9 × 4
+#>   item      dif  gini gini_pick_percentage
+#>   <chr>   <dbl> <dbl>                <dbl>
+#> 1 q1     0.182  0.329                 9.57
+#> 2 q2     0.397  0.351                 4.78
+#> 3 q3     0.0378 0.325                10.4 
+#> 4 q4    -0.275  0.428                12.2 
+#> 5 q5    -0.356  0.392                 9.15
+#> 6 q6    -0.136  0.466                17.0 
+#> 7 q7    -0.127  0.465                16.6 
+#> 8 q8    -0.0563 0.404                14.0 
+#> 9 q9     0.334  0.369                 6.18
+dif$anchor_plot
+```
+
+![\*\*Figure 10.\*\* \*Gini anchor
+criterion\*](figures/pcm-dif-anchor-1.png)
+
+**Figure 10.** *Gini anchor criterion*
+
+Here the criterion is highest at `q6` and almost as high at `q7` (0.466
+and 0.465), and the two items have almost the same DIF relative to the
+mean of all items (-0.14 and -0.13). No item has the highest criterion
+in more than 17% of the posterior draws, so the anchor point is not
+sharply determined.
+[`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_reanchor.md)
+applies another anchor to the same posterior draws without refitting the
+model, here both items:
+
+``` r
+
+dif_q67 <- dif_reanchor(dif, anchor_items = c("q6", "q7"))
+dif_q67$summary
+#> # A tibble: 9 × 9
+#>   item  dif_estimate dif_sd dif_lower dif_upper    pd rope_percentage flag      
+#>   <chr>        <dbl>  <dbl>     <dbl>     <dbl> <dbl>           <dbl> <chr>     
+#> 1 q1         0.313   0.164    -0.0106    0.637  0.972              NA Inconclus…
+#> 2 q2         0.529   0.159     0.225     0.851  1.000              NA DIF likely
+#> 3 q3         0.170   0.157    -0.148     0.472  0.864              NA Inconclus…
+#> 4 q4        -0.143   0.170    -0.478     0.196  0.805              NA Inconclus…
+#> 5 q5        -0.224   0.156    -0.531     0.0792 0.921              NA Inconclus…
+#> 6 q6        -0.00459 0.0914   -0.192     0.175  0.511              NA Inconclus…
+#> 7 q7         0.00459 0.0914   -0.175     0.192  0.511              NA Inconclus…
+#> 8 q8         0.0756  0.163    -0.240     0.393  0.683              NA Inconclus…
+#> 9 q9         0.466   0.159     0.158     0.776  0.998              NA DIF likely
+#> # ℹ 1 more variable: anchor <lgl>
+dif_q67$impact
+#> # A tibble: 1 × 4
+#>   estimate    sd  lower upper
+#>      <dbl> <dbl>  <dbl> <dbl>
+#> 1  -0.0459 0.152 -0.351 0.250
+```
 
 `rope = 0` reports the posteriors without a region of practical
 equivalence. Whether a DIF of a given size matters depends on how the
@@ -649,23 +720,29 @@ item response and group within total-score strata:
 plot_icc(fit_pcm, dif_var = gender, dif_data = df_pcm)
 ```
 
-![\*\*Figure 10.\*\* \*Conditional ICCs by
+![\*\*Figure 11.\*\* \*Conditional ICCs by
 gender\*](figures/pcm-dif-icc-1.png)
 
-**Figure 10.** *Conditional ICCs by gender*
+**Figure 11.** *Conditional ICCs by gender*
 
 The difference in latent means between men and women (impact) is small
-and uncertain, about 0.08 logits with an interval from -0.26 to 0.42.
-The largest DIF is for `q2` (feeling down), about 0.3 logits easier for
-men: at the same overall level of depression, men report feeling down
-more often than women. `q5` (appetite) is harder for men by about the
-same amount, and `q9` easier by a little less. For these three items the
-probability of direction is about 0.97, so the sign is fairly certain,
-while the size is not: the intervals are about 0.6 logits wide. The
-partial gamma in the curves points the same way (0.41 for `q2`, -0.29
-for `q5`). Whether differences of this size matter can be judged by
-their effect on the person locations, for example by comparing the
-persons’ locations with and without the items.
+and uncertain, about -0.05 logits with an interval from -0.40 to 0.28.
+Relative to the anchor, men report `q2` (feeling down) more often than
+women with the same level of depression, a difference of about 0.53
+logits. The same holds for `q9` (thoughts of being better off dead or of
+self-harm), by about 0.47 logits. For both items the interval excludes
+zero and the probability of direction is above 0.99, so the sign is
+clear, while the size is not: the intervals are about 0.7 logits wide.
+Men also tend to report `q1` (little interest) more often and `q5`
+(appetite) less often than women with the same level of depression, by
+about 0.3 and 0.2 logits, but with intervals that include zero. With
+`q6` and `q7` together as anchor, the estimates move by less than 0.01
+logits and the intervals get somewhat narrower, so the conclusions do
+not depend on which of the two is the anchor. The partial gamma in the
+curves points the same way for `q2` (0.41) and `q5` (-0.29). Whether
+differences of this size matter can be judged by their effect on the
+person locations, for example by comparing the persons’ locations with
+and without the items.
 
 ## Targeting
 
@@ -684,10 +761,10 @@ thresholds, are marked in red with the posterior probability of that.
 plot_targeting(fit_pcm, category_labels = resp_labels)
 ```
 
-![\*\*Figure 11.\*\* \*Person-item
+![\*\*Figure 12.\*\* \*Person-item
 targeting\*](figures/pcm-targeting-1.png)
 
-**Figure 11.** *Person-item targeting*
+**Figure 12.** *Person-item targeting*
 
 The person locations (mean 0.45, SD 1.23) overlap the thresholds well.
 This sample was selected to have few respondents without symptoms, see
@@ -715,7 +792,7 @@ person_draws <- fit_pcm %>%
   t()
 RMUreliability(person_draws)
 #>   rmu_estimate hdci_lowerbound hdci_upperbound .width .point .interval
-#> 1    0.8807332       0.8666336       0.8954398   0.95   mean      hdci
+#> 1     0.881109       0.8664267       0.8954379   0.95   mean      hdci
 ```
 
 RMU ranges from 0 to 1, with higher values meaning more reliable person
@@ -806,10 +883,10 @@ hist(ppar$person_estimates$eap, col = "lightblue", main = "",
      xlab = "Person location (EAP)")
 ```
 
-![\*\*Figure 12.\*\* \*Distribution of person locations
+![\*\*Figure 13.\*\* \*Distribution of person locations
 (EAP)\*](figures/pcm-ppar-1.png)
 
-**Figure 12.** *Distribution of person locations (EAP)*
+**Figure 13.** *Distribution of person locations (EAP)*
 
 ## References
 
@@ -856,6 +933,11 @@ Trust Them?” *Journal of Statistical Distributions and Applications* 7
 Säilynoja, Teemu, Andrew R. Johnson, Osvaldo A. Martin, and Aki Vehtari.
 2025. *Recommendations for Visual Predictive Checks in Bayesian
 Workflow*. arXiv. <https://doi.org/10.48550/arXiv.2503.01509>.
+
+Strobl, Carolin, Julia Kopf, Lucas Kohler, Timo von Oertzen, and Achim
+Zeileis. 2021. “Anchor Point Selection: Scale Alignment Based on an
+Inequality Criterion.” *Applied Psychological Measurement* 45 (3):
+214–30. <https://doi.org/10.1177/0146621621990743>.
 
 Yen, Wendy M. 1984. “Effects of Local Item Dependence on the Fit and
 Equating Performance of the Three-Parameter Logistic Model.” *Applied

@@ -346,6 +346,8 @@ GPL (\>= 3)
 
 - [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md)
   : Differential Item Functioning (DIF) Analysis for Bayesian IRT Models
+- [`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_reanchor.md)
+  : Re-anchor a DIF result without refitting
 - [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_icc.md)
   : Item Characteristic Curves with Class Intervals
 
