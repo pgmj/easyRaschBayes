@@ -57,11 +57,20 @@ are returned. The split is random, so call
 reproducible results. Missing values in `input_draws` give a warning and
 an `NA` result.
 
+In many-facet models, the draws matrix from
+`facet_parameters(..., draws = TRUE)` can be passed directly to give the
+reliability of a facet such as raters. A high value then means that the
+raters differ reliably in severity, not that they rate well.
+
 ## References
 
 Bignardi, G., Kievit, R., & Bürkner, P. C. (2026). A general method for
 estimating reliability using Bayesian Measurement Uncertainty. PsyArXiv.
 <https://osf.io/preprints/psyarxiv/h54k8>
+
+## See also
+
+[`facet_parameters`](https://pgmj.github.io/easyRaschBayes/dev/reference/facet_parameters.md)
 
 ## Examples
 

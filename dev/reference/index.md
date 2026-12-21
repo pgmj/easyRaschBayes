@@ -82,6 +82,10 @@ raters.
 
 - [`facet_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/facet_parameters.md)
   : Facet Parameters from a Many-Facet Rasch Model
+- [`interaction_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/interaction_statistic.md)
+  : Rater interaction (bias) analysis for many-facet Rasch models
+- [`plot_facet_map()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_map.md)
+  : Facet Map (Wright Map) for a Many-Facet Rasch Model
 - [`contr_sum_zero()`](https://pgmj.github.io/easyRaschBayes/dev/reference/contr_sum_zero.md)
   : Orthonormal sum-to-zero contrasts
 

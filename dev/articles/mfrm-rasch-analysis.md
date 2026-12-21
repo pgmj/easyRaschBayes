@@ -110,6 +110,24 @@ pair of raters shares 25 or 50 persons, so the design is connected. The
 into groups that the persons do not link. That check also catches
 designs in which some items are only ever scored by some raters.
 
+A common design in which each rater rates only their own persons, such
+as teachers rating their own students, is the extreme case: every rater
+forms a group of their own. A brms model still returns severities for
+such data, because the person prior treats all persons as drawn from one
+distribution. The severities then rest on the assumption that the groups
+have the same mean location, and a severe teacher cannot be told apart
+from a class with lower locations. The same holds for a rater who rates
+one group of persons more severely than another, for example girls more
+severely than boys. In a nested design that bias can only be estimated
+by comparing each rater’s gender gap with the other raters’, assuming
+that the true gap is the same in every class. A random or a fixed effect
+for the rater does not change this, as both describe the same group
+means. What a nested design does identify is how a rater’s ratings vary
+across items within persons: whether a teacher scores girls lower on
+some criteria than on others, given their total scores. Comparisons
+between groups of persons need a link, such as a subsample of persons
+rated by more than one rater.
+
 ## Models
 
 The models here are rating scale models (RSM), not the partial credit

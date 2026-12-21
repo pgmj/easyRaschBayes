@@ -1,8 +1,8 @@
 # Item Response Distribution Bar Chart
 
 Creates a faceted bar chart showing the response distribution for each
-item, with counts and percentages displayed on each bar. Each item gets
-its own panel, with response categories on the x-axis and percentage of
+item, with the count of responses above each bar. Each item gets its own
+panel, with response categories on the x-axis and percentage of
 responses on the y-axis. This is a descriptive data visualization tool
 intended for use before model fitting.
 
@@ -15,9 +15,9 @@ plot_bars(
   category_labels = NULL,
   ncol = 1,
   label_wrap = 25,
-  text_y = 6,
-  viridis_option = "A",
-  viridis_end = 0.9,
+  text_y = NULL,
+  viridis_option = "D",
+  viridis_end = 1,
   font = "sans"
 )
 ```
@@ -57,19 +57,17 @@ plot_bars(
 
 - text_y:
 
-  Numeric. Vertical position (in percent units) for the count labels on
-  each bar. Adjust upward if bars are tall. Default is 6.
+  Deprecated and ignored. The counts are now placed just above each bar.
 
 - viridis_option:
 
-  Character. Viridis palette option for the count text color. One of
-  `"A"` through `"H"`. Default is `"A"`.
+  Character. Viridis palette option for the bar colors. One of `"A"`
+  through `"H"`. Default is `"D"`.
 
 - viridis_end:
 
-  Numeric in \\\[0, 1\]\\. End point of the viridis color scale for
-  count text. Adjust if text is hard to read against the bar colors.
-  Default is 0.9.
+  Numeric in \\\[0, 1\]\\. End point of the viridis color scale for the
+  bars. Default is 1.
 
 - font:
 
@@ -84,7 +82,8 @@ object.
 
 Each item is displayed as a separate facet panel with the item label in
 the strip on the left side. Bars are colored by response category using
-the viridis palette. Each bar shows the count (`n = X`) as text.
+the viridis palette. The number of responses is shown in dark grey just
+above each bar.
 
 **Input requirements:**
 

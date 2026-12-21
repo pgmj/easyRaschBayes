@@ -13,7 +13,7 @@ transitions among the positive categories \(1, \ldots, K - 1\)."><meta name="rob
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9003</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9004</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,13 +98,10 @@ constructs or essentially the same trait.</p>
 
 
 <p>The custom family relies on brms's native ordinal infrastructure
-(<code>specials = "ordinal"</code> + <code>thres(gr = item)</code>). On CRAN brms 2.23.x
-this combination emits invalid Stan code for custom ordinal families
-with grouped thresholds. A patched branch is available:</p><div class="sourceCode"><pre><code><span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span></span>
-<span>  <span class="st">"rpsychologist/brms@fix-custom-ordinal-grouped-thres"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-
+(<code>specials = "ordinal"</code> + <code>thres(gr = item)</code>). <span class="pkg">brms</span> 2.23 and
+earlier produce invalid Stan code for custom ordinal families with
+grouped thresholds. The family needs <span class="pkg">brms</span> 2.24.0 or later, which
+easyRaschBayes requires.</p>
     </div>
     <div class="section level2">
     <h2 id="sign-convention">Sign convention<a class="anchor" aria-label="anchor" href="#sign-convention"></a></h2>

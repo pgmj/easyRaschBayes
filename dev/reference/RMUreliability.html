@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9003</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9004</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,10 +88,18 @@ reliability draws for <code>K</code> posterior draws. Their mean and highest
 density continuous interval are returned. The split is random, so call
 <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first for reproducible results. Missing values in
 <code>input_draws</code> give a warning and an <code>NA</code> result.</p>
+<p>In many-facet models, the draws matrix from
+<code>facet_parameters(..., draws = TRUE)</code> can be passed directly to
+give the reliability of a facet such as raters. A high value then means
+that the raters differ reliably in severity, not that they rate well.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Bignardi, G., Kievit, R., &amp; Bürkner, P. C. (2026). A general method for estimating reliability using Bayesian Measurement Uncertainty. PsyArXiv. <a href="https://osf.io/preprints/psyarxiv/h54k8" class="external-link">https://osf.io/preprints/psyarxiv/h54k8</a></p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="facet_parameters.html">facet_parameters</a></code></p></div>
     </div>
 
     <div class="section level2">

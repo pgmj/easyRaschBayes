@@ -4,6 +4,10 @@
 
 ### New features
 
+- Requires `brms` 2.24.0 or later. The hurdle PCM
+  ([`hurdle_acat()`](https://pgmj.github.io/easyRaschBayes/dev/reference/hurdle_acat.md))
+  now runs with `brms` from CRAN, without the patched branch.
+
 - [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md):
   new `anchor_items` argument defines DIF relative to the named items.
   It is applied to the posterior draws, so the model is not refitted for
@@ -85,6 +89,19 @@
   [`q3_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/q3_statistic.md)
   are faster with many item pairs.
 
+- New
+  [`interaction_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/interaction_statistic.md)
+  for many-facet models: rater x item and rater x group x item bias from
+  the fitted model, without refitting, and rater x group bias
+  (differential severity) from a refit, as in
+  [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md).
+  Flags use simultaneous intervals over the table by default (`adjust`).
+
+- New
+  [`plot_facet_map()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_map.md):
+  persons, facet elements (such as raters), items and the rating scale
+  on one logit scale.
+
 ### Changes to results
 
 - [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md):
@@ -101,6 +118,23 @@
 
 ### Bug fixes
 
+- [`plot_targeting()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_targeting.md)
+  and
+  [`plot_targeting_hpcm()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_targeting_hpcm.md):
+  the person and threshold histograms had a wider x axis than the
+  category panel, so a location sat at different horizontal positions in
+  the panels. All panels now share one axis, the person mean and SD
+  label is no longer cut off at the top, and the threshold mean and SD
+  label sits below its panel instead of over the bars.
+- [`plot_bars()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_bars.md):
+  counts are shown just above each bar in dark grey, so they no longer
+  overlap in narrow panels or disappear on short bars. `viridis_option`
+  and `viridis_end` now set the bar colors. `text_y` is deprecated and
+  ignored.
+- [`plot_stackedbars()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_stackedbars.md):
+  labels are black or white by default, whichever contrasts more with
+  the segment (`text_color = NULL`). Before, they were orange and hard
+  to read on yellow segments.
 - [`posterior_to_prior()`](https://pgmj.github.io/easyRaschBayes/dev/reference/posterior_to_prior.md)
   no longer writes an item prior for a covariate whose name starts with
   the item variable’s name, such as `item_order` in
@@ -137,6 +171,8 @@
   help pages were shown with a backslash.
 
 ## easyRaschBayes 0.4.0
+
+CRAN release: 2026-11-10
 
 CRAN release: 2026-11-10
 

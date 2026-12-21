@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9003</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9004</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -143,15 +143,13 @@ could not occur.</p>
 2021</a>)</span> family <code><a href="../reference/hurdle_acat.html">hurdle_acat()</a></code>, contributed by
 Kristoffer Magnusson. The functions with the suffix <code>_hpcm</code>
 analyse the fitted model.</p>
-<p><strong>brms version.</strong> On CRAN <code>brms</code> (2.23),
-custom ordinal families with grouped thresholds produce invalid Stan
-code. Until a fixed version is on CRAN, install the patched branch to
-run the code in this vignette:</p>
+<p><strong>brms version.</strong> The hurdle PCM needs <code>brms</code>
+2.24.0 or later. Earlier versions produce invalid Stan code for custom
+ordinal families with grouped thresholds. easyRaschBayes requires
+<code>brms</code> 2.24.0, so an up-to-date installation from CRAN is
+enough. The model in this vignette was fitted beforehand. For the
+standard Rasch workflow, see the <a href="pcm-rasch-analysis.html">partial credit model vignette</a>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"rpsychologist/brms@fix-custom-ordinal-grouped-thres"</span><span class="op">)</span></span></code></pre></div>
-<p>The output shown here was computed beforehand with that version. For
-the standard Rasch workflow, see the <a href="pcm-rasch-analysis.html">partial credit model vignette</a>.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/pgmj/easyRaschBayes" class="external-link">easyRaschBayes</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/paul-buerkner/brms" class="external-link">brms</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
@@ -170,7 +168,7 @@ was no selection on scores, so the share of zero responses is that of a
 general population sample. See <code><a href="../reference/phq9_nhanes.html">?phq9_nhanes</a></code>. Each item is
 scored 0 (“Not at all”), 1 (“Several days”), 2 (“More than half the
 days”) and 3 (“Nearly every day”).</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">phq9_nhanes</span><span class="op">)</span></span>
 <span><span class="va">items</span> <span class="op">&lt;-</span> <span class="va">phq9_nhanes</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">]</span></span>
 <span></span>
@@ -183,7 +181,7 @@ days”) and 3 (“Nearly every day”).</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">items</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>  <span class="co"># share of zero responses per item</span></span>
 <span><span class="co">#&gt;   q1   q2   q3   q4   q5   q6   q7   q8   q9 </span></span>
 <span><span class="co">#&gt; 0.63 0.62 0.48 0.40 0.67 0.71 0.70 0.84 0.94</span></span></code></pre></div>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_stackedbars.html">plot_stackedbars</a></span><span class="op">(</span><span class="va">items</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/hpcm-data-viz-1.png" alt="**Figure 1.** *Response distribution per item*" width="100%"><p class="caption">
@@ -198,7 +196,7 @@ the responses above 0 only, so these thresholds will be uncertain.</p>
 and item. The hurdle family uses the responses as they are, coded from
 0, since category 0 is the hurdle. The ordinary PCM below needs
 categories starting at 1, so it gets a separate response column.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df_hpcm</span> <span class="op">&lt;-</span> <span class="va">items</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html" class="external-link">rownames_to_column</a></span><span class="op">(</span><span class="st">"id"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">!</span><span class="va">id</span>, names_to <span class="op">=</span> <span class="st">"item"</span>, values_to <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
@@ -220,7 +218,7 @@ categories starting at 1, so it gets a separate response column.</p>
 </h2>
 <p>To see the problem the hurdle model addresses, we first fit an
 ordinary PCM.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_pcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span>
 <span>  <span class="va">response_pcm</span> <span class="op">|</span> <span class="fu">thres</span><span class="op">(</span>gr <span class="op">=</span> <span class="va">item</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
 <span>  data   <span class="op">=</span> <span class="va">df_hpcm</span>,</span>
@@ -230,9 +228,9 @@ ordinary PCM.</p>
 <span>  chains <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">4</span>, iter <span class="op">=</span> <span class="fl">2000</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">fit_pcm</span>, <span class="st">"fits/fit_pcm_nhanes.rds"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_pcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"fits/fit_pcm_nhanes.rds"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_targeting.html">plot_targeting</a></span><span class="op">(</span><span class="va">fit_pcm</span>, height_ratios <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1.5</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/hpcm-targeting-pcm-1.png" alt="**Figure 2.** *Targeting, partial credit model*" width="100%"><p class="caption">
@@ -246,7 +244,7 @@ of the nine items, category 2 (“More than half the days”) is never the
 most likely response, because its thresholds are disordered. The PCM
 places the step from 0 to 1 and the steps between the higher categories
 on one scale, and in these data they do not line up.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">infit_pcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infit_post.html">infit_post</a></span><span class="op">(</span><span class="fu"><a href="../reference/infit_statistic.html">infit_statistic</a></span><span class="op">(</span><span class="va">fit_pcm</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">infit_pcm</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="co">#&gt; # A tibble: 9 × 4</span></span>
@@ -261,7 +259,7 @@ on one scale, and in these data they do not line up.</p>
 <span><span class="co">#&gt; 7 q7        1.04      1.00      0.706</span></span>
 <span><span class="co">#&gt; 8 q8        1.18      1.00      0.93 </span></span>
 <span><span class="co">#&gt; 9 q9        0.922     1.00      0.32</span></span></code></pre></div>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rest_pcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/item_restscore_post.html">item_restscore_post</a></span><span class="op">(</span><span class="fu"><a href="../reference/item_restscore_statistic.html">item_restscore_statistic</a></span><span class="op">(</span><span class="va">fit_pcm</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">rest_pcm</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="co">#&gt; # A tibble: 9 × 6</span></span>
@@ -298,13 +296,13 @@ location per submodel, with the label <code>g</code> telling
 <code>brms</code> to estimate their correlation.
 <code>thres(gr = item)</code> gives each item its own severity
 thresholds, as in the PCM.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">prior_hpcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/set_prior.html" class="external-link">prior</a></span><span class="op">(</span><span class="st">"normal(0, 3)"</span>, class <span class="op">=</span> <span class="st">"Intercept"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://paulbuerkner.com/brms/reference/set_prior.html" class="external-link">prior</a></span><span class="op">(</span><span class="st">"normal(0, 3)"</span>, class <span class="op">=</span> <span class="st">"b"</span>, dpar <span class="op">=</span> <span class="st">"hu"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://paulbuerkner.com/brms/reference/set_prior.html" class="external-link">prior</a></span><span class="op">(</span><span class="st">"normal(0, 3)"</span>, class <span class="op">=</span> <span class="st">"sd"</span>, group <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://paulbuerkner.com/brms/reference/set_prior.html" class="external-link">prior</a></span><span class="op">(</span><span class="st">"normal(0, 3)"</span>, class <span class="op">=</span> <span class="st">"sd"</span>, group <span class="op">=</span> <span class="st">"id"</span>, dpar <span class="op">=</span> <span class="st">"hu"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://paulbuerkner.com/brms/reference/set_prior.html" class="external-link">prior</a></span><span class="op">(</span><span class="st">"lkj(2)"</span>, class <span class="op">=</span> <span class="st">"cor"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_hpcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsformula.html" class="external-link">bf</a></span><span class="op">(</span></span>
 <span>    <span class="va">response</span> <span class="op">|</span> <span class="fu">thres</span><span class="op">(</span>gr <span class="op">=</span> <span class="va">item</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span><span class="va">g</span><span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
@@ -317,8 +315,39 @@ thresholds, as in the PCM.</p>
 <span>  chains   <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">4</span>, iter <span class="op">=</span> <span class="fl">2000</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">fit_hpcm</span>, <span class="st">"fits/fit_hpcm.rds"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_hpcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"fits/fit_hpcm.rds"</span><span class="op">)</span></span></code></pre></div>
+<p><strong>A faster backend (optional).</strong> <code>brms</code>
+2.24.0 added <code>backend = "stanli"</code>, which samples without
+compiling the Stan model and needs no C++ toolchain. It also works with
+the custom <code><a href="../reference/hurdle_acat.html">hurdle_acat()</a></code> family and its stanvars. stanli is
+not on CRAN. Install it once:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"stanli"</span>, repos <span class="op">=</span> <span class="st">"https://seantalts.r-universe.dev"</span><span class="op">)</span></span>
+<span><span class="fu">stanli</span><span class="fu">::</span><span class="fu">stanli_install</span><span class="op">(</span><span class="op">)</span>  <span class="co"># downloads the prebuilt Stan runtime</span></span></code></pre></div>
+<p>Then add <code>backend = "stanli"</code> to the call above:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_hpcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsformula.html" class="external-link">bf</a></span><span class="op">(</span></span>
+<span>    <span class="va">response</span> <span class="op">|</span> <span class="fu">thres</span><span class="op">(</span>gr <span class="op">=</span> <span class="va">item</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span><span class="va">g</span><span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>    <span class="va">hu</span> <span class="op">~</span> <span class="fl">0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">item</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span><span class="va">g</span><span class="op">|</span> <span class="va">id</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  data     <span class="op">=</span> <span class="va">df_hpcm</span>,</span>
+<span>  family   <span class="op">=</span> <span class="fu"><a href="../reference/hurdle_acat.html">hurdle_acat</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  stanvars <span class="op">=</span> <span class="fu"><a href="../reference/hurdle_acat_stanvars.html">hurdle_acat_stanvars</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  prior    <span class="op">=</span> <span class="va">prior_hpcm</span>,</span>
+<span>  chains   <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">4</span>, iter <span class="op">=</span> <span class="fl">2000</span>,</span>
+<span>  backend  <span class="op">=</span> <span class="st">"stanli"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>On a laptop (Apple M4 Max) this model took about 6 minutes with the
+default backend, including about 1 minute of compilation, and about 1
+minute with <code>backend = "stanli"</code>, with the same estimates.
+Timings vary between computers and runs. The draws differ between
+backends even with the same <code>seed</code>, so results agree only up
+to Monte Carlo error. stanli may print informational messages from Stan
+during warmup. <code>show_messages = FALSE</code> in <code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm()</a></code>
+hides them, and the <code>brms</code> warnings about divergences, Rhat
+and ESS still appear.</p>
 <p><strong>Sign convention.</strong> In <code>brms</code>, the person
 effect in the <code>hu</code> formula is on the logit of P(response =
 0), so a higher value means more zeros. The <code>_hpcm</code> functions
@@ -330,7 +359,7 @@ value means more zeros, a harder hurdle to cross. These are <span class="math in
 <div class="section level2">
 <h2 id="presence-and-severity-one-trait-or-two">Presence and severity: one trait or two?<a class="anchor" aria-label="anchor" href="#presence-and-severity-one-trait-or-two"></a>
 </h2>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ipar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/item_parameters_hpcm.html">item_parameters_hpcm</a></span><span class="op">(</span><span class="va">fit_hpcm</span><span class="op">)</span></span>
 <span><span class="va">ipar</span><span class="op">$</span><span class="va">correlation</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
@@ -351,7 +380,7 @@ many symptoms does not necessarily report them as frequent.</p>
 <div class="section level2">
 <h2 id="item-parameters">Item parameters<a class="anchor" aria-label="anchor" href="#item-parameters"></a>
 </h2>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">ipar</span><span class="op">$</span><span class="va">hurdle</span><span class="op">$</span><span class="va">summary</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -447,7 +476,7 @@ many symptoms does not necessarily report them as frequent.</p>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">ipar</span><span class="op">$</span><span class="va">pcm</span><span class="op">$</span><span class="va">locations_wide</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -519,7 +548,7 @@ values are those most people do not endorse at all. <code>q4</code>
 <code>q9</code> (thoughts of self-harm) by far the hardest (2.9). The
 severity table gives the thresholds between categories 1 and 2 and
 between 2 and 3, for those who endorsed the item.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ipar</span><span class="op">$</span><span class="va">pcm</span><span class="op">$</span><span class="va">threshold_order</span></span>
 <span><span class="co">#&gt; # A tibble: 9 × 4</span></span>
 <span><span class="co">#&gt;   item  n_thresholds ordered prob_disordered</span></span>
@@ -543,7 +572,7 @@ than half the days” is hard to tell apart from its neighbours.</p>
 <div class="section level2">
 <h2 id="targeting">Targeting<a class="anchor" aria-label="anchor" href="#targeting"></a>
 </h2>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">targ</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_targeting_hpcm.html">plot_targeting_hpcm</a></span><span class="op">(</span><span class="va">fit_hpcm</span><span class="op">)</span></span>
 <span><span class="va">targ</span><span class="op">$</span><span class="va">hurdle</span></span></code></pre></div>
 <div class="figure">
@@ -551,7 +580,7 @@ than half the days” is hard to tell apart from its neighbours.</p>
 <strong>Figure 3.</strong> <em>Targeting, hurdle submodel</em>
 </p>
 </div>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">targ</span><span class="op">$</span><span class="va">pcm</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/hpcm-targeting-hpcm-pcm-1.png" alt="**Figure 4.** *Targeting, severity submodel*" width="100%"><p class="caption">
@@ -579,7 +608,7 @@ infit for each submodel. The hurdle infit uses all responses, with 0
 versus above 0 as the outcome. The severity infit uses only the
 responses above 0. Each part is summarised with
 <code><a href="../reference/infit_post.html">infit_post()</a></code>.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">infit_hpcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infit_statistic_hpcm.html">infit_statistic_hpcm</a></span><span class="op">(</span><span class="va">fit_hpcm</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">infit_hu</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infit_post.html">infit_post</a></span><span class="op">(</span><span class="va">infit_hpcm</span><span class="op">$</span><span class="va">hurdle</span><span class="op">)</span></span>
@@ -602,7 +631,7 @@ responses above 0. Each part is summarised with
 <strong>Figure 5.</strong> <em>Infit, hurdle submodel</em>
 </p>
 </div>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">infit_sev</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infit_post.html">infit_post</a></span><span class="op">(</span><span class="va">infit_hpcm</span><span class="op">$</span><span class="va">pcm</span><span class="op">)</span></span>
 <span><span class="va">infit_sev</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="co">#&gt; # A tibble: 9 × 4</span></span>
@@ -634,7 +663,7 @@ misfits. For the same reason, <code><a href="../reference/item_restscore_statist
 not available for the hurdle model.</p>
 <p>The conditional item characteristic curves show where along each
 latent variable the observed responses depart from the model.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">icc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_icc_hpcm.html">plot_icc_hpcm</a></span><span class="op">(</span><span class="va">fit_hpcm</span>, class_intervals <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">icc</span><span class="op">$</span><span class="va">hurdle</span></span></code></pre></div>
 <div class="figure">
@@ -642,7 +671,7 @@ latent variable the observed responses depart from the model.</p>
 <strong>Figure 7.</strong> <em>Conditional ICC, hurdle submodel</em>
 </p>
 </div>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">icc</span><span class="op">$</span><span class="va">pcm</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/hpcm-icc-hpcm-pcm-1.png" alt="**Figure 8.** *Conditional ICC, severity submodel*" width="100%"><p class="caption">
@@ -672,7 +701,7 @@ little more than the model expects.</p>
 correlations for each submodel, and <code><a href="../reference/q3_post.html">q3_post()</a></code> summarises
 them. As for infit, the residuals use the person locations in each
 draw.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q3_hpcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/q3_statistic_hpcm.html">q3_statistic_hpcm</a></span><span class="op">(</span><span class="va">fit_hpcm</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">q3_hu</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/q3_post.html">q3_post</a></span><span class="op">(</span><span class="va">q3_hpcm</span><span class="op">$</span><span class="va">hurdle</span><span class="op">)</span></span>
@@ -697,7 +726,7 @@ draw.</p>
 <strong>Figure 9.</strong> <em>Q3, hurdle submodel</em>
 </p>
 </div>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q3_sev</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/q3_post.html">q3_post</a></span><span class="op">(</span><span class="va">q3_hpcm</span><span class="op">$</span><span class="va">pcm</span><span class="op">)</span></span>
 <span><span class="va">q3_sev</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="co">#&gt; # A tibble: 36 × 8</span></span>
@@ -789,7 +818,7 @@ this one.</p>
 <div class="section level2">
 <h2 id="person-locations-and-reliability">Person locations and reliability<a class="anchor" aria-label="anchor" href="#person-locations-and-reliability"></a>
 </h2>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ppar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/person_parameters_hpcm.html">person_parameters_hpcm</a></span><span class="op">(</span><span class="va">fit_hpcm</span>, draws <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ppar</span><span class="op">$</span><span class="va">hurdle</span><span class="op">$</span><span class="va">person_estimates</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 6 × 7</span></span>
@@ -815,7 +844,7 @@ this one.</p>
 location (EAP only). The severity location of a person who answered 0 on
 every item rests on the prior and on the correlation with the hurdle
 location only, since that person gave no severity responses.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/RMUreliability_hpcm.html">RMUreliability_hpcm</a></span><span class="op">(</span><span class="va">ppar</span><span class="op">)</span></span>
 <span><span class="va">rel</span><span class="op">$</span><span class="va">hurdle</span></span>
 <span><span class="co">#&gt;   rmu_estimate hdci_lowerbound hdci_upperbound .width .point .interval</span></span>
@@ -826,7 +855,7 @@ location only, since that person gave no severity responses.</p>
 <p>Reliability is computed per submodel with relative measurement
 uncertainty <span class="citation">(<a href="#ref-bignardi_general_2025">Bignardi et al. 2026</a>)</span>. For
 comparison, the RMU reliability of the PCM:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">person_draws_pcm</span> <span class="op">&lt;-</span> <span class="va">fit_pcm</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_df.html" class="external-link">as_draws_df</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
@@ -847,7 +876,7 @@ mostly on the lowest positive category.</p>
 approximate leave-one-out cross-validation. The PCM uses the response
 coded from 1, which shifts the category labels but not the
 probabilities.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">loo_pcm</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://mc-stan.org/loo/reference/loo.html" class="external-link">loo</a></span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span></span>
 <span><span class="va">loo_hpcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mc-stan.org/loo/reference/loo.html" class="external-link">loo</a></span><span class="op">(</span><span class="va">fit_hpcm</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://mc-stan.org/loo/reference/loo_compare.html" class="external-link">loo_compare</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>PCM <span class="op">=</span> <span class="va">loo_pcm</span>, hPCM <span class="op">=</span> <span class="va">loo_hpcm</span><span class="op">)</span><span class="op">)</span></span>
@@ -862,7 +891,7 @@ probabilities.</p>
 same response variable, because the PCM response is coded from 1. The
 probabilities of the observed responses are the same, so the comparison
 is valid. We suppress the warning above.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Share of Pareto k values above 0.7 (unreliable importance sampling)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">loo_pcm</span><span class="op">$</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">pareto_k</span> <span class="op">&gt;</span> <span class="fl">0.7</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.002111111</span></span>
@@ -887,7 +916,7 @@ be compared directly. The PCM’s events are labelled from 2, since its
 response is coded from 1. <code>by = "pooled"</code> puts all items in
 one panel per event. The predictions are leave-one-out (LOO)
 predictions, the default.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_calibration.html">plot_calibration</a></span><span class="op">(</span><span class="va">fit_pcm</span>, by <span class="op">=</span> <span class="st">"pooled"</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 66 of 9000 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".</span></span></code></pre></div>
 <div class="figure">
@@ -896,7 +925,7 @@ predictions, the default.</p>
 model, all items pooled</em>
 </p>
 </div>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_calibration_hpcm.html">plot_calibration_hpcm</a></span><span class="op">(</span><span class="va">fit_hpcm</span>, by <span class="op">=</span> <span class="st">"pooled"</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 100 of 9000 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".</span></span></code></pre></div>
 <div class="figure">

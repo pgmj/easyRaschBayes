@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9003</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9004</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,8 @@
 <h2 class="pkg-version" data-toc-text="0.4.0.9003" id="easyraschbayes-0409003">easyRaschBayes 0.4.0.9003<a class="anchor" aria-label="anchor" href="#easyraschbayes-0409003"></a></h2>
 <div class="section level3">
 <h3 id="new-features-0-4-0-9003">New features<a class="anchor" aria-label="anchor" href="#new-features-0-4-0-9003"></a></h3>
-<ul><li><p><code><a href="../reference/dif_statistic.html">dif_statistic()</a></code>: new <code>anchor_items</code> argument defines DIF relative to the named items. It is applied to the posterior draws, so the model is not refitted for it. For <code>dif_type = "non-uniform"</code>, a new <code>spacing</code> element compares the distances between adjacent thresholds across groups, which needs no anchor. The summary gets an <code>anchor</code> column.</p></li>
+<ul><li><p>Requires <code>brms</code> 2.24.0 or later. The hurdle PCM (<code><a href="../reference/hurdle_acat.html">hurdle_acat()</a></code>) now runs with <code>brms</code> from CRAN, without the patched branch.</p></li>
+<li><p><code><a href="../reference/dif_statistic.html">dif_statistic()</a></code>: new <code>anchor_items</code> argument defines DIF relative to the named items. It is applied to the posterior draws, so the model is not refitted for it. For <code>dif_type = "non-uniform"</code>, a new <code>spacing</code> element compares the distances between adjacent thresholds across groups, which needs no anchor. The summary gets an <code>anchor</code> column.</p></li>
 <li><p><code><a href="../reference/dif_statistic.html">dif_statistic()</a></code>: new <code>anchor_criterion</code> table and <code>anchor_plot</code> showing the Gini criterion (Strobl et al., 2021) at each item.</p></li>
 <li><p>New <code><a href="../reference/dif_reanchor.html">dif_reanchor()</a></code> applies another anchor to a <code><a href="../reference/dif_statistic.html">dif_statistic()</a></code> result without refitting, for example <code>anchor_items = c("q6", "q7")</code>. <code><a href="../reference/dif_statistic.html">dif_statistic()</a></code> results get <code>impact_draws</code> and <code>settings</code> for this.</p></li>
 <li><p><code>dif_statistic(refit = FALSE)</code> now also returns <code>dif_data</code> and <code>dif_prior</code>, so the DIF model can be fitted with <code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm()</a></code> directly.</p></li>
@@ -53,6 +54,8 @@
 <li><p><code><a href="../reference/plot_calibration.html">plot_calibration()</a></code> and <code><a href="../reference/plot_calibration_hpcm.html">plot_calibration_hpcm()</a></code>: PAV-adjusted calibration plots (Säilynoja et al., 2025) of the events “response in category k or higher”, by item, pooled, or by rater (<code>facet_var</code>), with a band from replicated data. LOO predictions are the default (<code>loo = TRUE</code>), since in-sample predictions make correct models look miscalibrated. <code>output = "data"</code> returns the curves.</p></li>
 <li><p>The conditional methods of <code><a href="../reference/infit_statistic.html">infit_statistic()</a></code>, <code><a href="../reference/item_restscore_statistic.html">item_restscore_statistic()</a></code> and <code><a href="../reference/q3_statistic.html">q3_statistic()</a></code> are faster and use far less memory when persons answer only some items (planned missing data, many-facet designs). Results for complete data are unchanged. With missing responses the replicated data differ only by simulation noise.</p></li>
 <li><p><code><a href="../reference/q3_post.html">q3_post()</a></code> and the theta method of <code><a href="../reference/q3_statistic.html">q3_statistic()</a></code> are faster with many item pairs.</p></li>
+<li><p>New <code><a href="../reference/interaction_statistic.html">interaction_statistic()</a></code> for many-facet models: rater x item and rater x group x item bias from the fitted model, without refitting, and rater x group bias (differential severity) from a refit, as in <code><a href="../reference/dif_statistic.html">dif_statistic()</a></code>. Flags use simultaneous intervals over the table by default (<code>adjust</code>).</p></li>
+<li><p>New <code><a href="../reference/plot_facet_map.html">plot_facet_map()</a></code>: persons, facet elements (such as raters), items and the rating scale on one logit scale.</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="changes-to-results-0-4-0-9003">Changes to results<a class="anchor" aria-label="anchor" href="#changes-to-results-0-4-0-9003"></a></h3>
@@ -64,6 +67,12 @@
 <div class="section level3">
 <h3 id="bug-fixes-0-4-0-9003">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-4-0-9003"></a></h3>
 <ul><li>
+<code><a href="../reference/plot_targeting.html">plot_targeting()</a></code> and <code><a href="../reference/plot_targeting_hpcm.html">plot_targeting_hpcm()</a></code>: the person and threshold histograms had a wider x axis than the category panel, so a location sat at different horizontal positions in the panels. All panels now share one axis, the person mean and SD label is no longer cut off at the top, and the threshold mean and SD label sits below its panel instead of over the bars.</li>
+<li>
+<code><a href="../reference/plot_bars.html">plot_bars()</a></code>: counts are shown just above each bar in dark grey, so they no longer overlap in narrow panels or disappear on short bars. <code>viridis_option</code> and <code>viridis_end</code> now set the bar colors. <code>text_y</code> is deprecated and ignored.</li>
+<li>
+<code><a href="../reference/plot_stackedbars.html">plot_stackedbars()</a></code>: labels are black or white by default, whichever contrasts more with the segment (<code>text_color = NULL</code>). Before, they were orange and hard to read on yellow segments.</li>
+<li>
 <code><a href="../reference/posterior_to_prior.html">posterior_to_prior()</a></code> no longer writes an item prior for a covariate whose name starts with the item variable’s name, such as <code>item_order</code> in <code>y ~ 0 + item + item_order + (1 | id)</code>. Item effects are now matched by their exact names. Other models are unchanged.</li>
 <li>Item parameters from models with fixed item effects and an intercept now respect the contrasts of the item factor. Before, treatment coding was assumed. With other contrasts (for example <code><a href="https://rdrr.io/r/stats/contrast.html" class="external-link">contr.sum()</a></code>) the functions stopped with an error, or, for item labels with spaces or punctuation, returned wrong item locations. Treatment-coded models are unchanged.</li>
 <li>Fixed item effects are matched by their exact parameter names. Before, a covariate whose name starts with the item variable name (for example <code>item_order</code> next to <code>item</code>) was read as an item effect: the functions stopped with an error, or, for item labels with spaces or punctuation, returned wrong item locations. For contrasts set by <code>options(contrasts = ...)</code> instead of on the factor, the same option must be set when the functions are run. If the names fit both that option and treatment coding, the functions stop with an error. Other results are unchanged.</li>
@@ -78,6 +87,7 @@
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="easyraschbayes-040">easyRaschBayes 0.4.0<a class="anchor" aria-label="anchor" href="#easyraschbayes-040"></a></h2><p class="text-muted">CRAN release: 2026-11-10</p>
+<p>CRAN release: 2026-11-10</p>
 <div class="section level3">
 <h3 id="breaking-changes-0-4-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-4-0"></a></h3>
 <ul><li>

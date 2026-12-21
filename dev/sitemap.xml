@@ -25,6 +25,7 @@
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/infit_post.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/infit_statistic.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/infit_statistic_hpcm.html</loc></url>
+<url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/interaction_statistic.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/item_parameters.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/item_parameters_hpcm.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/item_restscore_post.html</loc></url>
@@ -37,6 +38,7 @@
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_bars.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration_hpcm.html</loc></url>
+<url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_map.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_icc.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_icc_hpcm.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_ipf.html</loc></url>

@@ -57,17 +57,12 @@ The model is fitted with the custom `brms` ([Bürkner
 contributed by Kristoffer Magnusson. The functions with the suffix
 `_hpcm` analyse the fitted model.
 
-**brms version.** On CRAN `brms` (2.23), custom ordinal families with
-grouped thresholds produce invalid Stan code. Until a fixed version is
-on CRAN, install the patched branch to run the code in this vignette:
-
-``` r
-
-remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
-```
-
-The output shown here was computed beforehand with that version. For the
-standard Rasch workflow, see the [partial credit model
+**brms version.** The hurdle PCM needs `brms` 2.24.0 or later. Earlier
+versions produce invalid Stan code for custom ordinal families with
+grouped thresholds. easyRaschBayes requires `brms` 2.24.0, so an
+up-to-date installation from CRAN is enough. The model in this vignette
+was fitted beforehand. For the standard Rasch workflow, see the [partial
+credit model
 vignette](https://pgmj.github.io/easyRaschBayes/dev/articles/pcm-rasch-analysis.md).
 
 ``` r
@@ -271,6 +266,46 @@ saveRDS(fit_hpcm, "fits/fit_hpcm.rds")
 
 fit_hpcm <- readRDS("fits/fit_hpcm.rds")
 ```
+
+**A faster backend (optional).** `brms` 2.24.0 added
+`backend = "stanli"`, which samples without compiling the Stan model and
+needs no C++ toolchain. It also works with the custom
+[`hurdle_acat()`](https://pgmj.github.io/easyRaschBayes/dev/reference/hurdle_acat.md)
+family and its stanvars. stanli is not on CRAN. Install it once:
+
+``` r
+
+install.packages("stanli", repos = "https://seantalts.r-universe.dev")
+stanli::stanli_install()  # downloads the prebuilt Stan runtime
+```
+
+Then add `backend = "stanli"` to the call above:
+
+``` r
+
+fit_hpcm <- brm(
+  bf(
+    response | thres(gr = item) ~ 1 + (1 |g| id),
+    hu ~ 0 + factor(item) + (1 |g| id)
+  ),
+  data     = df_hpcm,
+  family   = hurdle_acat(),
+  stanvars = hurdle_acat_stanvars(),
+  prior    = prior_hpcm,
+  chains   = 4, cores = 4, iter = 2000,
+  backend  = "stanli"
+)
+```
+
+On a laptop (Apple M4 Max) this model took about 6 minutes with the
+default backend, including about 1 minute of compilation, and about 1
+minute with `backend = "stanli"`, with the same estimates. Timings vary
+between computers and runs. The draws differ between backends even with
+the same `seed`, so results agree only up to Monte Carlo error. stanli
+may print informational messages from Stan during warmup.
+`show_messages = FALSE` in
+[`brm()`](https://paulbuerkner.com/brms/reference/brm.html) hides them,
+and the `brms` warnings about divergences, Rhat and ESS still appear.
 
 **Sign convention.** In `brms`, the person effect in the `hu` formula is
 on the logit of P(response = 0), so a higher value means more zeros. The
