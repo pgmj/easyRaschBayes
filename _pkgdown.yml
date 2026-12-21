@@ -82,6 +82,8 @@ reference:
     with raters.
   contents:
   - facet_parameters
+  - interaction_statistic
+  - plot_facet_map
   - contr_sum_zero
 - title: Data
   contents:

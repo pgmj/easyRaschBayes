@@ -789,3 +789,8 @@ pooled halo test's RM null rate is 7.5% (about 1.6 MC SEs above 5%).
   the locations are *computed* the same way. The vignette's random-vs-fixed
   paragraph says the same, edited in both .Rmd.orig and the precompiled
   .Rmd (prose only, no re-knit needed).
+
+## Gap analysis vs TAM (2026-12-16)
+
+Feature comparison with TAM 4.3-25 in dev/mfrm-tam-gap-analysis.md. Main
+gaps: bias/interaction analysis, facet map, person fit. Discussion pending.

@@ -27,12 +27,9 @@
 #
 # NOTE on brms compatibility:
 #   The custom family relies on brms's native ordinal infrastructure
-#   (`specials = "ordinal"` + `thres(gr = item)`). On CRAN brms 2.23.x
-#   this combination emits invalid Stan code for custom ordinal
-#   families with grouped thresholds. A patched branch is available:
-#       devtools::install_github(
-#         "rpsychologist/brms@fix-custom-ordinal-grouped-thres"
-#       )
+#   (`specials = "ordinal"` + `thres(gr = item)`). brms 2.23.x and
+#   earlier emit invalid Stan code for custom ordinal families with
+#   grouped thresholds. Fixed in brms 2.24.0, which DESCRIPTION requires.
 #
 # Sign convention for the hurdle person trait:
 #   In this brms parameterisation, `hu ~ ... + (1 | id)` adds the
@@ -86,14 +83,10 @@
 #'
 #' @section brms compatibility note:
 #' The custom family relies on brms's native ordinal infrastructure
-#' (`specials = "ordinal"` + `thres(gr = item)`). On CRAN brms 2.23.x
-#' this combination emits invalid Stan code for custom ordinal families
-#' with grouped thresholds. A patched branch is available:
-#' \preformatted{
-#' devtools::install_github(
-#'   "rpsychologist/brms@fix-custom-ordinal-grouped-thres"
-#' )
-#' }
+#' (`specials = "ordinal"` + `thres(gr = item)`). \pkg{brms} 2.23 and
+#' earlier produce invalid Stan code for custom ordinal families with
+#' grouped thresholds. The family needs \pkg{brms} 2.24.0 or later, which
+#' easyRaschBayes requires.
 #'
 #' @section Sign convention:
 #' The brms formula `hu ~ ... + (1 | id)` adds the person random effect

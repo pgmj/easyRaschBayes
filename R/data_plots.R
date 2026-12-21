@@ -286,7 +286,7 @@ plot_tile <- function(
 #' Item Response Distribution Bar Chart
 #'
 #' Creates a faceted bar chart showing the response distribution for
-#' each item, with counts and percentages displayed on each bar.
+#' each item, with the count of responses above each bar.
 #' Each item gets its own panel, with response categories on the
 #' x-axis and percentage of responses on the y-axis. This is a
 #' descriptive data visualization tool intended for use before
@@ -311,15 +311,13 @@ plot_tile <- function(
 #'   Default is 1.
 #' @param label_wrap Integer. Number of characters per line in
 #'   facet strip labels before wrapping. Default is 25.
-#' @param text_y Numeric. Vertical position (in percent units) for
-#'   the count labels on each bar. Adjust upward if bars are tall.
-#'   Default is 6.
-#' @param viridis_option Character. Viridis palette option for the
-#'   count text color. One of \code{"A"} through \code{"H"}.
-#'   Default is \code{"A"}.
+#' @param text_y Deprecated and ignored. The counts are now placed just
+#'   above each bar.
+#' @param viridis_option Character. Viridis palette option for the bar
+#'   colors. One of \code{"A"} through \code{"H"}. Default is
+#'   \code{"D"}.
 #' @param viridis_end Numeric in \eqn{[0, 1]}. End point of the
-#'   viridis color scale for count text. Adjust if text is hard to
-#'   read against the bar colors. Default is 0.9.
+#'   viridis color scale for the bars. Default is 1.
 #' @param font Character. Font family for all text. Default is
 #'   \code{"sans"}.
 #'
@@ -328,8 +326,8 @@ plot_tile <- function(
 #' @details
 #' Each item is displayed as a separate facet panel with the item
 #' label in the strip on the left side. Bars are colored by response
-#' category using the viridis palette. Each bar shows the count
-#' (\code{n = X}) as text.
+#' category using the viridis palette. The number of responses is shown
+#' in dark grey just above each bar.
 #'
 #' \strong{Input requirements:}
 #' \itemize{
@@ -380,14 +378,18 @@ plot_bars <- function(
     category_labels = NULL,
     ncol            = 1,
     label_wrap      = 25,
-    text_y          = 6,
-    viridis_option  = "A",
-    viridis_end     = 0.9,
+    text_y          = NULL,
+    viridis_option  = "D",
+    viridis_end     = 1,
     font            = "sans"
 ) {
   
   if (!requireNamespace("ggplot2", quietly = TRUE)) {
     stop("Package 'ggplot2' is required.", call. = FALSE)
+  }
+  if (!is.null(text_y)) {
+    warning("'text_y' is deprecated and ignored. The counts are placed ",
+            "just above each bar.", call. = FALSE)
   }
   
   # ================================================================
@@ -512,12 +514,14 @@ plot_bars <- function(
     ggplot2::geom_col(
       ggplot2::aes(fill = .data$category_fct)
     ) +
+    # Counts just above each bar, in dark grey on the white panel, so
+    # their contrast does not depend on the bar color
     ggplot2::geom_text(
-      ggplot2::aes(
-        label = paste0("n = ", .data$n),
-        color = .data$category_fct
-      ),
-      y = text_y
+      ggplot2::aes(label = .data$n),
+      vjust  = -0.4,
+      size   = 3,
+      colour = "grey20",
+      family = font
     ) +
     ggplot2::facet_wrap(
       ~ facet_label,
@@ -527,14 +531,16 @@ plot_bars <- function(
         facet_label = ggplot2::label_wrap_gen(label_wrap)
       )
     ) +
-    ggplot2::scale_fill_viridis_d(guide = "none") +
-    ggplot2::scale_color_viridis_d(
-      guide     = "none",
-      direction = -1,
-      option    = viridis_option,
-      end       = viridis_end
+    ggplot2::scale_fill_viridis_d(
+      guide  = "none",
+      option = viridis_option,
+      end    = viridis_end
     ) +
-    ggplot2::scale_y_continuous(position = "right") +
+    # Room above the tallest bar for its count
+    ggplot2::scale_y_continuous(
+      position = "right",
+      expand   = ggplot2::expansion(mult = c(0, 0.15))
+    ) +
     ggplot2::labs(
       x = "Response category",
       y = "% of responses"
@@ -578,7 +584,8 @@ plot_bars <- function(
 #'   responses is displayed instead of (or in addition to) counts.
 #'   Default is \code{FALSE}.
 #' @param text_color Character. Color for the count/percentage
-#'   labels. Default is \code{"sienna1"}.
+#'   labels. If \code{NULL} (the default), each label is black or white,
+#'   whichever contrasts more with the color of its segment.
 #' @param text_size Numeric. Size of the count/percentage labels.
 #'   Default is 3.
 #' @param min_label_n Integer. Minimum count required for a label
@@ -646,7 +653,7 @@ plot_stackedbars <- function(
     category_labels = NULL,
     show_n          = TRUE,
     show_percent    = FALSE,
-    text_color      = "sienna1",
+    text_color      = NULL,
     text_size       = 3,
     min_label_n     = 0,
     viridis_option  = "D",
@@ -837,14 +844,41 @@ plot_stackedbars <- function(
   
   # Add text labels if any content
   if (show_n || show_percent) {
-    p <- p +
-      ggplot2::geom_text(
-        ggplot2::aes(label = .data$label),
-        color    = text_color,
-        size     = text_size,
-        position = ggplot2::position_stack(vjust = 0.5)
+    if (is.null(text_color)) {
+      # The same colors scale_fill_viridis_d() gives the factor levels
+      fills <- scales::viridis_pal(
+        end = viridis_end, direction = -1, option = viridis_option
+      )(nlevels(plot_df$category_fct))
+      names(fills) <- levels(plot_df$category_fct)
+      plot_df$text_col <- .contrast_text_color(
+        fills[as.character(plot_df$category_fct)]
       )
+      p <- p +
+        ggplot2::geom_text(
+          data     = plot_df,
+          ggplot2::aes(label = .data$label, colour = .data$text_col),
+          size     = text_size,
+          position = ggplot2::position_stack(vjust = 0.5)
+        ) +
+        ggplot2::scale_colour_identity()
+    } else {
+      p <- p +
+        ggplot2::geom_text(
+          ggplot2::aes(label = .data$label),
+          color    = text_color,
+          size     = text_size,
+          position = ggplot2::position_stack(vjust = 0.5)
+        )
+    }
   }
   
   p
+}
+# Black or white text, whichever has the higher WCAG contrast ratio
+# against each background color.
+.contrast_text_color <- function(bg) {
+  rgb <- grDevices::col2rgb(bg) / 255
+  lin <- ifelse(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055)^2.4)
+  lum <- 0.2126 * lin[1, ] + 0.7152 * lin[2, ] + 0.0722 * lin[3, ]
+  ifelse((lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05), "black", "white")
 }

@@ -10,9 +10,9 @@ plot_bars(
   category_labels = NULL,
   ncol = 1,
   label_wrap = 25,
-  text_y = 6,
-  viridis_option = "A",
-  viridis_end = 0.9,
+  text_y = NULL,
+  viridis_option = "D",
+  viridis_end = 1,
   font = "sans"
 )
 }
@@ -41,17 +41,15 @@ Default is 1.}
 \item{label_wrap}{Integer. Number of characters per line in
 facet strip labels before wrapping. Default is 25.}
 
-\item{text_y}{Numeric. Vertical position (in percent units) for
-the count labels on each bar. Adjust upward if bars are tall.
-Default is 6.}
+\item{text_y}{Deprecated and ignored. The counts are now placed just
+above each bar.}
 
-\item{viridis_option}{Character. Viridis palette option for the
-count text color. One of \code{"A"} through \code{"H"}.
-Default is \code{"A"}.}
+\item{viridis_option}{Character. Viridis palette option for the bar
+colors. One of \code{"A"} through \code{"H"}. Default is
+\code{"D"}.}
 
 \item{viridis_end}{Numeric in \eqn{[0, 1]}. End point of the
-viridis color scale for count text. Adjust if text is hard to
-read against the bar colors. Default is 0.9.}
+viridis color scale for the bars. Default is 1.}
 
 \item{font}{Character. Font family for all text. Default is
 \code{"sans"}.}
@@ -61,7 +59,7 @@ A \code{\link[ggplot2]{ggplot}} object.
 }
 \description{
 Creates a faceted bar chart showing the response distribution for
-each item, with counts and percentages displayed on each bar.
+each item, with the count of responses above each bar.
 Each item gets its own panel, with response categories on the
 x-axis and percentage of responses on the y-axis. This is a
 descriptive data visualization tool intended for use before
@@ -70,8 +68,8 @@ model fitting.
 \details{
 Each item is displayed as a separate facet panel with the item
 label in the strip on the left side. Bars are colored by response
-category using the viridis palette. Each bar shows the count
-(\code{n = X}) as text.
+category using the viridis palette. The number of responses is shown
+in dark grey just above each bar.
 
 \strong{Input requirements:}
 \itemize{

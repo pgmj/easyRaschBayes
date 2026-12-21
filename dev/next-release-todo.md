@@ -25,6 +25,16 @@ Possible fixes (behaviour changes, so not in 0.4.0):
   `check_overlap = TRUE`
 - one palette for fill and text, so `viridis_option` affects the whole plot
 
+## CRAN release date in NEWS.md (decided 2026-12-16)
+
+The pkgdown site is rebuilt before CRAN submission, so pkgdown's automatic
+"CRAN release" date for the new version is missing on the release site
+until the next release build. Convention: the latest release gets a
+manual `CRAN release: YYYY-MM-DD` line under its NEWS.md heading (date
+from the CRAN package page). At each release, add the line for the new
+version and remove it from the previous one, which pkgdown then dates
+automatically.
+
 ## brms 2.24.0 and the `stanli` backend (noted 2026-12-02)
 
 brms 2.24.0 was released on 2026-12-02 and is installed in the container.
@@ -96,3 +106,20 @@ the setup code above): on a laptop (Apple M4 Max) the hurdle PCM took
 about 6 minutes with the default backend, including about 1 minute of
 compilation, and about 1 minute with `backend = "stanli"`, with the same
 estimates. Timings depend on the computer and vary between runs.
+
+## Done 2026-12-16
+
+- Count labels: `plot_bars()` puts counts (no "n = ") just above each bar
+  in grey20, `viridis_option`/`viridis_end` set the fill (defaults "D"/1,
+  same bars as before), `text_y` deprecated with a warning.
+  `plot_stackedbars()` text is black or white by WCAG contrast with each
+  segment when `text_color = NULL` (new default). Tests in
+  tests/testthat/test-data-plots.R.
+- brms: DESCRIPTION requires brms >= 2.24.0. CRAN 2.24.0 fits the hurdle
+  PCM (container check, rstan and stanli). Patched-branch text removed
+  from the hpcm vignette, ?hurdle_acat, README, fit-vignette-models.R.
+- stanli: PCM vignette "A faster backend (optional)" with install and
+  usage code, the same in the hurdle vignette (standalone, hurdle example,
+  notes that hurdle_acat() works with stanli), README pointer. Vignette
+  fits stay on rstan. Prose added to .Rmd.orig and the knitted .Rmd.
+- Re-knit pending on the host (plot_stackedbars figures in both vignettes).

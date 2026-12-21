@@ -35,6 +35,13 @@
 #' \code{set.seed()} first for reproducible results. Missing values in
 #' \code{input_draws} give a warning and an \code{NA} result.
 #'
+#' In many-facet models, the draws matrix from
+#' \code{facet_parameters(..., draws = TRUE)} can be passed directly to
+#' give the reliability of a facet such as raters. A high value then means
+#' that the raters differ reliably in severity, not that they rate well.
+#'
+#' @seealso \code{\link{facet_parameters}}
+#'
 #' @references
 #' Bignardi, G., Kievit, R., & Bürkner, P. C. (2026). A general method for estimating reliability using Bayesian Measurement Uncertainty. PsyArXiv. \url{https://osf.io/preprints/psyarxiv/h54k8}
 #'

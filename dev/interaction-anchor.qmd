@@ -1,0 +1,402 @@
+---
+title: "Anchoring interaction estimates"
+subtitle: "Mean, median (polish) and Gini centring for interaction_statistic(), on simulated tables and fitted models"
+author: "Magnus Johansson"
+date: today
+bibliography: interaction-anchor.bib
+---
+
+```{r setup}
+#| include: false
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+res <- readRDS("results/interaction_anchor.rds")
+two <- res$two_way
+one <- res$one_way
+pct <- function(x, d = 1) formatC(100 * x, format = "f", digits = d)
+rng <- function(x, d = 1) paste0(pct(min(x), d), "% to ", pct(max(x), d), "%")
+num <- function(x, d = 2) formatC(x, format = "f", digits = d)
+okabe <- c(mean = "#E69F00", median = "#0072B2", gini = "#009E73")
+shapes <- c(mean = 16, median = 17, gini = 15)
+ltys <- c(mean = "solid", median = "dashed", gini = "dotdash")
+```
+
+## Purpose
+
+`interaction_statistic()` estimates rater x item biases and group contrasts
+[the bias analysis of @myford_detecting_2003; @myford_detecting_2004] from
+a model with main effects only. The fitted main effects absorb part of any
+interaction: a bias in one cell moves its rater's severity and its item's
+location toward it, so the estimated cell bias is too small and the other
+cells of its row and column move the other way. In a smoke fit (3 raters,
+4 items, a bias of 1.5 logits in one cell) the biased cell came out at
+0.98, and four unbiased cells at about -0.5 were flagged
+(`dev/mfrm-tam-gap-analysis.md`). This is the mean-anchor problem known
+from DIF [@wang_effects_2004].
+
+This comparison asks how well three ways of centring the estimates recover
+a sparse pattern of biases:
+
+- **Mean**: centre on the mean (as built, double centring in the two-way
+  table).
+- **Median**: centre on the median. In the two-way table, Tukey's median
+  polish [@fink_how_1988], `stats::medpolish()`, which alternates
+  row and column medians.
+- **Gini**: the anchor point of @strobl_anchor_2021, as in
+  `dif_statistic()`: align at the element that maximises the Gini index of
+  the absolute values. For the two-way table it is applied alternately to
+  columns and rows. That extension is ad hoc.
+
+## Design
+
+No models are fitted. Each replication draws a table of true effects,
+mostly zero with `K` effects of `r res$size` logit, adds independent normal
+noise with SD 0.15 or 0.30 (the posterior SD of the cell estimates in the
+smoke fit was about 0.15), and centres the result by means. This mimics
+what fitted main effects do. The methods are then applied to the centred
+table.
+
+- **Two-way** (rater x item, `interaction = "item"`): 3 x 4, 6 x 4,
+  6 x 8 and 10 x 8 tables.
+- **One-way** (rater x group over raters, or common DIF over items): 3, 6
+  and 10 elements.
+- `K` from 0 to 3 (one-way: fewer than half the elements), effects of the
+  same sign or of alternating sign (mixed, `K` of 2 or more).
+- `r res$reps` replications per condition. Run `r res$date` in the
+  container, `r format(res$elapsed, digits = 2)`, script
+  `dev/interaction_anchor_compare.R`.
+
+Measures, over cells:
+
+- **False flag rate**: share of unbiased cells with
+  |estimate| > 1.96 x noise SD, the per-cell 5% rule.
+- **Recovery**: the mean of estimate / true effect over biased cells (1 is
+  full recovery).
+
+The flag rule uses the known noise SD. In `interaction_statistic()` the
+centring would be applied in every posterior draw, to observed and
+replicated values, so the uncertainty an anchor adds would widen the
+intervals. The false flag rates here therefore describe the estimates, not
+the flags the function would give.
+
+## Results
+
+```{r summaries}
+#| include: false
+big <- two |> filter(R >= 6)
+sm <- function(d, by) d |> group_by(across(all_of(by))) |>
+  summarise(false = mean(false_rate), rec = mean(recovery), .groups = "drop")
+null_two <- two |> filter(K == 0, R >= 6)
+bias_big <- sm(big |> filter(K > 0), c("method", "sd"))
+bias_small <- sm(two |> filter(R == 3, K > 0), c("method", "sd"))
+null_one <- one |> filter(K == 0)
+same_one <- one |> filter(sign == "same", K > 0, sd == 0.15)
+g <- function(d, m, s, col) d[[col]][d$method == m & d$sd == s]
+```
+
+**Two-way, 6 or more raters.** With no bias, the mean gave
+`r rng(null_two$false_rate[null_two$method == "mean"])` false flags,
+median polish `r rng(null_two$false_rate[null_two$method == "median"])` and
+Gini `r rng(null_two$false_rate[null_two$method == "gini"])`. Mean
+centring shrinks the noise as well, so it flags too rarely. With biased
+cells (@fig-two), averaged over conditions at noise SD 0.15:
+
+| Method | False flags | Recovery |
+|---|---|---|
+| Mean | `r pct(g(bias_big, "mean", 0.15, "false"))`% | `r num(g(bias_big, "mean", 0.15, "rec"))` |
+| Median polish | `r pct(g(bias_big, "median", 0.15, "false"))`% | `r num(g(bias_big, "median", 0.15, "rec"))` |
+| Gini | `r pct(g(bias_big, "gini", 0.15, "false"))`% | `r num(g(bias_big, "gini", 0.15, "rec"))` |
+
+At noise SD 0.30 the false flag rates were
+`r pct(g(bias_big, "mean", 0.3, "false"))`%,
+`r pct(g(bias_big, "median", 0.3, "false"))`% and
+`r pct(g(bias_big, "gini", 0.3, "false"))`%, and recovery
+`r num(g(bias_big, "mean", 0.3, "rec"))`,
+`r num(g(bias_big, "median", 0.3, "rec"))` and
+`r num(g(bias_big, "gini", 0.3, "rec"))`.
+
+Gini recovers the bias almost fully but adds the noise of its single
+anchor cell to every other cell, which roughly doubles the noise variance
+and gives `r rng(two$false_rate[two$method == "gini"])` false flags
+across all conditions. @strobl_anchor_2021 note that single-item
+anchors are more affected by sampling error. Median polish keeps the false
+flag rate near 5% and recovers most of the bias. The mean recovers about
+70% and spreads the rest over the row and column.
+
+**Two-way, 3 raters.** No method works well. Averaged over the biased
+conditions at SD 0.15, the false flag rates were
+`r pct(g(bias_small, "mean", 0.15, "false"))`% (mean),
+`r pct(g(bias_small, "median", 0.15, "false"))`% (median polish) and
+`r pct(g(bias_small, "gini", 0.15, "false"))`% (Gini), with recovery
+`r num(g(bias_small, "mean", 0.15, "rec"))`,
+`r num(g(bias_small, "median", 0.15, "rec"))` and
+`r num(g(bias_small, "gini", 0.15, "rec"))`. With 3 raters, two biased
+raters on one item leave no majority to anchor on.
+
+```{r fig-two}
+#| label: fig-two
+#| fig-cap: "Two-way tables, noise SD 0.15. False flag rate among unbiased cells (top) and recovery of the true bias (bottom) by number and sign of biased cells. The dotted line marks 5% and full recovery."
+#| fig-height: 5.5
+two |>
+  filter(sd == 0.15, K > 0) |>
+  mutate(table = factor(paste0(R, " x ", I), levels = c("3 x 4", "6 x 4", "6 x 8", "10 x 8")),
+         cond = factor(paste0(K, " ", sign), levels = c("1 same", "2 same", "2 mixed", "3 same", "3 mixed"))) |>
+  select(table, cond, method, `False flags` = false_rate, Recovery = recovery) |>
+  pivot_longer(c(`False flags`, Recovery), names_to = "measure") |>
+  mutate(ref = ifelse(measure == "Recovery", 1, 0.05)) |>
+  ggplot(aes(cond, value, colour = method, shape = method, linetype = method,
+             group = method)) +
+  geom_hline(aes(yintercept = ref), linetype = "dotted", colour = "grey40") +
+  geom_line() + geom_point(size = 2) +
+  facet_grid(measure ~ table, scales = "free_y") +
+  scale_colour_manual(values = okabe) + scale_shape_manual(values = shapes) +
+  scale_linetype_manual(values = ltys) +
+  labs(x = "Biased cells (number and sign)", y = NULL, colour = "Method",
+       shape = "Method", linetype = "Method") +
+  theme_bw() + theme(axis.text.x = element_text(angle = 45, hjust = 1),
+                     legend.position = "bottom")
+```
+
+**One-way.** With no bias, false flags were
+`r rng(null_one$false_rate[null_one$method == "mean"])` (mean),
+`r rng(null_one$false_rate[null_one$method == "median"])` (median) and
+`r rng(null_one$false_rate[null_one$method == "gini"])` (Gini). The mean
+fails when the effects share a sign (@fig-one): at SD 0.15 its false flag
+rate reached `r pct(max(same_one$false_rate[same_one$method == "mean"]))`%,
+against at most
+`r pct(max(same_one$false_rate[same_one$method == "median"]))`% for the
+median and `r pct(max(same_one$false_rate[same_one$method == "gini"]))`%
+for Gini. Gini recovered
+`r rng(same_one$recovery[same_one$method == "gini"], 0)` of the effects,
+the median `r rng(same_one$recovery[same_one$method == "median"], 0)`.
+
+```{r fig-one}
+#| label: fig-one
+#| fig-cap: "One-way vectors, noise SD 0.15. False flag rate among unbiased elements (top) and recovery (bottom). The dotted line marks 5% and full recovery."
+#| fig-height: 5
+one |>
+  filter(sd == 0.15, K > 0) |>
+  mutate(J = factor(paste(J, "elements"), levels = paste(c(3, 6, 10), "elements")),
+         cond = factor(paste0(K, " ", sign), levels = c("1 same", "2 same", "2 mixed", "3 same", "3 mixed"))) |>
+  select(J, cond, method, `False flags` = false_rate, Recovery = recovery) |>
+  pivot_longer(c(`False flags`, Recovery), names_to = "measure") |>
+  mutate(ref = ifelse(measure == "Recovery", 1, 0.05)) |>
+  ggplot(aes(cond, value, colour = method, shape = method, linetype = method,
+             group = method)) +
+  geom_hline(aes(yintercept = ref), linetype = "dotted", colour = "grey40") +
+  geom_line() + geom_point(size = 2) +
+  facet_grid(measure ~ J, scales = "free_y") +
+  scale_colour_manual(values = okabe) + scale_shape_manual(values = shapes) +
+  scale_linetype_manual(values = ltys) +
+  labs(x = "Biased elements (number and sign)", y = NULL, colour = "Method",
+       shape = "Method", linetype = "Method") +
+  theme_bw() + theme(axis.text.x = element_text(angle = 45, hjust = 1),
+                     legend.position = "bottom")
+```
+
+## Fitted models
+
+The table-level comparison uses a fixed SE for every cell. The anchors
+were therefore also compared on the posterior draws of
+`interaction_statistic()` from fitted models
+(`dev/interaction_anchor_fit_sim.R`).
+
+```{r fit-setup}
+#| include: false
+fit <- readRDS("results/interaction_anchor_fit.rds")
+fit_reps <- fit$settings$reps
+lab_a <- c(none = "None", mean = "Mean", median_draw = "Median polish per draw",
+           median_means = "Median polish on posterior means",
+           gini_means = "Gini on posterior means", true = "True anchor")
+lab_sc <- c(null = "No bias", one = "One cell +1",
+            two_same = "Two cells +1, +1", two_mixed = "Two cells +1, -1")
+fc <- fit$cells |>
+  mutate(anchor = factor(lab_a[anchor], lab_a),
+         scenario = factor(lab_sc[scenario], lab_sc),
+         raters_f = factor(paste(raters, "raters"), c("6 raters", "12 raters")),
+         n_f = factor(paste("n =", n), c("n = 200", "n = 400")),
+         flagged = flag %in% c("DIF detected", "DIF likely"))
+f_unb <- fc |> filter(truth == 0) |>
+  group_by(scenario, raters, raters_f, n, n_f, anchor) |>
+  summarise(false = mean(flagged), .groups = "drop")
+f_bia <- fc |> filter(truth != 0) |>
+  group_by(scenario, raters, raters_f, n, n_f, anchor) |>
+  summarise(power = mean(flagged),
+            error = mean((estimate - truth) * sign(truth)), .groups = "drop")
+fu <- function(a, null = FALSE) {
+  d <- filter(f_unb, anchor == lab_a[a])
+  if (null) filter(d, scenario == "No bias") else filter(d, scenario != "No bias")
+}
+fb <- function(a) filter(f_bia, anchor == lab_a[a])
+okabe_f <- setNames(c("#999999", "#E69F00", "#56B4E9", "#0072B2", "#009E73",
+                      "#000000"), lab_a)
+shapes_f <- setNames(c(4, 16, 1, 17, 15, 18), lab_a)
+ltys_f <- setNames(c("dotted", "solid", "longdash", "dashed", "dotdash",
+                     "twodash"), lab_a)
+```
+
+**Design.** Each replication simulates rating scale data and fits
+`rating ~ 1 + item + (1 | rater) + (1 | id)` with the `acat` family.
+
+- **Raters and persons**: 6 or 12 raters and 200 or 400 persons. Each
+  person is rated by two neighbouring raters.
+- **Items**: 4 items with 4 categories.
+- **Bias scenarios**: no bias, one cell with +1 logit, two cells with +1,
+  and two cells with +1 and -1.
+- **Replications**: `r fit_reps` per design cell, 16 design cells.
+
+The design, model settings and fit diagnostics are those of
+`dev/interaction-multiplicity.qmd`, which used the same seeds and gave
+identical fits. The cell statistic (observed minus replicated, per draw)
+was anchored in six ways:
+
+- **None**: no anchoring.
+- **Mean**: double centring per draw (the first implementation).
+- **Median polish per draw**.
+- **Median polish on the posterior means**: the offsets from the mean
+  table, subtracted from every draw.
+- **Gini on the posterior means**: the Gini anchor alternately on columns
+  and rows of the mean table, the offsets subtracted from every draw.
+- **True anchor**: an additive fit to the unbiased cells only (benchmark).
+
+Flags used per-cell 95% intervals and a ROPE of ±0.5 logits, as in
+`dif_statistic()`.
+
+**Results.** With biased cells present (@fig-fit-false), the mean flagged
+`r rng(fu("mean")$false)` of the unbiased cells, the highest rates with
+6 raters, where each biased cell moves a larger share of its rater's and
+item's mean. Gini flagged `r rng(fu("gini_means")$false)`, also with no
+bias (`r rng(fu("gini_means", TRUE)$false)`), because its single anchor
+cell adds its own noise to the other cells. Median polish per draw flagged
+`r rng(fu("median_draw")$false)`, median polish on the posterior means
+`r rng(fu("median_means")$false)` and the true anchor
+`r rng(fu("true")$false)`.
+
+```{r fig-fit-false}
+#| label: fig-fit-false
+#| fig-cap: "Fitted models, per-cell intervals. Share of unbiased cells flagged. The dotted line marks 5%."
+#| fig-height: 6
+ggplot(f_unb, aes(scenario, 100 * false, colour = anchor, shape = anchor,
+                  linetype = anchor, group = anchor)) +
+  geom_hline(yintercept = 5, linetype = "dotted", colour = "grey40") +
+  geom_line() + geom_point(size = 2) +
+  facet_grid(n_f ~ raters_f) +
+  scale_colour_manual(values = okabe_f, name = NULL) +
+  scale_shape_manual(values = shapes_f, name = NULL) +
+  scale_linetype_manual(values = ltys_f, name = NULL) +
+  labs(x = NULL, y = "Unbiased cells flagged (%)") +
+  guides(colour = guide_legend(nrow = 2)) +
+  theme_bw() + theme(axis.text.x = element_text(angle = 20, hjust = 1),
+                     legend.position = "bottom")
+```
+
+Every anchor flagged `r rng(f_bia$power[f_bia$anchor != lab_a["none"]], 0)`
+of the biased cells with per-cell intervals, so the anchors differ mainly
+in the false flags and in the estimated size of the bias (@fig-fit-error).
+The mean error, signed so that a positive value is an overestimate, was
+`r num(mean(fb("none")$error))` logits on average without anchoring and
+`r num(mean(fb("mean")$error))` with the mean, which leaves about three
+quarters of the bias. Median polish on the posterior means gave
+`r num(mean(fb("median_means")$error))` (range
+`r num(min(fb("median_means")$error))` to
+`r num(max(fb("median_means")$error))`), median polish per draw
+`r num(mean(fb("median_draw")$error))`, Gini
+`r num(mean(fb("gini_means")$error))` and the true anchor
+`r num(mean(fb("true")$error))`. The overestimate by the true anchor is
+discussed in `dev/interaction-multiplicity.qmd`.
+
+```{r fig-fit-error}
+#| label: fig-fit-error
+#| fig-cap: "Fitted models. Mean error of the biased cells in logits, signed so that positive means an overestimated bias. The dotted line marks no error."
+#| fig-height: 5.5
+ggplot(f_bia, aes(scenario, error, colour = anchor, shape = anchor,
+                  linetype = anchor, group = anchor)) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey40") +
+  geom_line() + geom_point(size = 2) +
+  facet_grid(n_f ~ raters_f) +
+  scale_colour_manual(values = okabe_f, name = NULL) +
+  scale_shape_manual(values = shapes_f, name = NULL) +
+  scale_linetype_manual(values = ltys_f, name = NULL) +
+  labs(x = NULL, y = "Mean error (logits)") +
+  guides(colour = guide_legend(nrow = 2)) +
+  theme_bw() + theme(axis.text.x = element_text(angle = 20, hjust = 1),
+                     legend.position = "bottom")
+```
+
+With fitted models the ranking is the same as in the table-level
+comparison for two-way tables: median polish keeps the false flags near
+or below 5% and recovers the bias, the mean spreads the bias and Gini
+flags too many unbiased cells. Median polish on the posterior means is
+the closest to the true anchor in both false flags and error.
+`dev/interaction-multiplicity.qmd` compares the two forms of median polish
+with simultaneous intervals.
+
+## Conclusions
+
+- The mean (as built) should not be the default. It recovers about 70% of
+  a two-way bias and, in one-way contrasts with effects of the same sign,
+  flags unbiased elements far above 5%.
+- Median polish is the better two-way choice here: near 5% false flags
+  with 6 or more raters and most of the bias recovered.
+- In one-way contrasts, Gini recovers the effects fully but its single
+  anchor adds noise, which the fixed flag rule here counts as false flags.
+  With per-draw intervals that noise widens the intervals instead. The DIF
+  anchor study with fitted models (`dev/dif-anchor-studies.qmd`, Study 1)
+  compared the same one-way anchors per draw: with unbalanced DIF, Gini
+  flagged 0.5% to 2.0% of DIF-free items and the per-draw median 3.8% to
+  14.8%, the highest rates with 6 items. The fixed-SE rule here therefore
+  overstates Gini's false flags and understates the median's. For one-way
+  contrasts that evidence favours Gini.
+- With 3 raters no method separates a bias from the main effects well.
+- On fitted models with 6 or 12 raters, median polish on the posterior
+  means flagged about 4% of the unbiased cells with per-cell intervals and
+  estimated the bias with almost no error. It is the default in
+  `interaction_statistic()`.
+
+Limits of the table-level comparison: independent noise of equal size in
+every cell, a fixed flag rule instead of the per-draw intervals, and only
+effects of 1 logit. The DIF study shows that the flag rule can reverse the
+ranking of Gini and the median. For two-way tables the fitted models gave
+the same ranking as the table-level comparison. The fitted models share
+the limits listed in `dev/interaction-multiplicity.qmd`.
+
+## Appendix: tables
+
+```{r tbl-two}
+#| label: tbl-two
+#| tbl-cap: "Two-way tables. False flag rate among unbiased cells and recovery of biased cells (%)."
+two |>
+  arrange(sd, R, I, K, sign, method) |>
+  transmute(Table = paste0(R, " x ", I), Biased = paste(K, sign), SD = sd,
+            Method = method, `False flags (%)` = pct(false_rate),
+            `Recovery (%)` = ifelse(is.na(recovery), "", pct(recovery))) |>
+  knitr::kable()
+```
+
+```{r tbl-one}
+#| label: tbl-one
+#| tbl-cap: "One-way vectors. False flag rate among unbiased elements and recovery of biased elements (%)."
+one |>
+  arrange(sd, J, K, sign, method) |>
+  transmute(Elements = J, Biased = paste(K, sign), SD = sd, Method = method,
+            `False flags (%)` = pct(false_rate),
+            `Recovery (%)` = ifelse(is.na(recovery), "", pct(recovery))) |>
+  knitr::kable()
+```
+
+```{r tbl-fit}
+#| label: tbl-fit
+#| tbl-cap: "Fitted models, per-cell intervals. Share of unbiased cells flagged (False flags), share of biased cells flagged (Flagged), in %, and mean error of the biased cells in logits (signed so that positive means overestimated)."
+f_unb |>
+  left_join(f_bia, by = c("scenario", "raters", "raters_f", "n", "n_f",
+                          "anchor")) |>
+  arrange(scenario, raters, n, anchor) |>
+  transmute(Scenario = scenario, Raters = raters, n, Anchor = anchor,
+            `False flags` = pct(false),
+            Flagged = ifelse(is.na(power), "", pct(power, 0)),
+            Error = ifelse(is.na(error), "", num(error))) |>
+  knitr::kable()
+```
+
+## References

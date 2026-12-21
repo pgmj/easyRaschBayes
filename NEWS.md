@@ -2,6 +2,9 @@
 
 ## New features
 
+- Requires `brms` 2.24.0 or later. The hurdle PCM (`hurdle_acat()`) now
+  runs with `brms` from CRAN, without the patched branch.
+
 - `dif_statistic()`: new `anchor_items` argument defines DIF relative to
   the named items. It is applied to the posterior draws, so the model is
   not refitted for it. For `dif_type = "non-uniform"`, a new `spacing`
@@ -46,6 +49,13 @@
   missing responses the replicated data differ only by simulation noise.
 - `q3_post()` and the theta method of `q3_statistic()` are faster with
   many item pairs.
+- New `interaction_statistic()` for many-facet models: rater x item and
+  rater x group x item bias from the fitted model, without refitting, and
+  rater x group bias (differential severity) from a refit, as in
+  `dif_statistic()`. Flags use simultaneous intervals over the table by
+  default (`adjust`).
+- New `plot_facet_map()`: persons, facet elements (such as raters), items
+  and the rating scale on one logit scale.
 
 ## Changes to results
 
@@ -61,6 +71,19 @@
 
 ## Bug fixes
 
+- `plot_targeting()` and `plot_targeting_hpcm()`: the person and threshold
+  histograms had a wider x axis than the category panel, so a location sat
+  at different horizontal positions in the panels. All panels now share one
+  axis, the person mean and SD label is no longer cut off at the top, and
+  the threshold mean and SD label sits below its panel instead of over the
+  bars.
+- `plot_bars()`: counts are shown just above each bar in dark grey, so they
+  no longer overlap in narrow panels or disappear on short bars.
+  `viridis_option` and `viridis_end` now set the bar colors. `text_y` is
+  deprecated and ignored.
+- `plot_stackedbars()`: labels are black or white by default, whichever
+  contrasts more with the segment (`text_color = NULL`). Before, they were
+  orange and hard to read on yellow segments.
 - `posterior_to_prior()` no longer writes an item prior for a covariate
   whose name starts with the item variable's name, such as `item_order` in
   `y ~ 0 + item + item_order + (1 | id)`. Item effects are now matched by
@@ -91,6 +114,8 @@
   shown with a backslash.
 
 # easyRaschBayes 0.4.0
+
+CRAN release: 2026-11-10
 
 ## Breaking changes
 

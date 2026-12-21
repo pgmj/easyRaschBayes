@@ -1,0 +1,100 @@
+2026-12-18 16:53:22 starting 12 datasets on 8 workers
+starting worker pid=76335 on localhost:11905 at 16:53:23.088
+starting worker pid=76330 on localhost:11905 at 16:53:23.088
+starting worker pid=76333 on localhost:11905 at 16:53:23.088
+starting worker pid=76334 on localhost:11905 at 16:53:23.088
+starting worker pid=76329 on localhost:11905 at 16:53:23.088
+starting worker pid=76328 on localhost:11905 at 16:53:23.088
+starting worker pid=76332 on localhost:11905 at 16:53:23.088
+starting worker pid=76331 on localhost:11905 at 16:53:23.089
+[[1]]
+NULL
+
+[[2]]
+NULL
+
+[[3]]
+NULL
+
+[[4]]
+NULL
+
+[[5]]
+NULL
+
+[[6]]
+NULL
+
+[[7]]
+NULL
+
+[[8]]
+NULL
+
+2026-12-18 16:55:37 one_n200_r12 rep 1 ok in 2.2 min
+2026-12-18 16:55:38 one_n200_r6 rep 1 ok in 2.2 min
+2026-12-18 16:55:54 one_n200_r6 rep 2 ok in 2.5 min
+2026-12-18 16:57:35 one_n200_r12 rep 2 ok in 2 min
+2026-12-18 16:58:59 null_n400_r12 rep 1 ok in 5.6 min
+2026-12-18 16:59:41 one_n400_r12 rep 1 ok in 6.3 min
+2026-12-18 17:00:03 one_n400_r6 rep 1 ok in 6.7 min
+2026-12-18 17:00:21 two_mixed_n400_r6 rep 1 ok in 7 min
+2026-12-18 17:00:37 one_n400_r6 rep 2 ok in 7.2 min
+2026-12-18 17:01:08 one_n400_r12 rep 2 ok in 5.5 min
+2026-12-18 17:02:16 two_mixed_n400_r6 rep 2 ok in 6.4 min
+2026-12-18 17:02:21 null_n400_r12 rep 2 ok in 4.8 min
+Warning messages:
+1: There were 3 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+2: There were 7 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+Warning messages:
+Warning messages:
+1: The ESS has been capped to avoid unstable estimates. 
+1: There were 1 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+2: There were 1 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+3: There were 1 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+3: There were 1 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+Warning message:
+There were 17 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+Warning messages:
+1: There were 1 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+Warning messages:
+1: There were 1 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+2: There were 2 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+2: There were 1 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+2: There were 3 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+3: There were 2 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+Warning messages:
+1: There were 2 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+2: There were 15 divergent transitions after warmup. See
+https://mc-stan.org/misc/warnings.html#divergent-transitions-after-warmup
+to find out why this is a problem and how to eliminate them. 
+2026-12-18 17:02:21 finished. 12 ok, 0 errors
+saved 12 replications

@@ -1,0 +1,330 @@
+---
+title: "Anchoring and multiplicity in interaction_statistic()"
+subtitle: "Median polish per draw or on the posterior means, with per-cell and simultaneous intervals, in fitted many-facet models"
+author: "Magnus Johansson"
+date: today
+bibliography: interaction-multiplicity.bib
+---
+
+```{r setup}
+#| include: false
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+mm <- readRDS("results/interaction_median_means.rds")
+mu <- readRDS("results/interaction_multiplicity.rds")
+# The true anchor is in both files, from the same fits (identical
+# estimates), so it is taken from one of them only
+cells <- bind_rows(
+  mm$cells,
+  mu$cells %>% filter(method == "median") %>% mutate(method = "median_draw")
+)
+lab_m <- c(median_draw = "Median polish per draw",
+           median_means = "Median polish on posterior means",
+           true = "True anchor")
+lab_s <- c(null = "No bias", one = "One cell +1",
+           two_same = "Two cells +1, +1", two_mixed = "Two cells +1, -1")
+cells <- cells %>%
+  mutate(method = factor(lab_m[method], lab_m),
+         scenario = factor(lab_s[scenario], lab_s),
+         raters_f = factor(paste(raters, "raters"),
+                           c("6 raters", "12 raters")),
+         n_f = factor(paste("n =", n), c("n = 200", "n = 400")),
+         flagged = flag %in% c("Bias detected", "Bias likely"),
+         detected = flag == "Bias detected",
+         covered = lower <= truth & truth <= upper,
+         crit = (upper - lower) / (2 * sd))
+diag <- mm$diag
+reps <- mm$settings$reps
+pct <- function(x, d = 1) formatC(100 * x, format = "f", digits = d)
+rng <- function(x, d = 1) paste0(pct(min(x), d), "% to ", pct(max(x), d), "%")
+num <- function(x, d = 2) formatC(x, format = "f", digits = d)
+rngn <- function(x, d = 2) paste(num(min(x), d), "to", num(max(x), d))
+okabe <- setNames(c("#E69F00", "#0072B2", "#009E73"), lab_m)
+shapes <- setNames(c(16, 17, 15), lab_m)
+ltys <- setNames(c("solid", "dashed", "dotdash"), lab_m)
+short_m <- setNames(c("Per draw", "Posterior means", "True"), lab_m)
+short_a <- c(none = "Per cell", simultaneous = "Simult.")
+mc5 <- 1.96 * sqrt(0.05 * 0.95 / reps)
+
+# Unbiased cells, per design cell x method x adjust
+unb <- cells %>% filter(truth == 0) %>%
+  group_by(scenario, raters, raters_f, n, n_f, method, adjust) %>%
+  summarise(per_cell = mean(flagged),
+            per_table = mean(tapply(flagged, rep, any)),
+            per_table_det = mean(tapply(detected, rep, any)),
+            crit = median(crit), .groups = "drop")
+# Biased cells
+bia <- cells %>% filter(truth != 0) %>%
+  group_by(scenario, raters, raters_f, n, n_f, method, adjust) %>%
+  summarise(power = mean(flagged), power_det = mean(detected),
+            error = mean((estimate - truth) * sign(truth)),
+            coverage = mean(covered), .groups = "drop")
+wrong <- sum(cells$flagged & cells$truth != 0 &
+               sign(cells$estimate) != sign(cells$truth))
+u <- function(m, a) filter(unb, method == lab_m[m], adjust == a)
+b <- function(m, a) filter(bia, method == lab_m[m], adjust == a)
+```
+
+## Purpose
+
+`interaction_statistic(interaction = "item")` estimates the bias of each
+rater on each item [the bias analysis of @myford_detecting_2003;
+@myford_detecting_2004] from a model with main effects only. The table of
+cell biases must be anchored, because the fitted main effects absorb part
+of any bias. The anchoring study (`dev/interaction-anchor.qmd` and
+`dev/mfrm-tam-gap-analysis.md`) chose Tukey's median polish [@fink_how_1988]
+over mean centring, which spreads a single bias over the other cells of
+its rater and item.
+
+A rater x item table has 24 or 48 cells here. With a separate 95%
+interval per cell, about 5% of the unbiased cells are flagged and most
+tables have at least one false flag. The package therefore uses
+simultaneous intervals by default: the posterior mean plus or minus $c$
+posterior SDs, with $c$ the 95% quantile over draws of the largest
+absolute standardised cell value, the single-step max-T interval of
+@hothorn_simultaneous_2008.
+
+Two ways of applying median polish were compared:
+
+- **Per draw**: polish each posterior draw of the table and subtract its
+  row, column and overall effects from that draw. This was the first
+  implementation.
+- **On the posterior means**: polish the table of posterior means once and
+  subtract the same offsets from every draw. The draws are shifted but keep
+  their shape.
+
+The questions are how often unbiased cells are flagged, per cell and per
+table, how often a bias of 1 logit is flagged, and how close the
+estimates are to the true bias.
+
+## Design
+
+Each replication simulates rating scale data, fits the model and computes
+the statistic.
+
+- **Raters and persons**: 6 or 12 raters, 200 or 400 persons. Each person
+  is rated by two neighbouring raters (r and r + 1, wrapping around), so
+  each rater rates about 67 persons (6 raters, n = 200), 133 (6, 400),
+  33 (12, 200) or 67 (12, 400).
+- **Items**: 4 items with 4 categories, thresholds -1.5, 0 and 1.5, item
+  locations -0.45 to 0.45, rater severities -0.5 to 0.5, person locations
+  from N(0, 1).
+- **Bias scenarios**: no bias, one cell (rater 1 on item 1) with +1 logit,
+  two cells with +1 (rater 1 on item 1, rater 2 on item 3), and two cells
+  with +1 and -1. A positive bias means lower ratings than the main effects
+  imply. This is uniform DIF in one item, with one rater as the group.
+- **Model**: `rating ~ 1 + item + (1 | rater) + (1 | id)`, `acat` family,
+  as in the many-facet vignette. 4 chains of 1000 iterations with 500
+  warmup, `adapt_delta` 0.9, backend `stanli`.
+- **Methods**, each with per-cell (`adjust = "none"`) and simultaneous
+  intervals, on 1000 draws: median polish per draw, median polish on the
+  posterior means, and the true anchor. The true anchor is the benchmark:
+  an additive least squares fit to the unbiased cells only, which needs
+  the true bias pattern and cannot be used in practice.
+- **Flags**: as `dif_statistic()`, 95% intervals and a ROPE of ±0.5
+  logits. "Bias detected" needs an interval excluding zero and under 5%
+  of the draws inside the ROPE, "Bias likely" an interval excluding zero
+  only. Both count as a flag here.
+
+There are 16 design cells with `r reps` replications each. The two runs
+(`dev/interaction_multiplicity_sim.R` for median polish per draw and
+`dev/interaction_median_means_sim.R` for median polish on the posterior
+means) used the same seeds and gave identical fits: the true-anchor
+estimates agree to the last digit. With `r reps` replications, the Monte
+Carlo SE of a rate of 5% is `r num(100 * sqrt(0.05 * 0.95 / reps), 1)`
+percentage points.
+
+## Results
+
+### Critical values
+
+Median polish per draw gave critical values of
+`r rngn(u("median_draw", "simultaneous")$crit)`, the true anchor
+`r rngn(u("true", "simultaneous")$crit)`, and median polish on the
+posterior means `r rngn(u("median_means", "simultaneous")$crit)`.
+Polishing each draw adds noise from the medians to every draw, and the
+standardised maximum over the table has heavier tails than under the true
+anchor (kurtosis of the draws about 5.3 in a check fit). Polishing the
+posterior means leaves the draws unchanged apart from a shift, so the
+critical value matches the true anchor's.
+
+### Unbiased cells
+
+With per-cell intervals, median polish on the posterior means flagged
+`r rng(u("median_means", "none")$per_cell)` of the unbiased cells, the
+true anchor `r rng(u("true", "none")$per_cell)` and median polish per
+draw `r rng(u("median_draw", "none")$per_cell)`. Per table, `r rng(u("median_means", "none")$per_table, 0)`
+had at least one false flag with median polish on the posterior means.
+
+With simultaneous intervals (@fig-type1), median polish per draw never
+flagged an unbiased cell. Median polish on the posterior means flagged
+`r rng(u("median_means", "simultaneous")$per_cell)` of the unbiased cells, and
+`r rng(u("median_means", "simultaneous")$per_table, 0)` of the tables had
+at least one false flag. For the true anchor the per-table rate was
+`r rng(u("true", "simultaneous")$per_table, 0)`. Median polish on the
+posterior means is above 5% in most design cells:
+`r rng(filter(u("median_means", "simultaneous"), raters == 6)$per_table, 0)`
+with 6 raters and
+`r rng(filter(u("median_means", "simultaneous"), raters == 12)$per_table, 0)`
+with 12.
+The offsets are estimated but treated as fixed, so their uncertainty is
+missing from the intervals. Counting "Bias detected" only, `r rng(u("median_means", "simultaneous")$per_table_det, 0)`
+of the tables had a false flag (true anchor `r rng(u("true", "simultaneous")$per_table_det, 0)`).
+
+```{r fig-type1}
+#| label: fig-type1
+#| fig-cap: "Share of tables with at least one unbiased cell flagged, simultaneous intervals. The dotted line marks 5% and the grey band its Monte Carlo 95% interval."
+#| fig-height: 5.5
+ggplot(filter(unb, adjust == "simultaneous"),
+       aes(scenario, 100 * per_table, colour = method, shape = method,
+           linetype = method, group = method)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 100 * (0.05 - mc5),
+           ymax = 100 * (0.05 + mc5), fill = "grey85") +
+  geom_hline(yintercept = 5, linetype = "dotted") +
+  geom_line() + geom_point(size = 2.5) +
+  facet_grid(n_f ~ raters_f) +
+  scale_colour_manual(values = okabe, name = NULL) +
+  scale_shape_manual(values = shapes, name = NULL) +
+  scale_linetype_manual(values = ltys, name = NULL) +
+  labs(x = NULL, y = "Tables with a false flag (%)") +
+  theme_bw() +
+  theme(legend.position = "bottom",
+        axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+### Biased cells
+
+@fig-power shows how often the biased cells were flagged with simultaneous
+intervals. Median polish on the posterior means flagged
+`r rng(b("median_means", "simultaneous")$power, 0)` of them, about as often as the
+true anchor (`r rng(b("true", "simultaneous")$power, 0)`). Median polish
+per draw flagged `r rng(b("median_draw", "simultaneous")$power, 0)`, with
+the largest losses at 12 raters and at 200 persons, where each rater rates
+fewest persons. "Bias detected" alone was reached in
+`r rng(b("median_means", "simultaneous")$power_det, 0)` with median polish
+on the posterior means and `r rng(b("true", "simultaneous")$power_det, 0)`
+with the true anchor.
+
+```{r fig-power}
+#| label: fig-power
+#| fig-cap: "Share of biased cells flagged (Bias detected or likely), simultaneous intervals."
+#| fig-height: 5.5
+ggplot(filter(bia, adjust == "simultaneous"),
+       aes(scenario, 100 * power, colour = method, shape = method,
+           linetype = method, group = method)) +
+  geom_line() + geom_point(size = 2.5) +
+  facet_grid(n_f ~ raters_f) +
+  scale_colour_manual(values = okabe, name = NULL) +
+  scale_shape_manual(values = shapes, name = NULL) +
+  scale_linetype_manual(values = ltys, name = NULL) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(x = NULL, y = "Biased cells flagged (%)") +
+  theme_bw() +
+  theme(legend.position = "bottom",
+        axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+The mean error of the biased cells, signed so that a positive value is an
+overestimate of the bias, was `r rngn(b("median_means", "none")$error)`
+logits with median polish on the posterior means,
+`r rngn(b("median_draw", "none")$error)` per draw and
+`r rngn(b("true", "none")$error)` with the true anchor (@fig-error). The
+true anchor overestimates the bias by about 0.1 to 0.2 logits. The cause
+is not known. The statistic is one Newton step of the conditional maximum
+likelihood estimate, and a single step from the main-effects fit may
+overshoot. Coverage of the biased cells with simultaneous intervals was
+`r rng(b("median_means", "simultaneous")$coverage, 0)` with median polish
+on the posterior means. With per-cell intervals it was
+`r rng(b("median_means", "none")$coverage, 0)`.
+
+```{r fig-error}
+#| label: fig-error
+#| fig-cap: "Mean error of the biased cells in logits, signed so that positive means an overestimated bias. The dotted line marks no error."
+#| fig-height: 4.5
+ggplot(filter(bia, adjust == "none"),
+       aes(scenario, error, colour = method, shape = method,
+           linetype = method, group = method)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_line() + geom_point(size = 2.5) +
+  facet_grid(n_f ~ raters_f) +
+  scale_colour_manual(values = okabe, name = NULL) +
+  scale_shape_manual(values = shapes, name = NULL) +
+  scale_linetype_manual(values = ltys, name = NULL) +
+  labs(x = NULL, y = "Mean error (logits)") +
+  theme_bw() +
+  theme(legend.position = "bottom",
+        axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+No method flagged a biased cell with the wrong sign (`r wrong` flags).
+
+### Model fits
+
+Of `r nrow(diag)` fits, `r sum(diag$divergent > 0)` had divergent
+transitions (`r pct(mean(diag$divergent[diag$raters == 6] > 0), 0)`% with
+6 raters, `r pct(mean(diag$divergent[diag$raters == 12] > 0), 1)`% with
+12). The largest Rhat was above 1.01 in `r sum(diag$rhat_max > 1.01)`
+fits (median `r num(median(diag$rhat_max), 3)`), above 1.05 in
+`r sum(diag$rhat_max > 1.05)` fits, with a maximum of
+`r num(max(diag$rhat_max), 2)`. The smallest bulk ESS was
+`r round(min(diag$ess_bulk_min))`. The divergences were concentrated in the
+6-rater fits, where the rater SD is estimated from 6 values. All fits were kept, which is what a
+user without further checks would get. The median fit took
+`r round(median(diag$fit_sec))` s.
+
+## Conclusions
+
+- Median polish on the posterior means, with simultaneous intervals, is
+  the default in `interaction_statistic()` from 0.4.0.9003. It flags a
+  bias of 1 logit about as often as the true anchor and recovers its size
+  better.
+- Median polish per draw should not be used with simultaneous intervals.
+  It never flagged an unbiased cell, but it missed a bias of 1 logit in
+  up to `r pct(1 - min(b("median_draw", "simultaneous")$power), 0)`% of
+  the biased cells.
+- With 6 raters, `r rng(filter(u("median_means", "simultaneous"), raters == 6)$per_table, 0)`
+  of the tables had at least one unbiased cell flagged, against 5%
+  nominal. The "Bias detected" flag stayed at
+  `r rng(filter(u("median_means", "simultaneous"), raters == 6)$per_table_det, 0)`.
+- Per-cell intervals flag about 5% of the unbiased cells, which in a table
+  of 24 to 48 cells means a false flag in most tables.
+
+Limits: one bias size (1 logit), two-rater linking with neighbouring
+raters, one design of items and rating scale categories, and short chains with
+divergences in about half of the 6-rater fits. Partial pooling of the cell
+effects in a refitted model [@gelman_why_2012] was piloted and shrank a
+single bias of 1 logit to about 0.1 to 0.5, so it was set aside for a
+later version (`dev/mfrm-tam-gap-analysis.md`).
+
+## Appendix: tables
+
+```{r tbl-type1}
+#| label: tbl-type1
+#| tbl-cap: "Unbiased cells, by median polish per draw, on the posterior means or the true anchor, with per-cell or simultaneous (Simult.) intervals. Share flagged per cell (Cell), share of tables with any flag (Table), share of tables with any Bias detected flag (Detected), all in %, and the median critical value (c)."
+#| echo: false
+unb %>%
+  mutate(Cell = pct(per_cell), Table = pct(per_table, 0),
+         Detected = pct(per_table_det, 0), c = num(crit)) %>%
+  arrange(scenario, raters, n, method, adjust) %>%
+  transmute(Scenario = scenario, Raters = raters, n,
+            Method = short_m[as.character(method)],
+            Interval = short_a[adjust], Cell, Table, Detected, c) %>%
+  knitr::kable(align = "lrrllrrrr")
+```
+
+```{r tbl-bias}
+#| label: tbl-bias
+#| tbl-cap: "Biased cells, methods and intervals as in @tbl-type1. Share flagged (Flagged), share Bias detected (Detected) and coverage, in %, and the mean error in logits (signed so that positive means overestimated)."
+#| echo: false
+bia %>%
+  mutate(Flagged = pct(power, 0), Detected = pct(power_det, 0),
+         Coverage = pct(coverage, 0), Error = num(error)) %>%
+  arrange(scenario, raters, n, method, adjust) %>%
+  transmute(Scenario = scenario, Raters = raters, n,
+            Method = short_m[as.character(method)],
+            Interval = short_a[adjust], Flagged, Detected, Error, Coverage) %>%
+  knitr::kable(align = "lrrllrrrr")
+```
+
+## References

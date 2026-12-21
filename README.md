@@ -52,13 +52,14 @@ The development version adds many-facet Rasch models (`facet_var`,
 `facet_parameters()`, `contr_sum_zero()`). See
 the [changelog](https://pgmj.github.io/easyRaschBayes/news/index.html).
 
-The hurdle partial credit model needs a patched version of `brms`, since
-CRAN `brms` 2.23 cannot fit custom ordinal families with item-specific
-thresholds:
+easyRaschBayes requires `brms` 2.24.0 or later, the first version that
+fits the hurdle partial credit model (custom ordinal families with
+item-specific thresholds).
 
-```r
-remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
-```
+**Faster fitting (optional).** With `brms` 2.24.0 or later,
+`brm(..., backend = "stanli")` samples without compiling the model. See
+the [PCM vignette](https://pgmj.github.io/easyRaschBayes/articles/pcm-rasch-analysis.html)
+for setup.
 
 ## Key design principles
 

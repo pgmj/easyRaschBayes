@@ -227,6 +227,34 @@ The functions in this package accept this model in the same way.
 `loo_compare()` can then be used to compare it with the partial credit
 model.
 
+### A faster backend (optional)
+
+`brms` 2.24.0 added `backend = "stanli"`, which samples without compiling
+the Stan model and needs no C++ toolchain. stanli is not on CRAN. Install
+it once:
+
+```r
+install.packages("stanli", repos = "https://seantalts.r-universe.dev")
+stanli::stanli_install()  # downloads the prebuilt Stan runtime
+```
+
+Then add `backend = "stanli"` to any `brm()` call:
+
+```r
+fit_pcm <- brm(
+  response | thres(gr = item) ~ 1 + (1 | id),
+  data = df_pcm, family = acat, prior = prior_pcm,
+  chains = 4, cores = 4, iter = 2000,
+  backend = "stanli"
+)
+```
+
+The functions in this package work the same with either backend. The
+draws differ between backends even with the same `seed`, so results agree
+only up to Monte Carlo error. stanli may print informational messages from
+Stan during warmup. `show_messages = FALSE` in `brm()` hides them, and the
+`brms` warnings about divergences, Rhat and ESS still appear.
+
 ## 1. Unidimensionality
 
 ### Item fit: conditional infit

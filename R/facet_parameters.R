@@ -279,7 +279,8 @@ facet_parameters <- function(model, facet_var, item_var = item,
 # draws x K thresholds on the logit scale (uncentred), theta = draws-long
 # vector of mean person location).
 .facet_draws <- function(all_draws, model, facet_name, item_name,
-                         person_name, fr, ordinal) {
+                         person_name, fr, ordinal,
+                         fun = "facet_parameters") {
   facet_lev <- .item_levels(model, facet_name)
   item_lev <- .item_levels(model, item_name)
   n_draws <- nrow(all_draws)
@@ -296,7 +297,7 @@ facet_parameters <- function(model, facet_var, item_var = item,
     # of different numbers of thresholds are not comparable locations.
     n_thr <- vapply(tau_f, ncol, integer(1))
     if (length(unique(n_thr)) > 1L) {
-      stop("`facet_parameters()`: the levels of '", facet_name, "' have ",
+      stop("`", fun, "()`: the levels of '", facet_name, "' have ",
            "different numbers of thresholds (",
            paste0(names(tau_f), ": ", n_thr, collapse = ", "), "), ",
            "since brms counts the categories each level used. Their ",
@@ -309,7 +310,7 @@ facet_parameters <- function(model, facet_var, item_var = item,
       # Zero item effects only when the model has none
       item_roles <- .formula_roles(model, item_name)
       if (item_roles$fixed || item_roles$random) {
-        stop("`facet_parameters()`: could not find the parameters of '",
+        stop("`", fun, "()`: could not find the parameters of '",
              item_name, "' in the model, although it is in the formula. ",
              "Please report this with your model formula.", call. = FALSE)
       }
@@ -324,7 +325,7 @@ facet_parameters <- function(model, facet_var, item_var = item,
   } else {
     eff <- .item_effect_draws(all_draws, facet_lev, facet_name, vars)
     if (is.null(eff)) {
-      stop("`facet_parameters()`: no parameters found for '", facet_name,
+      stop("`", fun, "()`: no parameters found for '", facet_name,
            "'.", call. = FALSE)
     }
     raw_loc <- -eff

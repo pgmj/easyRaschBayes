@@ -7,8 +7,7 @@
 #   LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 Rscript vignettes/fit-vignette-models.R
 # Set FIT=phq9 (or FIT=nhanes) to fit only one vignette's models, or
 # FIT=dif to refit only the DIF model from the saved fit_pcm_phq9.rds.
-# Requires the patched brms branch for hurdle_acat():
-#   remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
+# hurdle_acat() needs brms >= 2.24.0 (required by DESCRIPTION).
 # Then knit the vignette with vignettes/precompile.R.
 
 library(brms)

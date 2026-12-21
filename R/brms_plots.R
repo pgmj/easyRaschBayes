@@ -781,13 +781,16 @@ plot_targeting <- function(
     ggplot2::scale_y_continuous(breaks = function(lim) {
       seq(0, floor(lim[2]), by = max(1, round(lim[2] / 6)))
     }) +
-    ggplot2::scale_x_continuous(breaks = x_breaks) +
+    # No x expansion in any panel, so the panels share one axis (the
+    # category panel has none). The top margin leaves room for the
+    # centre/spread label above the panel, which was cut off at 5 pt.
+    ggplot2::scale_x_continuous(breaks = x_breaks, expand = c(0, 0)) +
     ggplot2::coord_cartesian(xlim = xlim, clip = "off") +
     ggplot2::labs(x = NULL, y = "Persons") +
     ggplot2::theme_bw() +
     ggplot2::theme(axis.text.x = ggplot2::element_blank(),
                    axis.ticks.x = ggplot2::element_blank(),
-                   plot.margin = ggplot2::margin(5, 5, 0, 5)) +
+                   plot.margin = ggplot2::margin(18, 5, 0, 5)) +
     .erb_caption_theme()
 
   # ================================================================
@@ -802,21 +805,23 @@ plot_targeting <- function(
                       fill = threshold_fill, alpha = 0.12) +
     ggplot2::geom_vline(xintercept = t_center, linewidth = 0.8,
                         linetype = "dashed", colour = "grey20") +
-    ggplot2::annotate("text", x = t_center, y = -Inf, vjust = 1.5,
+    # Below the panel, outside the bars (the reversed scale puts y = Inf at
+    # the bottom), mirroring the person label above the top panel
+    ggplot2::annotate("text", x = t_center, y = Inf, vjust = 1.5,
                       label = annot(t_center, t_spread), size = 3.2,
                       colour = "grey20") +
     ggplot2::scale_y_reverse(minor_breaks = NULL, breaks = function(lim) {
       max_val <- abs(floor(lim[1]))
       seq(0, max_val, by = max(1, round(max_val / 4)))
     }) +
-    ggplot2::scale_x_continuous(breaks = x_breaks) +
+    ggplot2::scale_x_continuous(breaks = x_breaks, expand = c(0, 0)) +
     ggplot2::coord_cartesian(xlim = xlim, clip = "off") +
     ggplot2::labs(x = NULL, y = "Thresholds") +
     ggplot2::theme_bw() +
     ggplot2::theme(axis.text.x = ggplot2::element_blank(),
                    axis.ticks.x = ggplot2::element_blank(),
                    axis.ticks.y = ggplot2::element_blank(),
-                   plot.margin = ggplot2::margin(0, 5, 0, 5)) +
+                   plot.margin = ggplot2::margin(0, 5, 16, 5)) +
     .erb_caption_theme()
 
   # ================================================================
@@ -956,7 +961,7 @@ plot_targeting <- function(
         ggplot2::scale_shape_manual(values = shape_vals, name = "Threshold")
     }
     p3 <- p3 +
-      ggplot2::scale_x_continuous(breaks = x_breaks) +
+      ggplot2::scale_x_continuous(breaks = x_breaks, expand = c(0, 0)) +
       ggplot2::coord_cartesian(xlim = xlim) +
       ggplot2::labs(x = x_label, y = NULL, caption = caption_text) +
       ggplot2::theme_bw() +
