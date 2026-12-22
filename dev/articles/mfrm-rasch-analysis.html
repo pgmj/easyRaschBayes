@@ -107,6 +107,9 @@ functions of <code>easyRaschBayes</code> work on these models through a
 <code><a href="../reference/facet_parameters.html">facet_parameters()</a></code> gives rater severity with fair
 averages.</li>
 <li>
+<code><a href="../reference/plot_facet_map.html">plot_facet_map()</a></code> shows persons, raters, items and the
+rating scale on one logit scale.</li>
+<li>
 <code><a href="../reference/infit_statistic.html">infit_statistic()</a></code> and
 <code><a href="../reference/item_restscore_statistic.html">item_restscore_statistic()</a></code> check the fit of each item x
 rater combination, and <code><a href="../reference/infit_statistic.html">infit_statistic()</a></code> pools the fit by
@@ -368,6 +371,30 @@ uncertain.</p>
 <span><span class="fu"><a href="../reference/RMUreliability.html">RMUreliability</a></span><span class="op">(</span><span class="va">sev_draws</span><span class="op">$</span><span class="va">draws_matrix</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   rmu_estimate hdci_lowerbound hdci_upperbound .width .point .interval</span></span>
 <span><span class="co">#&gt; 1    0.9146404       0.7946204       0.9954878   0.95   mean      hdci</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="facet-map">Facet map<a class="anchor" aria-label="anchor" href="#facet-map"></a>
+</h3>
+<p><code><a href="../reference/plot_facet_map.html">plot_facet_map()</a></code> puts the persons, the raters, the items
+and the rating scale on one logit scale, the many-facet version of a
+Wright map. Raters and items share the sign convention of item
+difficulty, so a person meets a severe rater and a difficult criterion
+further to the right. The rater locations are those of
+<code><a href="../reference/facet_parameters.html">facet_parameters()</a></code>. The persons are posterior means (EAP)
+of the person effects, without the halo terms.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_facet_map.html">plot_facet_map</a></span><span class="op">(</span><span class="va">fit_rsm_halo</span>, facet_var <span class="op">=</span> <span class="va">rater</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/mfrm-facet-map-1.png" alt="**Figure 1.** *Persons, raters, criteria and the rating scale on one logit scale, model with halo term*" width="100%"><p class="caption">
+<strong>Figure 1.</strong> <em>Persons, raters, criteria and the rating
+scale on one logit scale, model with halo term</em>
+</p>
+</div>
+<p>The raters spread about as much as the criteria, just under one logit
+from <code>R1</code> to <code>R6</code>, while the persons span about
+3.5 logits. The rating scale has one row, since all raters and criteria
+share the thresholds, and shows where each category is the most likely
+rating for an average criterion and an average rater.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="rater-fit">Rater fit<a class="anchor" aria-label="anchor" href="#rater-fit"></a>
@@ -383,7 +410,7 @@ the cells they were not rated in count as missing responses.</p>
 are summed over all of a rater’s ratings before dividing, so each rater
 gets one infit value. <code>by = "item"</code> does the same for the
 criteria.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">infit_rater</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infit_statistic.html">infit_statistic</a></span><span class="op">(</span><span class="va">fit_rsm_halo</span>, facet_var <span class="op">=</span> <span class="va">rater</span>,</span>
 <span>                               by <span class="op">=</span> <span class="st">"facet"</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="co">#&gt; `infit_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for. In simulations infit then flagged misfit less often than the nominal level (about 1-2% of fitting levels of rater at .05 instead of 5%), so some misfit may be missed.</span></span>
@@ -433,7 +460,7 @@ present. The four criteria fit, pooled over raters.</p>
 <p>The default <code>by = "cell"</code> gives one row per item x rater
 combination. The output has the cell label and separate item and rater
 columns, which makes it easy to filter or sort.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">infit_cell</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infit_statistic.html">infit_statistic</a></span><span class="op">(</span><span class="va">fit_rsm_halo</span>, facet_var <span class="op">=</span> <span class="va">rater</span>,</span>
 <span>                              ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="co">#&gt; `infit_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for. In simulations infit then flagged misfit less often than the nominal level (about 2% of fitting cells at .05 instead of 5%), so some misfit may be missed.</span></span>
@@ -452,8 +479,8 @@ columns, which makes it easy to filter or sort.</p>
 <span><span class="co">#&gt; 8 crit4:R6 crit4 R6        1.57      0.988     1</span></span>
 <span><span class="va">infit_cell_results</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/mfrm-infit-cell-1.png" alt="**Figure 1.** *Infit for each item x rater combination*" width="100%"><p class="caption">
-<strong>Figure 1.</strong> <em>Infit for each item x rater
+<img src="figures/mfrm-infit-cell-1.png" alt="**Figure 2.** *Infit for each item x rater combination*" width="100%"><p class="caption">
+<strong>Figure 2.</strong> <em>Infit for each item x rater
 combination</em>
 </p>
 </div>
@@ -466,7 +493,7 @@ above and <code>crit3:R5</code> below, but with no pattern across
 criteria. Each cell holds only 75 ratings.</p>
 <p>The item-restscore association gives the same picture from another
 angle:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rest_cell</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/item_restscore_statistic.html">item_restscore_statistic</a></span><span class="op">(</span><span class="va">fit_rsm_halo</span>, facet_var <span class="op">=</span> <span class="va">rater</span>,</span>
 <span>                                      ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="co">#&gt; `item_restscore_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for.</span></span>
@@ -501,14 +528,14 @@ for each rater, how well the predicted probabilities of the events
 regression (PAV), and the grey band shows where the curves of data
 simulated from the model fall. The predictions are leave-one-out (LOO)
 predictions by default.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_calibration.html">plot_calibration</a></span><span class="op">(</span><span class="va">fit_rsm_halo</span>, facet_var <span class="op">=</span> <span class="va">rater</span>, by <span class="op">=</span> <span class="st">"facet"</span>,</span>
 <span>                 ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="co">#&gt; `plot_calibration()`: the model has a (1 | rater:id) term. The expected values from the posterior include its effects, so the results describe fit after this dependence is accounted for.</span></span>
 <span><span class="co">#&gt; 7 of 1800 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/mfrm-calibration-rater-1.png" alt="**Figure 2.** *PAV-adjusted calibration by rater, LOO predictions*" width="100%"><p class="caption">
-<strong>Figure 2.</strong> <em>PAV-adjusted calibration by rater, LOO
+<img src="figures/mfrm-calibration-rater-1.png" alt="**Figure 3.** *PAV-adjusted calibration by rater, LOO predictions*" width="100%"><p class="caption">
+<strong>Figure 3.</strong> <em>PAV-adjusted calibration by rater, LOO
 predictions</em>
 </p>
 </div>
@@ -543,7 +570,7 @@ cells that share the rater. <code><a href="../reference/q3_statistic.html">q3_st
 person has in common, and the <code>pair_type</code> column says whether
 the two cells share the rater (<code>"same rater"</code>), the item
 (<code>"same item"</code>), or neither.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q3_rsm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/q3_statistic.html">q3_statistic</a></span><span class="op">(</span><span class="va">fit_rsm</span>, facet_var <span class="op">=</span> <span class="va">rater</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="va">q3_rsm_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/q3_post.html">q3_post</a></span><span class="op">(</span><span class="va">q3_rsm</span><span class="op">)</span></span>
 <span></span>
@@ -563,7 +590,7 @@ types are slightly below their replicated values, which is expected,
 since residuals given the total score sum to zero, and a positive
 dependence in some pairs is offset by negative values elsewhere. With
 the halo term the difference disappears:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q3_halo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/q3_statistic.html">q3_statistic</a></span><span class="op">(</span><span class="va">fit_rsm_halo</span>, facet_var <span class="op">=</span> <span class="va">rater</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="co">#&gt; `q3_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for.</span></span>
 <span><span class="va">q3_halo_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/q3_post.html">q3_post</a></span><span class="op">(</span><span class="va">q3_halo</span><span class="op">)</span></span>
@@ -586,14 +613,14 @@ section). Sorted by the size of the difference, the top of
 <code>q3_rsm_results$summary</code> is a mix of pair types with large
 positive and negative values. Plotting only the same-rater pairs shows
 the halo:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q3_rsm</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">pair_type</span> <span class="op">==</span> <span class="st">"same rater"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="../reference/q3_post.html">q3_post</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="va">.</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/mfrm-q3-plot-1.png" alt="**Figure 3.** *Q3 for the 36 same-rater pairs, model without halo term*" width="100%"><p class="caption">
-<strong>Figure 3.</strong> <em>Q3 for the 36 same-rater pairs, model
+<img src="figures/mfrm-q3-plot-1.png" alt="**Figure 4.** *Q3 for the 36 same-rater pairs, model without halo term*" width="100%"><p class="caption">
+<strong>Figure 4.</strong> <em>Q3 for the 36 same-rater pairs, model
 without halo term</em>
 </p>
 </div>
@@ -611,7 +638,7 @@ described in the last section.</p>
 <code>facet_var</code>, each person x rater combination is one row of
 the residual matrix, so a halo shows as a first component on which all
 criteria load in the same direction.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pca_rsm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_residual_pca.html">plot_residual_pca</a></span><span class="op">(</span><span class="va">fit_rsm</span>, facet_var <span class="op">=</span> <span class="va">rater</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="va">pca_rsm</span><span class="op">$</span><span class="va">eigenvalue</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 6</span></span>
@@ -621,12 +648,12 @@ criteria load in the same direction.</p>
 <span><span class="co">#&gt; # ℹ 1 more variable: var_explained_rep &lt;dbl&gt;</span></span>
 <span><span class="va">pca_rsm</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/mfrm-pca-1.png" alt="**Figure 4.** *Loadings on the first residual contrast, model without halo term*" width="100%"><p class="caption">
-<strong>Figure 4.</strong> <em>Loadings on the first residual contrast,
+<img src="figures/mfrm-pca-1.png" alt="**Figure 5.** *Loadings on the first residual contrast, model without halo term*" width="100%"><p class="caption">
+<strong>Figure 5.</strong> <em>Loadings on the first residual contrast,
 model without halo term</em>
 </p>
 </div>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">pca_halo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_residual_pca.html">plot_residual_pca</a></span><span class="op">(</span><span class="va">fit_rsm_halo</span>, facet_var <span class="op">=</span> <span class="va">rater</span>,</span>
 <span>                              ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
@@ -642,7 +669,7 @@ positively on the first contrast, which is the halo pattern. With the
 halo term the observed and replicated eigenvalues are the same. The
 model comparison agrees, with a clear advantage for the halo model, and
 the halo SD is estimated at about 0.5 logits:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://mc-stan.org/loo/reference/loo_compare.html" class="external-link">loo_compare</a></span><span class="op">(</span><span class="fu"><a href="https://mc-stan.org/loo/reference/loo.html" class="external-link">loo</a></span><span class="op">(</span><span class="va">fit_rsm</span><span class="op">)</span>, <span class="fu"><a href="https://mc-stan.org/loo/reference/loo.html" class="external-link">loo</a></span><span class="op">(</span><span class="va">fit_rsm_halo</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;         model elpd_diff se_diff p_worse diag_diff diag_elpd</span></span>
 <span><span class="co">#&gt;  fit_rsm_halo       0.0     0.0      NA                    </span></span>
@@ -667,7 +694,7 @@ rater used. Here every rater used all four, but if a rater never gives
 the top category, set the number in the formula, as in
 <code>thres(3, gr = rater)</code>, or <code><a href="../reference/facet_parameters.html">facet_parameters()</a></code>
 stops.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sev_scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/facet_parameters.html">facet_parameters</a></span><span class="op">(</span><span class="va">fit_rsm_scales</span>, facet_var <span class="op">=</span> <span class="va">rater</span><span class="op">)</span></span>
 <span><span class="va">sev_scales</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="co">#&gt; # A tibble: 6 × 11</span></span>
@@ -694,13 +721,23 @@ stops.</p>
 <span><span class="co">#&gt; 4 R4    -1.11  -0.0963 1.43    2.54</span></span>
 <span><span class="co">#&gt; 5 R5    -1.17   0.323  1.73    2.89</span></span>
 <span><span class="co">#&gt; 6 R6    -0.871  0.329  1.47    2.34</span></span></code></pre></div>
+<p>With rater-specific thresholds the facet map has one rating-scale row
+per rater, for an average criterion:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_facet_map.html">plot_facet_map</a></span><span class="op">(</span><span class="va">fit_rsm_scales</span>, facet_var <span class="op">=</span> <span class="va">rater</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/mfrm-scales-map-1.png" alt="**Figure 6.** *Facet map with rater-specific rating scales*" width="100%"><p class="caption">
+<strong>Figure 6.</strong> <em>Facet map with rater-specific rating
+scales</em>
+</p>
+</div>
 <p>The first and third thresholds of <code>R3</code> are about 4.7
 logits apart, against 2.3 to 2.9 logits for the other raters. Widely
 spaced thresholds mean that the middle categories cover more of the
 latent variable, so <code>R3</code> gives the middle categories more
 often and the extreme ones less often: central tendency. With a rating
 scale of their own, <code>R3</code> fits:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">infit_scales</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infit_statistic.html">infit_statistic</a></span><span class="op">(</span><span class="va">fit_rsm_scales</span>, facet_var <span class="op">=</span> <span class="va">rater</span>,</span>
 <span>                                by <span class="op">=</span> <span class="st">"facet"</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="co">#&gt; `infit_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for. In simulations infit then flagged misfit less often than the nominal level (about 1-2% of fitting levels of rater at .05 instead of 5%), so some misfit may be missed.</span></span>
@@ -732,13 +769,13 @@ decision outside the model.</p>
 <p>For pass/fail ratings the model is the same with the
 <code><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">bernoulli()</a></code> family, and the functions work in the same
 way:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_rm_halo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span>
 <span>  <span class="va">pass</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">item</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">rater</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">rater</span><span class="op">:</span><span class="va">id</span><span class="op">)</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">d</span>, family <span class="op">=</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">bernoulli</a></span><span class="op">(</span><span class="op">)</span>, prior <span class="op">=</span> <span class="va">priors</span>,</span>
 <span>  chains <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">4</span>, iter <span class="op">=</span> <span class="fl">2000</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_rm_halo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"fits/fit_mfrm_rm_halo.rds"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/facet_parameters.html">facet_parameters</a></span><span class="op">(</span><span class="va">fit_rm_halo</span>, facet_var <span class="op">=</span> <span class="va">rater</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="co">#&gt; # A tibble: 6 × 11</span></span>
@@ -786,7 +823,7 @@ instead of 1.</li>
 and 1.5, which gives central tendency.</li>
 <li>A halo effect for all raters, with SD 0.6 logits.</li>
 </ul>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">truth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"fits/mfrm_truth.rds"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
 <span>  rater    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">truth</span><span class="op">$</span><span class="va">severity</span><span class="op">)</span>,</span>

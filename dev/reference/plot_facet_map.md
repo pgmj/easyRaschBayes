@@ -87,9 +87,9 @@ plot_facet_map(
 
 - height_ratios:
 
-  Optional relative heights of the panels (persons, elements and, for
-  ordinal models, the rating scale). Default chosen from the number of
-  rows.
+  Optional relative heights of the panels (persons, facet elements,
+  items and, for ordinal models, the rating scale). Default chosen from
+  the number of rows.
 
 - output:
 
@@ -99,11 +99,11 @@ plot_facet_map(
 ## Value
 
 With `output = "patchwork"`, a `patchwork` object. With
-`output = "list"`, a list with `p1` (persons), `p2` (facet elements and
-items), `p3` (rating scale, or `NULL` for dichotomous models), `persons`
-(person locations), `elements` (one row per facet element and item:
-`facet`, `element`, `location`, `lower`, `upper`) and `scale` (one row
-per scale row and threshold).
+`output = "list"`, a list with `p1` (persons), `p2` (facet elements),
+`p3` (items), `p4` (rating scale, or `NULL` for dichotomous models),
+`persons` (person locations), `elements` (one row per facet element and
+item: `facet`, `element`, `location`, `lower`, `upper`) and `scale` (one
+row per scale row and threshold).
 
 ## Details
 

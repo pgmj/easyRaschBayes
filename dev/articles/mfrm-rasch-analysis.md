@@ -25,6 +25,8 @@ In `brms` the rater is one more term in the formula. The functions of
 
 - [`facet_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/facet_parameters.md)
   gives rater severity with fair averages.
+- [`plot_facet_map()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_map.md)
+  shows persons, raters, items and the rating scale on one logit scale.
 - [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/infit_statistic.md)
   and
   [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/item_restscore_statistic.md)
@@ -322,6 +324,35 @@ RMUreliability(sev_draws$draws_matrix)
 #> 1    0.9146404       0.7946204       0.9954878   0.95   mean      hdci
 ```
 
+### Facet map
+
+[`plot_facet_map()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_map.md)
+puts the persons, the raters, the items and the rating scale on one
+logit scale, the many-facet version of a Wright map. Raters and items
+share the sign convention of item difficulty, so a person meets a severe
+rater and a difficult criterion further to the right. The rater
+locations are those of
+[`facet_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/facet_parameters.md).
+The persons are posterior means (EAP) of the person effects, without the
+halo terms.
+
+``` r
+
+plot_facet_map(fit_rsm_halo, facet_var = rater)
+```
+
+![\*\*Figure 1.\*\* \*Persons, raters, criteria and the rating scale on
+one logit scale, model with halo term\*](figures/mfrm-facet-map-1.png)
+
+**Figure 1.** *Persons, raters, criteria and the rating scale on one
+logit scale, model with halo term*
+
+The raters spread about as much as the criteria, just under one logit
+from `R1` to `R6`, while the persons span about 3.5 logits. The rating
+scale has one row, since all raters and criteria share the thresholds,
+and shows where each category is the most likely rating for an average
+criterion and an average rater.
+
 ## Rater fit
 
 Each item x rater combination (a cell) is treated as an item, and the
@@ -410,10 +441,10 @@ infit_cell_results$summary %>% filter(rater %in% c("R3", "R6"))
 infit_cell_results$plot
 ```
 
-![\*\*Figure 1.\*\* \*Infit for each item x rater
+![\*\*Figure 2.\*\* \*Infit for each item x rater
 combination\*](figures/mfrm-infit-cell-1.png)
 
-**Figure 1.** *Infit for each item x rater combination*
+**Figure 2.** *Infit for each item x rater combination*
 
 The pattern is consistent across criteria: all four `R6` cells underfit
 and all four `R3` cells overfit. A rater problem shows up across all of
@@ -471,10 +502,10 @@ plot_calibration(fit_rsm_halo, facet_var = rater, by = "facet",
 #> 7 of 1800 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".
 ```
 
-![\*\*Figure 2.\*\* \*PAV-adjusted calibration by rater, LOO
+![\*\*Figure 3.\*\* \*PAV-adjusted calibration by rater, LOO
 predictions\*](figures/mfrm-calibration-rater-1.png)
 
-**Figure 2.** *PAV-adjusted calibration by rater, LOO predictions*
+**Figure 3.** *PAV-adjusted calibration by rater, LOO predictions*
 
 The curves of `R6` are flatter than the diagonal, above it at low and
 below it at high predictions. For the two lower events, about a quarter
@@ -564,10 +595,10 @@ q3_rsm %>%
   .$plot
 ```
 
-![\*\*Figure 3.\*\* \*Q3 for the 36 same-rater pairs, model without halo
+![\*\*Figure 4.\*\* \*Q3 for the 36 same-rater pairs, model without halo
 term\*](figures/mfrm-q3-plot-1.png)
 
-**Figure 3.** *Q3 for the 36 same-rater pairs, model without halo term*
+**Figure 4.** *Q3 for the 36 same-rater pairs, model without halo term*
 
 Most observed values (points) lie to the right of the centre of their
 replicated distributions, which is the overall shift seen in the means.
@@ -597,10 +628,10 @@ pca_rsm$eigenvalue
 pca_rsm$plot
 ```
 
-![\*\*Figure 4.\*\* \*Loadings on the first residual contrast, model
+![\*\*Figure 5.\*\* \*Loadings on the first residual contrast, model
 without halo term\*](figures/mfrm-pca-1.png)
 
-**Figure 4.** *Loadings on the first residual contrast, model without
+**Figure 5.** *Loadings on the first residual contrast, model without
 halo term*
 
 ``` r
@@ -681,6 +712,19 @@ sev_scales$thresholds %>%
 #> 5 R5    -1.17   0.323  1.73    2.89
 #> 6 R6    -0.871  0.329  1.47    2.34
 ```
+
+With rater-specific thresholds the facet map has one rating-scale row
+per rater, for an average criterion:
+
+``` r
+
+plot_facet_map(fit_rsm_scales, facet_var = rater)
+```
+
+![\*\*Figure 6.\*\* \*Facet map with rater-specific rating
+scales\*](figures/mfrm-scales-map-1.png)
+
+**Figure 6.** *Facet map with rater-specific rating scales*
 
 The first and third thresholds of `R3` are about 4.7 logits apart,
 against 2.3 to 2.9 logits for the other raters. Widely spaced thresholds
