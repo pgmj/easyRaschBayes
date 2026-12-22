@@ -57,9 +57,10 @@ per category. Default: the category values in the data.}
 \item{viridis_option, viridis_begin, viridis_end}{Palette of the category
 bands, as in \code{\link{plot_targeting}}.}
 
-\item{height_ratios}{Optional relative heights of the panels (persons,
-facet elements, items and, for ordinal models, the rating scale).
-Default chosen from the number of rows.}
+\item{height_ratios}{Optional relative heights of the panels shown
+(persons, facet elements, items unless they are in the rating scale
+panel, and the rating scale for ordinal models). Default chosen from
+the number of rows.}
 
 \item{output}{\code{"patchwork"} (default) returns the combined plot,
 \code{"list"} the panels and the tables behind them.}
@@ -67,8 +68,9 @@ Default chosen from the number of rows.}
 \value{
 With \code{output = "patchwork"}, a \code{patchwork} object.
 With \code{output = "list"}, a list with \code{p1} (persons),
-\code{p2} (facet elements), \code{p3} (items), \code{p4} (rating
-scale, or \code{NULL} for dichotomous models), \code{persons} (person
+\code{p2} (facet elements), \code{p3} (items, or \code{NULL} when the
+rating scale panel has one row per item), \code{p4} (rating scale, or
+\code{NULL} for dichotomous models), \code{persons} (person
 locations), \code{elements} (one row per facet element and item:
 \code{facet}, \code{element}, \code{location}, \code{lower},
 \code{upper}) and \code{scale} (one row per scale row and threshold).
@@ -95,13 +97,14 @@ facet locations are those of \code{\link{facet_parameters}}.
 
 \strong{Rating scale.} The bottom panel shows where each response
 category is the most likely rating, as in \code{\link{plot_targeting}}.
-With one set of thresholds (rating scale model), there is one row, for an
-average item rated by an average facet element. With thresholds by item
-(\code{thres(gr = item)}) there is one row per item, and with thresholds
-by facet element (\code{thres(gr = rater)}) one row per element, each for
-the average of the other facet. Points and intervals under the bars are
-the thresholds with their credible intervals. Dichotomous models have no
-rating scale panel.
+With one set of thresholds (rating scale model) or thresholds by item
+(\code{thres(gr = item)}) there is one row per item, at the item's own
+thresholds for an average facet element, as in
+\code{\link{plot_targeting}}. These rows take the place of the item panel.
+With thresholds by facet element (\code{thres(gr = rater)}) there is one
+row per element, for an average item, and the item panel is kept. Points
+and intervals under the bars are the thresholds with their credible
+intervals. Dichotomous models have no rating scale panel.
 }
 \examples{
 \donttest{

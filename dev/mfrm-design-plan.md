@@ -807,3 +807,13 @@ plots: `output = "list"` now returns `p1` persons, `p2` facet elements,
 `p3` items, `p4` rating scale (was `p2` elements + items, `p3` scale).
 With one scale row the row label "Rating scale" is hidden, since the title
 names it. All panels theme_bw().
+
+Update 2026-12-22: with one set of thresholds (RSM) or thresholds by item,
+the rating scale panel has one row per item at the item's own thresholds
+(shared thresholds + item location, averaged over facet elements), as in
+plot_targeting() for the PCM. These rows replace the "Item average" panel,
+so `p3` is NULL; the title reads "Item\nthresholds". With
+`thres(gr = facet)` the panel keeps one row per facet element and the
+"Item average" panel stays. The single "Rating scale" row is gone.
+pkgdown workflow now builds with `examples = FALSE` (the runner's binary
+rstan has no BH, so every brm() example failed on the site).

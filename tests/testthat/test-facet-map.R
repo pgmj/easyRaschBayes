@@ -57,15 +57,25 @@ test_that("dichotomous map: centred items and raters, persons shifted", {
   expect_null(res$scale)
 })
 
-test_that("rating scale model: one scale row, centred thresholds", {
+test_that("rating scale model: one scale row per item, no item panel", {
   m <- fm_model(yo ~ 1 + item + (1 | rater) + (1 | id), d,
                 family = brms::acat())
   dr <- fm_draws(c(list("b_Intercept[1]" = -1, "b_Intercept[2]" = 1.4,
                         b_itemc2 = -0.3, b_itemc3 = 0.5),
                    raters, persons))
   res <- fm_core(m, dr, ordinal = TRUE)
-  expect_equal(unique(res$scale$item), "Rating scale")
-  expect_equal(res$scale$location, c(-1, 1.4) - 0.2)
+  el <- res$elements
+  item_loc <- setNames(el$location[el$facet == "item"],
+                       el$element[el$facet == "item"])
+  sc <- res$scale
+  expect_setequal(unique(sc$item), names(item_loc))
+  # Each item's thresholds: the shared centred thresholds shifted by the
+  # item location
+  for (it in names(item_loc)) {
+    expect_equal(sc$location[sc$item == it],
+                 c(-1, 1.4) - 0.2 + unname(item_loc[it]))
+  }
+  expect_null(res$p3)
   expect_s3_class(res$p4, "ggplot")
   p <- fm_core(m, dr, ordinal = TRUE, output = "patchwork")
   expect_s3_class(p, "patchwork")
@@ -83,6 +93,7 @@ test_that("thresholds by rater: one scale row per rater, in panel order", {
   el <- res$elements
   expect_equal(el$location[el$facet == "rater"], c(-0.1, 0.1))
   expect_setequal(unique(res$scale$item), c("R1", "R2"))
+  expect_s3_class(res$p3, "ggplot")
   # Each rater's thresholds average to its location
   sc <- res$scale
   expect_equal(as.numeric(tapply(sc$location, sc$item, mean)[c("R1", "R2")]),

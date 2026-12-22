@@ -29,16 +29,18 @@
 #' @param person_fill Fill colour of the person histogram.
 #' @param viridis_option,viridis_begin,viridis_end Palette of the category
 #'   bands, as in \code{\link{plot_targeting}}.
-#' @param height_ratios Optional relative heights of the panels (persons,
-#'   facet elements, items and, for ordinal models, the rating scale).
-#'   Default chosen from the number of rows.
+#' @param height_ratios Optional relative heights of the panels shown
+#'   (persons, facet elements, items unless they are in the rating scale
+#'   panel, and the rating scale for ordinal models). Default chosen from
+#'   the number of rows.
 #' @param output \code{"patchwork"} (default) returns the combined plot,
 #'   \code{"list"} the panels and the tables behind them.
 #'
 #' @return With \code{output = "patchwork"}, a \code{patchwork} object.
 #'   With \code{output = "list"}, a list with \code{p1} (persons),
-#'   \code{p2} (facet elements), \code{p3} (items), \code{p4} (rating
-#'   scale, or \code{NULL} for dichotomous models), \code{persons} (person
+#'   \code{p2} (facet elements), \code{p3} (items, or \code{NULL} when the
+#'   rating scale panel has one row per item), \code{p4} (rating scale, or
+#'   \code{NULL} for dichotomous models), \code{persons} (person
 #'   locations), \code{elements} (one row per facet element and item:
 #'   \code{facet}, \code{element}, \code{location}, \code{lower},
 #'   \code{upper}) and \code{scale} (one row per scale row and threshold).
@@ -58,13 +60,14 @@
 #'
 #' \strong{Rating scale.} The bottom panel shows where each response
 #' category is the most likely rating, as in \code{\link{plot_targeting}}.
-#' With one set of thresholds (rating scale model), there is one row, for an
-#' average item rated by an average facet element. With thresholds by item
-#' (\code{thres(gr = item)}) there is one row per item, and with thresholds
-#' by facet element (\code{thres(gr = rater)}) one row per element, each for
-#' the average of the other facet. Points and intervals under the bars are
-#' the thresholds with their credible intervals. Dichotomous models have no
-#' rating scale panel.
+#' With one set of thresholds (rating scale model) or thresholds by item
+#' (\code{thres(gr = item)}) there is one row per item, at the item's own
+#' thresholds for an average facet element, as in
+#' \code{\link{plot_targeting}}. These rows take the place of the item panel.
+#' With thresholds by facet element (\code{thres(gr = rater)}) there is one
+#' row per element, for an average item, and the item panel is kept. Points
+#' and intervals under the bars are the thresholds with their credible
+#' intervals. Dichotomous models have no rating scale panel.
 #'
 #' @references
 #' Linacre, J. M. (1989). \emph{Many-facet Rasch measurement}. MESA Press.
@@ -203,24 +206,22 @@ plot_facet_map <- function(model, facet_var, item_var = item,
                     summ_loc(item_loc, item_name))
 
   # Rating scale rows: draws x K thresholds per row, on the map's scale
+  # Thresholds by facet element: one row per element. Otherwise (one set of
+  # thresholds, or thresholds by item) one row per item, at the item's own
+  # thresholds, as in plot_targeting(); the rows then replace the item panel.
   steps <- NULL
   if (ordinal) {
-    by_item <- isTRUE(.formula_roles(model, item_name)$thres)
     if (isTRUE(fr$roles$thres)) {
       steps <- lapply(seq_len(n_j), function(j) {
         Reduce(`+`, lapply(seq_len(n_i), function(i) pr$tau[[i]][[j]])) /
           n_i - grand
       })
       names(steps) <- facet_lev
-    } else if (by_item) {
+    } else {
       steps <- lapply(seq_len(n_i), function(i) {
         Reduce(`+`, pr$tau[[i]]) / n_j - grand
       })
       names(steps) <- item_lev
-    } else {
-      all_t <- unlist(pr$tau, recursive = FALSE)
-      steps <- list(Reduce(`+`, all_t) / length(all_t) - grand)
-      names(steps) <- "Rating scale"
     }
     steps <- lapply(steps, function(m) unname(as.matrix(m)))
   }
@@ -314,8 +315,9 @@ plot_facet_map <- function(model, facet_var, item_var = item,
                       last = FALSE)
   pit <- element_panel(item_name, item_lev, "#009E73", 17, lab_item,
                       last = is.null(steps))
+  items_in_scale <- ordinal && !isTRUE(fr$roles$thres)
   p2 <- pf$plot
-  p3 <- pit$plot
+  p3 <- if (items_in_scale) NULL else pit$plot
 
   ci_txt <- if (show_ci) {
     sprintf(" Intervals are %d%% credible intervals.", round(ci_prob * 100))
@@ -347,20 +349,15 @@ plot_facet_map <- function(model, facet_var, item_var = item,
                                  end = viridis_end)(n_cat)
     cat_post <- .category_posterior(steps, ci_prob)
     # Same order as the element panel, listed from the bottom row up
-    scale_order <- if (length(steps) == 1L) names(steps) else {
-      as.character(if (isTRUE(fr$roles$thres)) pf$order else pit$order)
-    }
+    scale_order <- as.character(if (items_in_scale) pit$order else pf$order)
     revs <- .threshold_reversals(scale_tbl, scale_order)
     bd <- .category_bands(scale_tbl, scale_order, xlim)
     n_rev_max <- if (is.null(revs)) 0L else max(table(revs$Item))
     row_gap <- 1 + 0.3 * (!is.null(bd$drops)) + 0.36 * n_rev_max
-    scale_what <- if (length(steps) == 1L) {
-      paste0("for an average ", item_name, " and an average ", facet_name,
-             " element")
-    } else if (isTRUE(fr$roles$thres)) {
-      paste0("per ", facet_name, " element, for an average ", item_name)
-    } else {
+    scale_what <- if (items_in_scale) {
       paste0("per ", item_name, ", for an average ", facet_name, " element")
+    } else {
+      paste0("per ", facet_name, " element, for an average ", item_name)
     }
     band_caption <- paste0(
       "Bands span the locations at which each response category is the ",
@@ -383,14 +380,9 @@ plot_facet_map <- function(model, facet_var, item_var = item,
       x_label = x_label, drop_prob = cat_post$categories,
       rev_prob = cat_post$disordered, cat_offset = cat_offset
     ) +
-      ggplot2::labs(y = paste0(if (isTRUE(fr$roles$thres)) lab_facet else
-        cap1(item_name), "\nthresholds")) +
+      ggplot2::labs(y = paste0(if (items_in_scale) cap1(item_name) else
+        lab_facet, "\nthresholds")) +
       left_title
-    # One row needs no row label: the axis title names it
-    if (length(steps) == 1L) {
-      p4 <- p4 + ggplot2::theme(axis.text.y = ggplot2::element_blank(),
-                                axis.ticks.y = ggplot2::element_blank())
-    }
   } else {
     p3 <- p3 + ggplot2::labs(caption = .erb_caption(base_caption))
   }
@@ -402,12 +394,14 @@ plot_facet_map <- function(model, facet_var, item_var = item,
                 scale = if (is.null(scale_tbl)) NULL else
                   tibble::as_tibble(scale_tbl)))
   }
+  plots <- list(p1, p2, p3, p4)
   if (is.null(height_ratios)) {
-    height_ratios <- c(3, max(1.2, 0.45 * n_j), max(1.2, 0.45 * n_i))
-    if (!is.null(p4)) height_ratios <- c(height_ratios,
-                                         max(1.6, 0.9 * length(steps)) + 1)
+    height_ratios <- c(3, max(1.2, 0.45 * n_j), max(1.2, 0.45 * n_i),
+                       if (is.null(steps)) 0 else
+                         max(1.6, 0.9 * length(steps)) + 1)
+    height_ratios <- height_ratios[!vapply(plots, is.null, logical(1))]
   }
-  plots <- if (is.null(p4)) list(p1, p2, p3) else list(p1, p2, p3, p4)
+  plots <- plots[!vapply(plots, is.null, logical(1))]
   patchwork::wrap_plots(plots, ncol = 1) +
     patchwork::plot_layout(heights = height_ratios)
 }
