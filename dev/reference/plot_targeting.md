@@ -268,31 +268,23 @@ fit_pcm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Default: category bands, EAP person locations, items in data order
 plot_targeting(fit_pcm)
-#> Error: object 'fit_pcm' not found
 
 # WLE person locations, items sorted by location, labelled categories
 plot_targeting(fit_pcm, person_estimate = "wle", sort_items = "location",
                category_labels = c("Not at all", "Several days",
                                   "More than half the days",
                                   "Nearly every day"))
-#> Error: object 'fit_pcm' not found
 
 # Dot-and-whisker panel
 plot_targeting(fit_pcm, panel = "thresholds")
-#> Error: object 'fit_pcm' not found
 
 # Panels and posterior summaries of the category structure
 res <- plot_targeting(fit_pcm, output = "list")
-#> Error: object 'fit_pcm' not found
 res$categories
-#> Error: object 'res' not found
 res$disordered
-#> Error: object 'res' not found
 
 # --- Dichotomous Rasch Model ---
 
@@ -310,10 +302,7 @@ fit_rm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 plot_targeting(fit_rm, sort_items = "location")
-#> Error: object 'fit_rm' not found
 # }
 ```

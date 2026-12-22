@@ -348,10 +348,11 @@ one logit scale, model with halo term\*](figures/mfrm-facet-map-1.png)
 logit scale, model with halo term*
 
 The raters spread about as much as the criteria, just under one logit
-from `R1` to `R6`, while the persons span about 3.5 logits. The rating
-scale has one row, since all raters and criteria share the thresholds,
-and shows where each category is the most likely rating for an average
-criterion and an average rater.
+from `R1` to `R6`, while the persons span about 3.5 logits. The bottom
+panel has one row per criterion, as in
+[`plot_targeting()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_targeting.md):
+the shared thresholds shifted by the criterion’s location, showing where
+each category is the most likely rating for an average rater.
 
 ## Rater fit
 

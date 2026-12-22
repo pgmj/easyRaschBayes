@@ -77,21 +77,11 @@ study.
 
 ``` r
 contr_sum_zero(4)
-#>         [,1]       [,2]       [,3]
-#> 1 -0.7071068 -0.4082483 -0.2886751
-#> 2  0.7071068 -0.4082483 -0.2886751
-#> 3  0.0000000  0.8164966 -0.2886751
-#> 4  0.0000000  0.0000000  0.8660254
 
 # The implied prior covariance of the level effects is proportional to
 # diag(K) - 1/K: equal variances, equal negative correlations
 H <- contr_sum_zero(c("A", "B", "C", "D"))
 round(H %*% t(H), 3)
-#>       A     B     C     D
-#> A  0.75 -0.25 -0.25 -0.25
-#> B -0.25  0.75 -0.25 -0.25
-#> C -0.25 -0.25  0.75 -0.25
-#> D -0.25 -0.25 -0.25  0.75
 
 if (FALSE) { # \dontrun{
 d <- data.frame(...)  # long data: id, item, rater, response

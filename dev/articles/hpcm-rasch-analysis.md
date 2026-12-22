@@ -809,6 +809,14 @@ model, all items pooled\*](figures/hpcm-calibration-hpcm-1.png)
 **Figure 12.** *PAV-adjusted calibration, hurdle partial credit model,
 all items pooled*
 
+With `ndraws_use = 500`, the two calls report 66 (PCM) and 100 (hurdle
+PCM) of the 9000 responses with Pareto k above 0.63, the cutoff for 500
+draws. With all 4000 draws, as in
+[`loo()`](https://mc-stan.org/loo/reference/loo.html) above, fewer than
+0.5% are above 0.7 for either model. The extra flags come from
+estimating k from fewer draws, and so few responses cannot visibly move
+the pooled curves.
+
 The PCM’s curve for the highest event is below the diagonal at high
 predictions: the PCM predicts the highest category too often for persons
 it places high. Its curve for the lowest event, any symptom reported, is

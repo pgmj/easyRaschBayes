@@ -137,9 +137,10 @@ bands, as in <code><a href="plot_targeting.html">plot_targeting</a></code>.</p><
 
 
 <dt id="arg-height-ratios">height_ratios<a class="anchor" aria-label="anchor" href="#arg-height-ratios"></a></dt>
-<dd><p>Optional relative heights of the panels (persons,
-facet elements, items and, for ordinal models, the rating scale).
-Default chosen from the number of rows.</p></dd>
+<dd><p>Optional relative heights of the panels shown
+(persons, facet elements, items unless they are in the rating scale
+panel, and the rating scale for ordinal models). Default chosen from
+the number of rows.</p></dd>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
@@ -151,8 +152,9 @@ Default chosen from the number of rows.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>With <code>output = "patchwork"</code>, a <code>patchwork</code> object.
 With <code>output = "list"</code>, a list with <code>p1</code> (persons),
-<code>p2</code> (facet elements), <code>p3</code> (items), <code>p4</code> (rating
-scale, or <code>NULL</code> for dichotomous models), <code>persons</code> (person
+<code>p2</code> (facet elements), <code>p3</code> (items, or <code>NULL</code> when the
+rating scale panel has one row per item), <code>p4</code> (rating scale, or
+<code>NULL</code> for dichotomous models), <code>persons</code> (person
 locations), <code>elements</code> (one row per facet element and item:
 <code>facet</code>, <code>element</code>, <code>location</code>, <code>lower</code>,
 <code>upper</code>) and <code>scale</code> (one row per scale row and threshold).</p>
@@ -171,13 +173,14 @@ facet locations are those of <code><a href="facet_parameters.html">facet_paramet
 (EAP), on this scale. Person x facet (halo) effects are not included.</p>
 <p><strong>Rating scale.</strong> The bottom panel shows where each response
 category is the most likely rating, as in <code><a href="plot_targeting.html">plot_targeting</a></code>.
-With one set of thresholds (rating scale model), there is one row, for an
-average item rated by an average facet element. With thresholds by item
-(<code>thres(gr = item)</code>) there is one row per item, and with thresholds
-by facet element (<code>thres(gr = rater)</code>) one row per element, each for
-the average of the other facet. Points and intervals under the bars are
-the thresholds with their credible intervals. Dichotomous models have no
-rating scale panel.</p>
+With one set of thresholds (rating scale model) or thresholds by item
+(<code>thres(gr = item)</code>) there is one row per item, at the item's own
+thresholds for an average facet element, as in
+<code><a href="plot_targeting.html">plot_targeting</a></code>. These rows take the place of the item panel.
+With thresholds by facet element (<code>thres(gr = rater)</code>) there is one
+row per element, for an average item, and the item panel is kept. Points
+and intervals under the bars are the thresholds with their credible
+intervals. Dichotomous models have no rating scale panel.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -193,29 +196,25 @@ MESA Press.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/paul-buerkner/brms" class="external-link">brms</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># Simulated ratings: 60 persons, 3 items, 4 raters, two raters per</span></span></span>
-<span class="r-in"><span><span class="co"># person, 4 categories</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">60</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">p</span>, item <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"i1"</span>, <span class="st">"i2"</span>, <span class="st">"i3"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>              rater <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">(</span><span class="va">p</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">4</span> <span class="op">+</span> <span class="fl">1</span>, <span class="va">p</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">4</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>              stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>R1 <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, R2 <span class="op">=</span> <span class="fl">0</span>, R3 <span class="op">=</span> <span class="fl">0.2</span>, R4 <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">eta</span> <span class="op">&lt;-</span> <span class="va">theta</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">id</span><span class="op">]</span> <span class="op">-</span> <span class="va">sev</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">rater</span><span class="op">]</span></span></span>
-<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">rating</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">eta</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span><span class="va">rating</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">item</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">rater</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">d</span>,</span></span>
-<span class="r-in"><span>           family <span class="op">=</span> <span class="va">acat</span>, chains <span class="op">=</span> <span class="fl">2</span>, iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Compiling Stan program...</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .fun(model_code = .x1):</span> Boost not found; call install.packages('BH')</span>
-<span class="r-in"><span><span class="fu">plot_facet_map</span><span class="op">(</span><span class="va">fit</span>, facet_var <span class="op">=</span> <span class="va">rater</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'fit' not found</span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
-</code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># \donttest{</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/paul-buerkner/brms" class="external-link">brms</a></span><span class="op">)</span></span>
+<span><span class="co"># Simulated ratings: 60 persons, 3 items, 4 raters, two raters per</span></span>
+<span><span class="co"># person, 4 categories</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">60</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">p</span>, item <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"i1"</span>, <span class="st">"i2"</span>, <span class="st">"i3"</span><span class="op">)</span>,</span>
+<span>              rater <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"R"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">(</span><span class="va">p</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">4</span> <span class="op">+</span> <span class="fl">1</span>, <span class="va">p</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">4</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>              stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span></span>
+<span><span class="va">sev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>R1 <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, R2 <span class="op">=</span> <span class="fl">0</span>, R3 <span class="op">=</span> <span class="fl">0.2</span>, R4 <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span>
+<span><span class="va">eta</span> <span class="op">&lt;-</span> <span class="va">theta</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">id</span><span class="op">]</span> <span class="op">-</span> <span class="va">sev</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">rater</span><span class="op">]</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">rating</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">eta</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span><span class="va">rating</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">item</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">rater</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">d</span>,</span>
+<span>           family <span class="op">=</span> <span class="va">acat</span>, chains <span class="op">=</span> <span class="fl">2</span>, iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="fu">plot_facet_map</span><span class="op">(</span><span class="va">fit</span>, facet_var <span class="op">=</span> <span class="va">rater</span><span class="op">)</span></span>
+<span><span class="co"># }</span></span></code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

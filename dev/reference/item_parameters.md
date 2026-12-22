@@ -207,41 +207,30 @@ fit_pcm <- brm(
   family = acat,
   chains = 4, cores = 2, iter = 1000 # use more iter and cores
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 ip <- item_parameters(fit_pcm)
-#> Error: object 'fit_pcm' not found
 
 # Long format: one row per threshold
 ip$locations
-#> Error: object 'ip' not found
 
 # Wide format: one row per item, easy to scan
 ip$locations_wide
-#> Error: object 'ip' not found
 
 # Full summary with SE and HDCI
 ip$summary
-#> Error: object 'ip' not found
 
 # Item information
 ip$item_information
-#> Error: object 'ip' not found
 
 # Threshold ordering diagnostic
 ip$threshold_order
-#> Error: object 'ip' not found
 
 # Person SD
 ip$person_sd
-#> Error: object 'ip' not found
 
 # With full posterior draws
 ip_draws <- item_parameters(fit_pcm, draws = TRUE)
-#> Error: object 'fit_pcm' not found
 dim(ip_draws$draws_matrix)
-#> Error: object 'ip_draws' not found
 
 # --- Dichotomous Rasch ---
 
@@ -257,17 +246,11 @@ fit_rm <- brm(
   family = bernoulli(),
   chains = 4, cores = 2, iter = 1000 # use more iter and cores
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 ip_rm <- item_parameters(fit_rm)
-#> Error: object 'fit_rm' not found
 # Wide and long are equivalent for dichotomous:
 ip_rm$locations
-#> Error: object 'ip_rm' not found
 ip_rm$locations_wide
-#> Error: object 'ip_rm' not found
 ip_rm$summary
-#> Error: object 'ip_rm' not found
 # }
 ```

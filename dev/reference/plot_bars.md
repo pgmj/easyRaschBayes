@@ -101,7 +101,6 @@ items <- phq9[, 1:9]
 # Basic response distribution plot
 plot_bars(items)
 
-
 # With custom item labels
 plot_bars(
   items,
@@ -109,7 +108,6 @@ plot_bars(
                   "Self-worth", "Concentration", "Psychomotor",
                   "Self-harm")
 )
-
 
 # Two-column layout with wrapped labels, first four items
 plot_bars(
@@ -123,12 +121,10 @@ plot_bars(
   ncol = 2, label_wrap = 20
 )
 
-
 # With custom category labels
 plot_bars(
   items,
   category_labels = c("Not at all", "Several days",
                       "More than half the days", "Nearly every day")
 )
-
 ```

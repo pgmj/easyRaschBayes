@@ -244,22 +244,15 @@ fit_pcm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000 
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Q3 residual correlations
 q3_draws <- q3_statistic(fit_pcm, ndraws_use = 500)
-#> Error: object 'fit_pcm' not found
 
 # Postprocess
 result <- q3_post(q3_draws)
-#> Error: object 'q3_draws' not found
 result$summary
-#> Error: object 'result' not found
 result$hdi
-#> Error: object 'result' not found
 result$plot
-#> Error: object 'result' not found
 
 # --- Dichotomous Rasch Model ---
 
@@ -277,20 +270,13 @@ fit_rm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000 
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 q3_draws <- q3_statistic(fit_rm, ndraws_use = 500)
-#> Error: object 'fit_rm' not found
 
 # Postprocess
 result <- q3_post(q3_draws)
-#> Error: object 'q3_draws' not found
 result$summary
-#> Error: object 'result' not found
 result$hdi
-#> Error: object 'result' not found
 result$plot
-#> Error: object 'result' not found
 # }
 ```

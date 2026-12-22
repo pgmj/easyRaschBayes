@@ -182,22 +182,15 @@ fit_rm <- brm(
   family = bernoulli(),
   chains = 4, cores = 2, iter = 1000 # use more iter and cores
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Basic usage — rows match original person order
 pp <- person_parameters(fit_rm)
-#> Error: object 'fit_rm' not found
 pp$person_estimates
-#> Error: object 'pp' not found
 pp$score_table
-#> Error: object 'pp' not found
 
 # With full posterior draws (e.g., for RMUreliability)
 pp_draws <- person_parameters(fit_rm, draws = TRUE)
-#> Error: object 'fit_rm' not found
 RMUreliability(pp_draws$draws_matrix)
-#> Error: object 'pp_draws' not found
 
 # --- Polytomous PCM (acat) ---
 
@@ -212,12 +205,8 @@ fit_pcm <- brm(
   family = acat,
   chains = 4, cores = 2, iter = 1000 # use more iter and cores
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 pp_pcm <- person_parameters(fit_pcm)
-#> Error: object 'fit_pcm' not found
 pp_pcm$score_table
-#> Error: object 'pp_pcm' not found
 # }
 ```

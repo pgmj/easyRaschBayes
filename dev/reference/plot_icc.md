@@ -261,24 +261,18 @@ fit_pcm <- brm(
   family = acat,
   chains = 4, cores = 2, iter = 1000 # use more iter and cores
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Basic ICC plot with 5 class intervals
 plot_icc(fit_pcm)
-#> Error: object 'fit_pcm' not found
 
 # Select specific items, one group per sum score
 plot_icc(fit_pcm, items = c("q1", "q2"), method = "score")
-#> Error: object 'fit_pcm' not found
 
 # Groups defined by hand: sum scores 1-9, 10-14, 15-19 and 20-26
 plot_icc(fit_pcm, method = "manual", score_breaks = c(10, 15, 20))
-#> Error: object 'fit_pcm' not found
 
 # With DIF overlay by gender and partial gamma annotation
 plot_icc(fit_pcm, dif_var = gender, dif_data = df_pcm,
          dif_labels = c("Female", "Male"), class_intervals = 5)
-#> Error: object 'fit_pcm' not found
 # }
 ```

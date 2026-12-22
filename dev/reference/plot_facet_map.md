@@ -87,9 +87,10 @@ plot_facet_map(
 
 - height_ratios:
 
-  Optional relative heights of the panels (persons, facet elements,
-  items and, for ordinal models, the rating scale). Default chosen from
-  the number of rows.
+  Optional relative heights of the panels shown (persons, facet
+  elements, items unless they are in the rating scale panel, and the
+  rating scale for ordinal models). Default chosen from the number of
+  rows.
 
 - output:
 
@@ -100,10 +101,11 @@ plot_facet_map(
 
 With `output = "patchwork"`, a `patchwork` object. With
 `output = "list"`, a list with `p1` (persons), `p2` (facet elements),
-`p3` (items), `p4` (rating scale, or `NULL` for dichotomous models),
-`persons` (person locations), `elements` (one row per facet element and
-item: `facet`, `element`, `location`, `lower`, `upper`) and `scale` (one
-row per scale row and threshold).
+`p3` (items, or `NULL` when the rating scale panel has one row per
+item), `p4` (rating scale, or `NULL` for dichotomous models), `persons`
+(person locations), `elements` (one row per facet element and item:
+`facet`, `element`, `location`, `lower`, `upper`) and `scale` (one row
+per scale row and threshold).
 
 ## Details
 
@@ -122,13 +124,15 @@ on this scale. Person x facet (halo) effects are not included.
 **Rating scale.** The bottom panel shows where each response category is
 the most likely rating, as in
 [`plot_targeting`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_targeting.md).
-With one set of thresholds (rating scale model), there is one row, for
-an average item rated by an average facet element. With thresholds by
-item (`thres(gr = item)`) there is one row per item, and with thresholds
-by facet element (`thres(gr = rater)`) one row per element, each for the
-average of the other facet. Points and intervals under the bars are the
-thresholds with their credible intervals. Dichotomous models have no
-rating scale panel.
+With one set of thresholds (rating scale model) or thresholds by item
+(`thres(gr = item)`) there is one row per item, at the item's own
+thresholds for an average facet element, as in
+[`plot_targeting`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_targeting.md).
+These rows take the place of the item panel. With thresholds by facet
+element (`thres(gr = rater)`) there is one row per element, for an
+average item, and the item panel is kept. Points and intervals under the
+bars are the thresholds with their credible intervals. Dichotomous
+models have no rating scale panel.
 
 ## References
 
@@ -162,9 +166,6 @@ d$rating <- 1 + rbinom(nrow(d), 3, plogis(eta))
 
 fit <- brm(rating ~ 1 + item + (1 | rater) + (1 | id), data = d,
            family = acat, chains = 2, iter = 1000)
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 plot_facet_map(fit, facet_var = rater)
-#> Error: object 'fit' not found
 # }
 ```

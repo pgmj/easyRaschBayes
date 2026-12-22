@@ -97,7 +97,6 @@ items <- phq9[, 1:9]
 # Basic tile plot
 plot_tile(items)
 
-
 # With custom item labels
 plot_tile(
   items,
@@ -105,7 +104,6 @@ plot_tile(
                   "Self-worth", "Concentration", "Psychomotor",
                   "Self-harm")
 )
-
 
 # With custom category labels and percentages
 plot_tile(
@@ -115,8 +113,6 @@ plot_tile(
   percent = TRUE
 )
 
-
 # Adjust cutoff for highlighting
 plot_tile(items, cutoff = 20, highlight = TRUE)
-
 ```

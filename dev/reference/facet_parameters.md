@@ -193,14 +193,9 @@ d$y <- rbinom(nrow(d), 1, plogis(theta[d$id] - severity[d$rater]))
 
 fit <- brm(y ~ 1 + item + (1 | rater) + (1 | id), data = d,
            family = bernoulli(), chains = 2, iter = 1000)
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 fp <- facet_parameters(fit, facet_var = rater, draws = TRUE)
-#> Error: object 'fit' not found
 fp$summary
-#> Error: object 'fp' not found
 RMUreliability(fp$draws_matrix)
-#> Error: object 'fp' not found
 # }
 ```

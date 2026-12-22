@@ -273,25 +273,18 @@ fit_pcm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000 
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Compute infit per item
 item_infit <- infit_statistic(
   model      = fit_pcm,
   ndraws_use = 100 # use at least 500
 )
-#> Error: object 'fit_pcm' not found
 
 # Post-process draws
 infit_results <- infit_post(item_infit)
-#> Error: object 'item_infit' not found
 infit_results$summary
-#> Error: object 'infit_results' not found
 infit_results$hdi
-#> Error: object 'infit_results' not found
 infit_results$plot
-#> Error: object 'infit_results' not found
 
 # --- Dichotomous Rasch Model ---
 
@@ -309,24 +302,17 @@ fit_rm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000 
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 item_infit_rm <- infit_statistic(
   model      = fit_rm,
   ndraws_use = 100 # use at least 500
 )
-#> Error: object 'fit_rm' not found
 
 # Post-process draws
 infit_results <- infit_post(item_infit_rm)
-#> Error: object 'item_infit_rm' not found
 infit_results$summary
-#> Error: object 'infit_results' not found
 infit_results$hdi
-#> Error: object 'infit_results' not found
 infit_results$plot
-#> Error: object 'infit_results' not found
 
 # }
 ```

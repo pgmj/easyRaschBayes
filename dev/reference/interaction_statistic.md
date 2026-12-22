@@ -326,17 +326,13 @@ d$y <- rbinom(nrow(d), 1, plogis(d$theta - b[d$item]))
 
 fit <- brm(y ~ 1 + item + (1 | rater) + (1 | id), data = d,
            family = bernoulli(), chains = 2, iter = 1000)
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Rater x item bias
 interaction_statistic(fit, facet_var = rater)$summary
-#> Error: object 'fit' not found
 
 # Differential severity by gender (gender is not in the model, so pass
 # the data)
 interaction_statistic(fit, facet_var = rater, interaction = "group",
                       group_var = gender, data = d)$summary
-#> Error: object 'fit' not found
 # }
 ```

@@ -429,20 +429,15 @@ fit_base <- brm(
   cores  = 2, # use more cores if you have
   iter   = 1000 # use at least 2000 
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 dif_result <- dif_statistic(
   model     = fit_base,
   group_var = gender,
   data      = df
 )
-#> Error: object 'fit_base' not found
 
 dif_result$summary
-#> Error: object 'dif_result' not found
 dif_result$plot
-#> Error: object 'dif_result' not found
 
 # --- Partial Credit Model: uniform DIF ---
 
@@ -461,26 +456,17 @@ fit_pcm <- brm(
   cores  = 2, # use more cores if you have
   iter   = 1000 # use at least 2000 
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Uniform DIF (default): one shift per item, Gini anchor
 dif_uni <- dif_statistic(fit_pcm, group_var = gender, data = df_pcm)
-#> Error: object 'fit_pcm' not found
 dif_uni$plot
-#> Error: object 'dif_uni' not found
 dif_uni$anchor_criterion
-#> Error: object 'dif_uni' not found
 dif_uni$anchor_plot
-#> Error: object 'dif_uni' not found
 
 # Non-uniform DIF: threshold-level effects
 dif_nu <- dif_statistic(fit_pcm, group_var = gender, data = df_pcm,
                          dif_type = "non-uniform")
-#> Error: object 'fit_pcm' not found
 dif_nu$summary
-#> Error: object 'dif_nu' not found
 dif_nu$plot
-#> Error: object 'dif_nu' not found
 # }
 ```

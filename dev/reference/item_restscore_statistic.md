@@ -250,23 +250,17 @@ fit_pcm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000 
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Item-restscore association
 irs <- item_restscore_statistic(
   model      = fit_pcm,
   ndraws_use = 100 # use at least 500
 )
-#> Error: object 'fit_pcm' not found
 
 # Post-process draws
 irs_results <- item_restscore_post(irs)
-#> Error: object 'irs' not found
 irs_results$summary
-#> Error: object 'irs_results' not found
 irs_results$plot
-#> Error: object 'irs_results' not found
 
 # --- Dichotomous Rasch Model ---
 
@@ -284,21 +278,15 @@ fit_rm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000 
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 irs_rm <- item_restscore_statistic(
   model      = fit_rm,
   ndraws_use = 100 # use at least 500
 )
-#> Error: object 'fit_rm' not found
 
 # Post-process draws
 irs_results <- item_restscore_post(irs_rm)
-#> Error: object 'irs_rm' not found
 irs_results$summary
-#> Error: object 'irs_results' not found
 irs_results$plot
-#> Error: object 'irs_results' not found
 # }
 ```

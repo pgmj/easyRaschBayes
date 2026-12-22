@@ -934,6 +934,12 @@ model, all items pooled</em>
 credit model, all items pooled</em>
 </p>
 </div>
+<p>With <code>ndraws_use = 500</code>, the two calls report 66 (PCM) and
+100 (hurdle PCM) of the 9000 responses with Pareto k above 0.63, the
+cutoff for 500 draws. With all 4000 draws, as in <code><a href="https://mc-stan.org/loo/reference/loo.html" class="external-link">loo()</a></code>
+above, fewer than 0.5% are above 0.7 for either model. The extra flags
+come from estimating k from fewer draws, and so few responses cannot
+visibly move the pooled curves.</p>
 <p>The PCM’s curve for the highest event is below the diagonal at high
 predictions: the PCM predicts the highest category too often for persons
 it places high. Its curve for the lowest event, any symptom reported, is

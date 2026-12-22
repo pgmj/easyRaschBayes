@@ -189,29 +189,28 @@ draws extraction.</p></div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
-<span class="r-in"><span><span class="co"># Fit a hurdle PCM with the hurdle_acat() family</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsformula.html" class="external-link">bf</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    <span class="va">response</span> <span class="op">|</span> <span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://paulbuerkner.com/brms/reference/addition-terms.html" class="external-link">thres</a></span><span class="op">(</span>gr <span class="op">=</span> <span class="va">item</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span><span class="va">g</span><span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>    <span class="va">hu</span> <span class="op">~</span> <span class="fl">0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">item</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span><span class="va">g</span><span class="op">|</span> <span class="va">id</span><span class="op">)</span></span></span>
-<span class="r-in"><span>  <span class="op">)</span>,</span></span>
-<span class="r-in"><span>  data     <span class="op">=</span> <span class="va">dat</span>,</span></span>
-<span class="r-in"><span>  family   <span class="op">=</span> <span class="fu"><a href="hurdle_acat.html">hurdle_acat</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  stanvars <span class="op">=</span> <span class="fu"><a href="hurdle_acat_stanvars.html">hurdle_acat_stanvars</a></span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Option 1: pass the brmsfit directly</span></span></span>
-<span class="r-in"><span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu">RMUreliability_hpcm</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">rel</span><span class="op">$</span><span class="va">hurdle</span></span></span>
-<span class="r-in"><span><span class="va">rel</span><span class="op">$</span><span class="va">pcm</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Option 2: reuse a cached person_parameters_hpcm() result</span></span></span>
-<span class="r-in"><span><span class="va">pp</span>  <span class="op">&lt;-</span> <span class="fu"><a href="person_parameters_hpcm.html">person_parameters_hpcm</a></span><span class="op">(</span><span class="va">fit</span>, draws <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu">RMUreliability_hpcm</span><span class="op">(</span><span class="va">pp</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
-<span class="r-in"><span></span></span>
-</code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span>
+<span><span class="co"># Fit a hurdle PCM with the hurdle_acat() family</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span>
+<span>  <span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsformula.html" class="external-link">bf</a></span><span class="op">(</span></span>
+<span>    <span class="va">response</span> <span class="op">|</span> <span class="fu">brms</span><span class="fu">::</span><span class="fu"><a href="https://paulbuerkner.com/brms/reference/addition-terms.html" class="external-link">thres</a></span><span class="op">(</span>gr <span class="op">=</span> <span class="va">item</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span><span class="va">g</span><span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>    <span class="va">hu</span> <span class="op">~</span> <span class="fl">0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">item</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span><span class="va">g</span><span class="op">|</span> <span class="va">id</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  data     <span class="op">=</span> <span class="va">dat</span>,</span>
+<span>  family   <span class="op">=</span> <span class="fu"><a href="hurdle_acat.html">hurdle_acat</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  stanvars <span class="op">=</span> <span class="fu"><a href="hurdle_acat_stanvars.html">hurdle_acat_stanvars</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Option 1: pass the brmsfit directly</span></span>
+<span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu">RMUreliability_hpcm</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="va">rel</span><span class="op">$</span><span class="va">hurdle</span></span>
+<span><span class="va">rel</span><span class="op">$</span><span class="va">pcm</span></span>
+<span></span>
+<span><span class="co"># Option 2: reuse a cached person_parameters_hpcm() result</span></span>
+<span><span class="va">pp</span>  <span class="op">&lt;-</span> <span class="fu"><a href="person_parameters_hpcm.html">person_parameters_hpcm</a></span><span class="op">(</span><span class="va">fit</span>, draws <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu">RMUreliability_hpcm</span><span class="op">(</span><span class="va">pp</span><span class="op">)</span></span>
+<span><span class="op">}</span> <span class="co"># }</span></span>
+<span></span></code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
