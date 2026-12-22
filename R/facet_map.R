@@ -30,15 +30,15 @@
 #' @param viridis_option,viridis_begin,viridis_end Palette of the category
 #'   bands, as in \code{\link{plot_targeting}}.
 #' @param height_ratios Optional relative heights of the panels (persons,
-#'   elements and, for ordinal models, the rating scale). Default chosen
-#'   from the number of rows.
+#'   facet elements, items and, for ordinal models, the rating scale).
+#'   Default chosen from the number of rows.
 #' @param output \code{"patchwork"} (default) returns the combined plot,
 #'   \code{"list"} the panels and the tables behind them.
 #'
 #' @return With \code{output = "patchwork"}, a \code{patchwork} object.
 #'   With \code{output = "list"}, a list with \code{p1} (persons),
-#'   \code{p2} (facet elements and items), \code{p3} (rating scale, or
-#'   \code{NULL} for dichotomous models), \code{persons} (person
+#'   \code{p2} (facet elements), \code{p3} (items), \code{p4} (rating
+#'   scale, or \code{NULL} for dichotomous models), \code{persons} (person
 #'   locations), \code{elements} (one row per facet element and item:
 #'   \code{facet}, \code{element}, \code{location}, \code{lower},
 #'   \code{upper}) and \code{scale} (one row per scale row and threshold).
@@ -247,6 +247,17 @@ plot_facet_map <- function(model, facet_var, item_var = item,
   x_breaks <- seq(xlim[1], xlim[2], by = 1)
   x_label <- "Location (logit scale, items and facet centred)"
 
+  # Every panel is labelled by a horizontal y-axis title on the left.
+  # patchwork gives the titles one shared column, so they line up (facet
+  # strips would not: each sits next to its own tick labels).
+  cap1 <- function(x) paste0(toupper(substr(x, 1, 1)), substring(x, 2))
+  lab_facet <- cap1(facet_name)
+  lab_item <- paste0(cap1(item_name), "\naverage")
+  left_title <- ggplot2::theme(
+    axis.title.y.left = ggplot2::element_text(angle = 0, vjust = 0.5,
+                                              margin = ggplot2::margin(r = 8))
+  )
+
   # ---- Persons -------------------------------------------------------------
   if (is.null(bins)) bins <- max(11L, ceiling(n_i * n_j / 2))
   p_mean <- mean(theta)
@@ -267,50 +278,44 @@ plot_facet_map <- function(model, facet_var, item_var = item,
     ggplot2::theme(axis.text.x = ggplot2::element_blank(),
                    axis.ticks.x = ggplot2::element_blank(),
                    plot.margin = ggplot2::margin(18, 5, 0, 5)) +
+    left_title +
     .erb_caption_theme()
 
   # ---- Facet elements and items -------------------------------------------
-  el <- elements
-  el$facet <- factor(el$facet, levels = c(facet_name, item_name))
-  if (sort_elements == "location") {
-    el <- el[order(el$facet, el$location), ]
-  } else {
-    el <- el[order(el$facet, match(el$element, c(facet_lev, item_lev))), ]
-  }
-  # Within each panel the first row is at the bottom; reverse the data
-  # order so the first level is on top
-  el$row <- factor(paste(el$facet, el$element, sep = "\r"),
-                   levels = if (sort_elements == "location") {
-                     paste(el$facet, el$element, sep = "\r")
-                   } else rev(paste(el$facet, el$element, sep = "\r")))
-  cols <- c("#E69F00", "#009E73")
-  names(cols) <- c(facet_name, item_name)
-  shapes <- c(16, 17)
-  names(shapes) <- names(cols)
-  p2 <- ggplot2::ggplot(el, ggplot2::aes(x = .data$location, y = .data$row,
-                                         colour = .data$facet,
-                                         shape = .data$facet))
-  if (show_ci) {
-    p2 <- p2 + ggplot2::geom_errorbar(
-      ggplot2::aes(xmin = .data$lower, xmax = .data$upper),
-      width = 0.3, linewidth = 0.5, orientation = "y")
-  }
-  p2 <- p2 +
-    ggplot2::geom_point(size = 2.5) +
-    ggplot2::facet_grid(facet ~ ., scales = "free_y", space = "free_y") +
-    ggplot2::scale_y_discrete(labels = function(x) sub(".*\r", "", x)) +
-    ggplot2::scale_colour_manual(values = cols, guide = "none") +
-    ggplot2::scale_shape_manual(values = shapes, guide = "none") +
-    ggplot2::scale_x_continuous(breaks = x_breaks, expand = c(0, 0)) +
-    ggplot2::coord_cartesian(xlim = xlim) +
-    ggplot2::labs(x = if (is.null(steps)) x_label else NULL, y = NULL) +
-    ggplot2::theme_bw() +
-    ggplot2::theme(plot.margin = ggplot2::margin(0, 5, 0, 5)) +
-    .erb_caption_theme()
-  if (!is.null(steps)) {
-    p2 <- p2 + ggplot2::theme(axis.text.x = ggplot2::element_blank(),
+  # One panel each; the first level is on top
+  element_panel <- function(type, levs, colour, shape, title, last) {
+    d <- elements[elements$facet == type, ]
+    ord <- if (sort_elements == "location") d$element[order(d$location)] else
+      rev(levs)
+    d$element <- factor(d$element, levels = ord)
+    p <- ggplot2::ggplot(d, ggplot2::aes(x = .data$location,
+                                         y = .data$element))
+    if (show_ci) {
+      p <- p + ggplot2::geom_errorbar(
+        ggplot2::aes(xmin = .data$lower, xmax = .data$upper),
+        width = 0.3, linewidth = 0.5, orientation = "y", colour = colour)
+    }
+    p <- p +
+      ggplot2::geom_point(size = 2.5, colour = colour, shape = shape) +
+      ggplot2::scale_x_continuous(breaks = x_breaks, expand = c(0, 0)) +
+      ggplot2::coord_cartesian(xlim = xlim) +
+      ggplot2::labs(x = if (last) x_label else NULL, y = title) +
+      ggplot2::theme_bw() +
+      ggplot2::theme(plot.margin = ggplot2::margin(0, 5, 0, 5)) +
+      left_title +
+      .erb_caption_theme()
+    if (!last) {
+      p <- p + ggplot2::theme(axis.text.x = ggplot2::element_blank(),
                               axis.ticks.x = ggplot2::element_blank())
+    }
+    list(plot = p, order = ord)
   }
+  pf <- element_panel(facet_name, facet_lev, "#E69F00", 16, lab_facet,
+                      last = FALSE)
+  pit <- element_panel(item_name, item_lev, "#009E73", 17, lab_item,
+                      last = is.null(steps))
+  p2 <- pf$plot
+  p3 <- pit$plot
 
   ci_txt <- if (show_ci) {
     sprintf(" Intervals are %d%% credible intervals.", round(ci_prob * 100))
@@ -324,7 +329,7 @@ plot_facet_map <- function(model, facet_var, item_var = item,
   )
 
   # ---- Rating scale ------------------------------------------------------
-  p3 <- NULL
+  p4 <- NULL
   if (!is.null(steps)) {
     n_cat <- ncol(steps[[1]]) + 1L
     resp_var <- as.character(stats::formula(model)$formula[[2]])
@@ -342,10 +347,8 @@ plot_facet_map <- function(model, facet_var, item_var = item,
                                  end = viridis_end)(n_cat)
     cat_post <- .category_posterior(steps, ci_prob)
     # Same order as the element panel, listed from the bottom row up
-    panel_rows <- as.character(el$element[el$facet == (
-      if (isTRUE(fr$roles$thres)) facet_name else item_name)])
     scale_order <- if (length(steps) == 1L) names(steps) else {
-      if (sort_elements == "location") panel_rows else rev(panel_rows)
+      as.character(if (isTRUE(fr$roles$thres)) pf$order else pit$order)
     }
     revs <- .threshold_reversals(scale_tbl, scale_order)
     bd <- .category_bands(scale_tbl, scale_order, xlim)
@@ -372,32 +375,39 @@ plot_facet_map <- function(model, facet_var, item_var = item,
       band_caption <- paste(band_caption,
                             "Red marks show disordered thresholds, as in plot_targeting().")
     }
-    p3 <- .targeting_category_panel(
+    p4 <- .targeting_category_panel(
       thr = scale_tbl, item_order = scale_order, xlim = xlim,
       category_labels = category_labels, fills = fills, show_ci = show_ci,
       row_gap = row_gap,
       caption_text = .erb_caption(paste(base_caption, band_caption)),
       x_label = x_label, drop_prob = cat_post$categories,
       rev_prob = cat_post$disordered, cat_offset = cat_offset
-    )
+    ) +
+      ggplot2::labs(y = paste0(if (isTRUE(fr$roles$thres)) lab_facet else
+        cap1(item_name), "\nthresholds")) +
+      left_title
+    # One row needs no row label: the axis title names it
+    if (length(steps) == 1L) {
+      p4 <- p4 + ggplot2::theme(axis.text.y = ggplot2::element_blank(),
+                                axis.ticks.y = ggplot2::element_blank())
+    }
   } else {
-    p2 <- p2 + ggplot2::labs(caption = .erb_caption(base_caption))
+    p3 <- p3 + ggplot2::labs(caption = .erb_caption(base_caption))
   }
 
   if (output == "list") {
     if (!is.null(scale_tbl)) names(scale_tbl) <- tolower(names(scale_tbl))
-    return(list(p1 = p1, p2 = p2, p3 = p3, persons = persons,
+    return(list(p1 = p1, p2 = p2, p3 = p3, p4 = p4, persons = persons,
                 elements = elements,
                 scale = if (is.null(scale_tbl)) NULL else
                   tibble::as_tibble(scale_tbl)))
   }
-  n_el <- nrow(elements)
   if (is.null(height_ratios)) {
-    height_ratios <- c(3, max(3, 0.45 * n_el))
-    if (!is.null(p3)) height_ratios <- c(height_ratios,
+    height_ratios <- c(3, max(1.2, 0.45 * n_j), max(1.2, 0.45 * n_i))
+    if (!is.null(p4)) height_ratios <- c(height_ratios,
                                          max(1.6, 0.9 * length(steps)) + 1)
   }
-  plots <- if (is.null(p3)) list(p1, p2) else list(p1, p2, p3)
+  plots <- if (is.null(p4)) list(p1, p2, p3) else list(p1, p2, p3, p4)
   patchwork::wrap_plots(plots, ncol = 1) +
     patchwork::plot_layout(heights = height_ratios)
 }

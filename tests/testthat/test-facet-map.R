@@ -52,7 +52,8 @@ test_that("dichotomous map: centred items and raters, persons shifted", {
   fp <- .facet_parameters_core(m, dr, "rater", "item", "id", FALSE, 0.9)
   expect_equal(el$location[el$facet == "rater"], fp$summary$location,
                tolerance = 1e-4)
-  expect_null(res$p3)
+  expect_s3_class(res$p3, "ggplot")
+  expect_null(res$p4)
   expect_null(res$scale)
 })
 
@@ -65,7 +66,7 @@ test_that("rating scale model: one scale row, centred thresholds", {
   res <- fm_core(m, dr, ordinal = TRUE)
   expect_equal(unique(res$scale$item), "Rating scale")
   expect_equal(res$scale$location, c(-1, 1.4) - 0.2)
-  expect_s3_class(res$p3, "ggplot")
+  expect_s3_class(res$p4, "ggplot")
   p <- fm_core(m, dr, ordinal = TRUE, output = "patchwork")
   expect_s3_class(p, "patchwork")
 })

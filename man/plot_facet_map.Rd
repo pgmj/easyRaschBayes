@@ -58,8 +58,8 @@ per category. Default: the category values in the data.}
 bands, as in \code{\link{plot_targeting}}.}
 
 \item{height_ratios}{Optional relative heights of the panels (persons,
-elements and, for ordinal models, the rating scale). Default chosen
-from the number of rows.}
+facet elements, items and, for ordinal models, the rating scale).
+Default chosen from the number of rows.}
 
 \item{output}{\code{"patchwork"} (default) returns the combined plot,
 \code{"list"} the panels and the tables behind them.}
@@ -67,8 +67,8 @@ from the number of rows.}
 \value{
 With \code{output = "patchwork"}, a \code{patchwork} object.
 With \code{output = "list"}, a list with \code{p1} (persons),
-\code{p2} (facet elements and items), \code{p3} (rating scale, or
-\code{NULL} for dichotomous models), \code{persons} (person
+\code{p2} (facet elements), \code{p3} (items), \code{p4} (rating
+scale, or \code{NULL} for dichotomous models), \code{persons} (person
 locations), \code{elements} (one row per facet element and item:
 \code{facet}, \code{element}, \code{location}, \code{lower},
 \code{upper}) and \code{scale} (one row per scale row and threshold).

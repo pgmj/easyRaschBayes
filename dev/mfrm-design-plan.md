@@ -794,3 +794,16 @@ pooled halo test's RM null rate is 7.5% (about 1.6 MC SEs above 5%).
 
 Feature comparison with TAM 4.3-25 in dev/mfrm-tam-gap-analysis.md. Main
 gaps: bias/interaction analysis, facet map, person fit. Discussion pending.
+
+## plot_facet_map() layout (2026-12-21)
+
+All panel labels sit on the left as horizontal y-axis titles: "Persons",
+"<Facet>", "<Item>\naverage" and "<Item>\nthresholds" (or "<Facet>\nthresholds"
+with `thres(gr = facet)`). Facet strips were tried first, but patchwork
+aligns panels, not strips, so each strip sat next to its own tick labels
+and the left edges did not line up. Axis titles share one column in
+patchwork and do line up. The facet and item panels are therefore separate
+plots: `output = "list"` now returns `p1` persons, `p2` facet elements,
+`p3` items, `p4` rating scale (was `p2` elements + items, `p3` scale).
+With one scale row the row label "Rating scale" is hidden, since the title
+names it. All panels theme_bw().
