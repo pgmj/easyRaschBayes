@@ -117,7 +117,10 @@ for setup.
 
 - `dif_statistic()`: refits the model with item-specific group differences,
   estimates the difference in latent means (impact) separately, and
-  summarises the posterior of each item's DIF
+  summarises the posterior of each item's DIF. With `covariate_var`, DIF by a
+  numeric variable such as age, without cutting it into groups
+- `plot_residual_covariate()`: observed minus expected item scores along a
+  numeric variable such as age
 - `plot_icc()` with `dif_var`: conditional item characteristic curves by
   group, with partial gamma
 
@@ -132,6 +135,8 @@ for setup.
 - `plot_targeting()`: person-item targeting plot with the ranges where each
   response category is the most likely, threshold credible intervals, and
   the posterior probability of collapsed categories and disordered thresholds
+- `plot_sumscore()`: observed sum scores against those the model predicts for
+  new persons, also for the hurdle partial credit model
 - `RMUreliability()`: reliability from relative measurement uncertainty
   (Bignardi et al., 2026)
 

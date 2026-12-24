@@ -53,10 +53,14 @@ reference:
 - title: Dimensionality
   contents:
   - plot_residual_pca
+- title: Person Distribution
+  contents:
+  - plot_sumscore
 - title: Differential Item Functioning
   contents:
   - dif_statistic
   - dif_reanchor
+  - plot_residual_covariate
   - plot_icc
 - title: Plots
   contents:
@@ -100,3 +104,4 @@ reference:
   - plot_icc_hpcm
   - plot_calibration_hpcm
   - plot_targeting_hpcm
+  - plot_sumscore

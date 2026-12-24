@@ -227,7 +227,9 @@ plot_facet_map <- function(model, facet_var, item_var = item,
   }
 
   # ---- Axis --------------------------------------------------------------
-  vals <- c(theta, elements$location)
+  if (is.null(bins)) bins <- max(11L, ceiling(n_i * n_j / 2))
+  # Whole bars must fit: the person panel is not clipped
+  vals <- c(.hist_edges(theta, bins), elements$location)
   if (show_ci) vals <- c(vals, elements$lower, elements$upper)
   scale_tbl <- NULL
   if (!is.null(steps)) {
@@ -254,13 +256,9 @@ plot_facet_map <- function(model, facet_var, item_var = item,
   cap1 <- function(x) paste0(toupper(substr(x, 1, 1)), substring(x, 2))
   lab_facet <- cap1(facet_name)
   lab_item <- paste0(cap1(item_name), "\naverage")
-  left_title <- ggplot2::theme(
-    axis.title.y.left = ggplot2::element_text(angle = 0, vjust = 0.5,
-                                              margin = ggplot2::margin(r = 8))
-  )
+  left_title <- .left_title_theme()
 
   # ---- Persons -------------------------------------------------------------
-  if (is.null(bins)) bins <- max(11L, ceiling(n_i * n_j / 2))
   p_mean <- mean(theta)
   p_sd <- stats::sd(theta)
   p1 <- ggplot2::ggplot(persons, ggplot2::aes(x = .data$location)) +

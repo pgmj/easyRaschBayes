@@ -68,3 +68,6 @@ dev/results/interaction_group_refit/
 dev/results/interaction_group_refit_smoke/
 dev/results/interaction_group_refit_smoke*.rds
 dev/results/interaction_group_refit_2*.rds
+dev/results/dif_covariate_sim/
+dev/results/dif_covariate_sim_smoke/
+dev/results/dif_covariate_sim_smoke*.rds

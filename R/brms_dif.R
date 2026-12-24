@@ -25,6 +25,10 @@
 #' an anchor: by default a single item chosen with the Gini criterion
 #' (Strobl et al., 2021). See Details.
 #'
+#' DIF by a numeric person variable such as age is estimated without
+#' cutting it into groups with \code{covariate_var}, as the difference
+#' between two values of the variable.
+#'
 #' @param model A fitted \code{\link[brms]{brmsfit}} object from
 #'   the baseline (no-DIF) model.
 #' @param group_var An unquoted variable name identifying the
@@ -32,6 +36,7 @@
 #'   Must be a factor or character variable with exactly 2 levels
 #'   in the current implementation. The second level (in factor
 #'   level order) is the focal group, the first the reference group.
+#'   Give either \code{group_var} or \code{covariate_var}.
 #' @param item_var An unquoted variable name identifying the item
 #'   grouping variable. Default is \code{item}.
 #' @param person_var An unquoted variable name identifying the
@@ -77,6 +82,15 @@
 #'   including those of the baseline model that apply), for example
 #'   \code{brm(res$dif_formula, data = res$dif_data, prior =
 #'   res$dif_prior, family = family(model))}.
+#' @param covariate_var An unquoted name of a numeric person variable
+#'   (e.g., \code{age}), used instead of \code{group_var}. DIF and impact
+#'   are assumed to change linearly with it. Uniform and dichotomous DIF
+#'   only. Persons without a value are left out with a message. See
+#'   Continuous covariate in Details.
+#' @param covariate_values The two values of \code{covariate_var} to
+#'   compare, lower value first, for example \code{c(25, 65)}. DIF and
+#'   impact are the differences between persons at the second and the first
+#'   value. The default is the 10th and 90th percentiles over persons.
 #' @param ... Additional arguments passed to
 #'   \code{\link[brms]{update.brmsfit}} when refitting the DIF
 #'   model (e.g., \code{cores}, \code{control}). A \code{prior} given
@@ -138,7 +152,10 @@
 #'     \code{NULL} with fewer than three items.}
 #'   \item{settings}{A list with \code{prob}, \code{rope}, the items,
 #'     the group levels and the DIF type, used by
-#'     \code{\link{dif_reanchor}}.}
+#'     \code{\link{dif_reanchor}}. With \code{covariate_var} also
+#'     \code{covariate}: its name, the mean over persons and the two
+#'     values compared. With \code{refit = FALSE} it holds only
+#'     \code{covariate}, or is \code{NULL} without \code{covariate_var}.}
 #'   \item{dif_model}{The fitted DIF \code{brmsfit} object (if
 #'     \code{refit = TRUE}), or \code{NULL}.}
 #'   \item{dif_formula}{The \code{brmsformula} used for the DIF
@@ -254,6 +271,23 @@
 #' often than the true anchor at 400 persons. A smaller simulation of
 #' threshold-level DIF gave the same pattern. Results and code are in the
 #' package's development repository (\code{dev/dif-anchor-studies.qmd}).
+#'
+#' \strong{Continuous covariate.} With \code{covariate_var}, the 0/1
+#' indicator \code{g} is replaced by \code{(covariate - mean) / (high -
+#' low)}, where \code{low} and \code{high} are \code{covariate_values}.
+#' One unit is then the step from \code{low} to \code{high}, so DIF and
+#' impact are differences in logits between two kinds of persons, as for two
+#' groups, and the priors, the ROPE and the anchors mean the same. The
+#' values rescale the estimates, and values further apart make DIF larger
+#' relative to the ROPE and the prior. Choose them for their meaning and
+#' before seeing the results. The coefficient names in \code{dif_prior} are
+#' \code{difvalue} and \code{difc1} to \code{difc<K-1>}. DIF that rises and
+#' then falls with the covariate can be missed, since the model is linear.
+#' Check this with \code{\link{plot_residual_covariate}}, applied to
+#' \code{dif_model}.
+#' The person distribution has the same variance at every covariate value.
+#' The error rates given above are for two groups and have not been
+#' studied for a continuous covariate.
 #'
 #' \strong{Spacing.} For \code{dif_type = "non-uniform"}, the element
 #' \code{spacing} compares the distances between adjacent thresholds
@@ -374,6 +408,18 @@
 #'                          dif_type = "non-uniform")
 #' dif_nu$summary
 #' dif_nu$plot
+#'
+#' # DIF by age, comparing persons aged 65 and 25
+#' df_age <- na.omit(phq9[, c(paste0("q", 1:9), "age")])[1:200, ] %>%
+#'   mutate(across(q1:q9, ~ .x + 1)) %>%
+#'   rownames_to_column("id") %>%
+#'   pivot_longer(!c(id, age),
+#'                names_to = "item", values_to = "response")
+#' fit_age <- update(fit_pcm, newdata = df_age)
+#' dif_age <- dif_statistic(fit_age, covariate_var = age, data = df_age,
+#'                          covariate_values = c(25, 65))
+#' dif_age$summary
+#' dif_age$plot
 #' }
 #'
 #' @importFrom brms brm bf as_draws_df ndraws
@@ -393,6 +439,8 @@ dif_statistic <- function(
     prob = 0.95,
     rope = 0.5,
     refit = TRUE,
+    covariate_var,
+    covariate_values = NULL,
     ...
 ) {
 
@@ -407,7 +455,17 @@ dif_statistic <- function(
   anchor      <- match.arg(anchor)
   item_name  <- rlang::as_name(rlang::enquo(item_var))
   person_name <- rlang::as_name(rlang::enquo(person_var))
-  group_name  <- rlang::as_name(rlang::enquo(group_var))
+  is_cov <- !missing(covariate_var)
+  if (is_cov == !missing(group_var)) {
+    stop("Give either 'group_var' or 'covariate_var'.", call. = FALSE)
+  }
+  if (!is_cov && !is.null(covariate_values)) {
+    stop("'covariate_values' needs 'covariate_var'.", call. = FALSE)
+  }
+  # The grouping variable or the covariate, whichever is used.
+  group_name <- rlang::as_name(
+    if (is_cov) rlang::enquo(covariate_var) else rlang::enquo(group_var)
+  )
 
   # --- Resolve data source ---
   if (is.null(data)) {
@@ -425,31 +483,42 @@ dif_statistic <- function(
          call. = FALSE)
   }
   if (!group_name %in% names(dif_data)) {
-    stop("Group variable '", group_name, "' not found in data. ",
+    stop(if (is_cov) "Covariate '" else "Group variable '",
+         group_name, "' not found in data. ",
          "If '", group_name, "' was not part of the baseline model ",
          "formula, brms will have dropped it from model$data. ",
          "Please supply the original data frame via the 'data' ",
          "argument.", call. = FALSE)
   }
 
-  # Ensure group is factor
-  if (!is.factor(dif_data[[group_name]])) {
-    dif_data[[group_name]] <- as.factor(dif_data[[group_name]])
-  }
-  group_vals   <- dif_data[[group_name]]
-  group_levels <- levels(group_vals)
-  if (length(group_levels) != 2) {
-    stop("'", group_name, "' must have exactly 2 levels. Found: ",
-         length(group_levels), ".", call. = FALSE)
+  if (!is_cov) {
+    # Ensure group is factor
+    is_num <- is.numeric(dif_data[[group_name]])
+    if (!is.factor(dif_data[[group_name]])) {
+      dif_data[[group_name]] <- as.factor(dif_data[[group_name]])
+    }
+    group_vals   <- dif_data[[group_name]]
+    group_levels <- levels(group_vals)
+    if (length(group_levels) != 2) {
+      stop("'", group_name, "' must have exactly 2 levels. Found: ",
+           length(group_levels), ".",
+           if (is_num) " For a numeric variable, use 'covariate_var'.",
+           call. = FALSE)
+    }
   }
 
   family_name  <- stats::family(model)$family
   is_ordinal   <- grepl("acat|cumul|sratio|cratio",
                         family_name, ignore.case = TRUE)
+  if (is_cov && is_ordinal && dif_type == "non-uniform") {
+    stop("'covariate_var' needs dif_type = \"uniform\": thresholds per ",
+         "item and group have no counterpart for a continuous covariate.",
+         call. = FALSE)
+  }
   # Rows without an item label carry no item information; brms would drop
   # them anyway, and NA must not become an item of its own.
   dif_data   <- dif_data[!is.na(dif_data[[item_name]]), , drop = FALSE]
-  group_vals <- dif_data[[group_name]]
+  if (!is_cov) group_vals <- dif_data[[group_name]]
   unique_items <- unique(dif_data[[item_name]])
 
   if (length(unique_items) < 2L) {
@@ -468,14 +537,24 @@ dif_statistic <- function(
   # not identified by the data. Rows with a missing response are dropped
   # by brms, so they do not count.
   observed <- !is.na(dif_data[[resp_var]])
-  cells <- table(factor(dif_data[[item_name]][observed],
-                        levels = unique_items),
-                 group_vals[observed])
-  empty <- rownames(cells)[rowSums(cells == 0) > 0]
-  if (length(empty)) {
-    stop("Item(s) ", paste(empty, collapse = ", "), " have no responses ",
-         "in one of the groups, so their DIF cannot be estimated.",
-         call. = FALSE)
+  covariate <- NULL
+  if (is_cov) {
+    covariate <- .dif_covariate(
+      dif_data[[group_name]], dif_data[[person_name]], dif_data[[item_name]],
+      observed, group_name, covariate_values
+    )
+    group_levels <- covariate$labels
+    dif_data <- dif_data[covariate$keep, , drop = FALSE]
+  } else {
+    cells <- table(factor(dif_data[[item_name]][observed],
+                          levels = unique_items),
+                   group_vals[observed])
+    empty <- rownames(cells)[rowSums(cells == 0) > 0]
+    if (length(empty)) {
+      stop("Item(s) ", paste(empty, collapse = ", "), " have no responses ",
+           "in one of the groups, so their DIF cannot be estimated.",
+           call. = FALSE)
+    }
   }
 
   # ================================================================
@@ -485,9 +564,15 @@ dif_statistic <- function(
   # 0/1 indicator for the focal group (group_levels[2]). A numeric
   # indicator gives one coefficient per item in (0 + ind | item), where a
   # factor would give one per level and be collinear with the thresholds.
-  ind_name <- "difgroup"
+  # For a covariate, the scaled value: one unit is the step from the lower
+  # to the higher comparison value.
+  ind_name <- if (is_cov) "difvalue" else "difgroup"
   while (ind_name %in% names(dif_data)) ind_name <- paste0(ind_name, "x")
-  dif_data[[ind_name]] <- as.numeric(group_vals == group_levels[2])
+  dif_data[[ind_name]] <- if (is_cov) {
+    covariate$x[covariate$keep]
+  } else {
+    as.numeric(group_vals == group_levels[2])
+  }
 
   # The dichotomous and uniform models add the group effect to the
   # baseline formula, so a group term already there would be collinear
@@ -496,7 +581,7 @@ dif_statistic <- function(
       group_name %in% all.vars(base_formula[[3]])) {
     stop("The baseline model already contains '", group_name, "'. ",
          "Fit the baseline model without it; dif_statistic() adds the ",
-         "group effect.", call. = FALSE)
+         "effect.", call. = FALSE)
   }
 
   resp_text <- deparse(base_formula[[2]], width.cutoff = 500)
@@ -617,7 +702,9 @@ dif_statistic <- function(
       anchor_items   = anchor_items,
       anchor_criterion = NULL,
       anchor_plot    = NULL,
-      settings       = NULL,
+      settings       = if (is_cov) {
+        list(covariate = covariate[c("name", "mean", "values")])
+      },
       dif_model      = NULL,
       dif_formula    = dif_formula,
       dif_data       = dif_data,
@@ -653,6 +740,9 @@ dif_statistic <- function(
     group_levels   = group_levels,
     dif_type       = if (is_ordinal) dif_type else "dichotomous"
   )
+  if (is_cov) {
+    fin$settings$covariate <- covariate[c("name", "mean", "values")]
+  }
   c(fin[setdiff(names(fin), "plot")],
     list(dif_model = dif_model, dif_formula = dif_formula,
          baseline_model = model, plot = fin$plot))
@@ -744,9 +834,86 @@ dif_reanchor <- function(dif_result, anchor = NULL,
     group_levels   = st$group_levels,
     dif_type       = st$dif_type
   )
+  fin$settings$covariate <- st$covariate
   c(fin[setdiff(names(fin), "plot")],
     dif_result[c("dif_model", "dif_formula", "baseline_model")],
     list(plot = fin$plot))
+}
+
+
+# ── Internal: check and scale a continuous covariate ─────────────
+# All vectors have one element per row of the long data. The scaled value is
+# (v - mean over persons) / (high - low), over persons with at least one
+# observed response. `keep` marks the rows of persons with an ID and a value.
+.dif_covariate <- function(v, person, item, observed, name, values = NULL) {
+  if (!is.numeric(v)) {
+    stop("'", name, "' must be numeric. Use 'group_var' for a grouping ",
+         "variable.", call. = FALSE)
+  }
+  v <- as.numeric(v)
+  if (any(is.infinite(v))) {
+    stop("'", name, "' has infinite values.", call. = FALSE)
+  }
+  person <- as.character(person)
+  # brms drops rows without a person, so they do not count here either.
+  no_person <- is.na(person)
+  if (any(no_person)) {
+    message(sum(no_person), " rows without a person ID are left out.")
+  }
+  key <- unique(data.frame(person = person, v = v)[!no_person, ])
+  if (anyDuplicated(key$person)) {
+    stop("'", name, "' must have one value per person, the same in all ",
+         "of the person's rows.", call. = FALSE)
+  }
+  n_missing <- sum(is.na(key$v))
+  if (n_missing) {
+    message(n_missing, " of ", nrow(key), " persons have no value of '",
+            name, "' and are left out.")
+  }
+  keep <- !is.na(v) & !no_person
+  used <- key$v[!is.na(key$v) & key$person %in% person[observed]]
+  if (length(unique(used)) < 2L) {
+    stop("'", name, "' does not vary between persons.", call. = FALSE)
+  }
+  # Without variation among an item's respondents its DIF is not identified.
+  items <- unique(as.character(item))
+  n_val <- vapply(items, function(i) {
+    length(unique(v[keep & observed & as.character(item) == i]))
+  }, integer(1))
+  if (any(n_val < 2L)) {
+    stop("Item(s) ", paste(items[n_val < 2L], collapse = ", "), " have no ",
+         "variation in '", name, "' among the responses, so their DIF ",
+         "cannot be estimated.", call. = FALSE)
+  }
+  if (is.null(values)) {
+    values <- unname(stats::quantile(used, c(0.1, 0.9)))
+    if (values[1] == values[2]) {
+      stop("The 10th and 90th percentiles of '", name, "' are equal. Set ",
+           "'covariate_values'.", call. = FALSE)
+    }
+  } else if (!is.numeric(values) || length(values) != 2L ||
+             any(!is.finite(values)) || values[1] >= values[2]) {
+    stop("'covariate_values' must be two numbers, the lower one first.",
+         call. = FALSE)
+  } else if (values[1] < min(used) || values[2] > max(used)) {
+    warning("'covariate_values' go beyond the observed range of '", name,
+            "' (", signif(min(used), 3), " to ", signif(max(used), 3),
+            "), so the DIF is extrapolated.", call. = FALSE)
+  }
+  m <- mean(used)
+  # Three digits, or as many as it takes to tell the two values apart
+  for (digits in 3:15) {
+    value_labels <- format(values, digits = digits, trim = TRUE)
+    if (value_labels[1] != value_labels[2]) break
+  }
+  list(
+    name   = name,
+    mean   = m,
+    values = as.numeric(values),
+    labels = paste(name, value_labels),
+    x      = (v - m) / (values[2] - values[1]),
+    keep   = keep
+  )
 }
 
 

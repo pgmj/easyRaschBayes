@@ -249,3 +249,13 @@ test_that("panels pass weights and Pareto k through, and check slots", {
   expect_equal(nrow(db), 40)
   expect_equal(levels(db$event), "y = 1")
 })
+
+test_that("prediction bars cover all responses and scale within panel", {
+  d <- data.frame(item = rep(c("a", "b"), c(5, 3)), event = "e",
+                  p = c(0, 0.01, 0.01, 0.5, 1, 0.3, 0.3, 0.9))
+  b <- .calib_bars(d, "item")
+  expect_equal(as.numeric(tapply(b$n, b$item, sum)), c(5, 3))
+  expect_equal(as.numeric(tapply(b$ymax, b$item, max)), c(-0.04, -0.04))
+  expect_true(all(b$xmin >= 0 & b$xmax <= 1 & b$ymin == -0.2))
+  expect_equal(sum(.calib_bars(d, NULL)$n), 8)
+})

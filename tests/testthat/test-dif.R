@@ -449,3 +449,122 @@ test_that("refit = FALSE returns the data and priors to fit the model", {
   expect_true(any(pr$class == "sd" & pr$group == "id"))         # baseline kept
   expect_false("nothere" %in% pr$coef)                           # invalid dropped
 })
+
+test_that("a continuous covariate is scaled to the step between two values", {
+  set.seed(1)
+  age <- sample(20:70, 40, replace = TRUE)
+  d <- expand.grid(id = 1:40, item = c("a", "b", "c"),
+                   stringsAsFactors = FALSE)
+  d$response <- rbinom(120, 1, 0.5)
+  d$age <- age[d$id]
+  fit <- fake_fit(response ~ 1 + (1 | item) + (1 | id), brms::bernoulli())
+  expect_message(
+    res <- dif_statistic(fit, covariate_var = age, data = d,
+                         covariate_values = c(25, 65), refit = FALSE),
+    "not fitted"
+  )
+  expect_equal(res$dif_data$difvalue, (d$age - mean(age)) / 40)
+  b <- .stz_basis(3)
+  expect_equal(res$dif_data$difc2,
+               res$dif_data$difvalue * b[match(d$item, c("a", "b", "c")), 2])
+  expect_true(all(c("difvalue", "difc1", "difc2") %in% res$dif_prior$coef))
+  # Default values: 10th and 90th percentiles over persons, not rows
+  cv <- .dif_covariate(d$age, d$id, d$item, rep(TRUE, 120), "age")
+  expect_equal(cv$values, unname(quantile(age, c(0.1, 0.9))))
+  expect_equal(cv$mean, mean(age))
+})
+
+test_that("a 0/1 covariate gives the group model apart from centring", {
+  d <- expand.grid(id = 1:10, item = c("a", "b", "c"),
+                   stringsAsFactors = FALSE)
+  d$response <- rep(0:1, 15)
+  d$g <- as.numeric(d$id > 6)
+  fit <- fake_fit(response ~ 1 + (1 | item) + (1 | id), brms::bernoulli())
+  r1 <- suppressMessages(dif_statistic(fit, group_var = g, data = d,
+                                       refit = FALSE))
+  r2 <- suppressMessages(dif_statistic(fit, covariate_var = g, data = d,
+                                       covariate_values = c(0, 1),
+                                       refit = FALSE))
+  expect_equal(r2$dif_data$difvalue, r1$dif_data$difgroup - 0.4)
+  expect_equal(r2$dif_prior$prior, r1$dif_prior$prior)
+})
+
+test_that("covariate_var checks its input", {
+  d <- expand.grid(id = 1:20, item = c("a", "b", "c"),
+                   stringsAsFactors = FALSE)
+  d$response <- rep(0:1, 30)
+  d$age <- 20 + d$id
+  d$sex <- ifelse(d$id > 10, "m", "f")
+  fit <- fake_fit(response ~ 1 + (1 | item) + (1 | id), brms::bernoulli())
+  run <- function(...) dif_statistic(fit, ..., refit = FALSE)
+  expect_error(run(data = d), "either 'group_var' or 'covariate_var'")
+  expect_error(run(group_var = sex, covariate_var = age, data = d), "either")
+  expect_error(run(group_var = age, data = d), "use 'covariate_var'")
+  expect_error(run(group_var = sex, data = d, covariate_values = 1:2),
+               "needs 'covariate_var'")
+  expect_error(run(covariate_var = sex, data = d), "must be numeric")
+  expect_error(run(covariate_var = age, data = d, covariate_values = c(40, 25)),
+               "lower one first")
+  expect_warning(suppressMessages(
+    run(covariate_var = age, data = d, covariate_values = c(10, 30))),
+    "extrapolated")
+  d2 <- d; d2$age[1] <- 50
+  expect_error(run(covariate_var = age, data = d2), "one value per person")
+  d3 <- d; d3$age <- 30
+  expect_error(run(covariate_var = age, data = d3), "does not vary")
+  d4 <- d; d4$age[d4$id == 3] <- NA
+  expect_message(r <- run(covariate_var = age, data = d4),
+                 "1 of 20 persons have no value")
+  expect_equal(nrow(r$dif_data), 57)
+  d5 <- d; d5$response[d5$item == "b" & d5$id > 1] <- NA
+  expect_error(run(covariate_var = age, data = d5), "Item\\(s\\) b")
+  fit_o <- fake_fit(response | thres(gr = item) ~ 1 + (1 | id), brms::acat())
+  expect_error(dif_statistic(fit_o, covariate_var = age, data = d,
+                             dif_type = "non-uniform"), "uniform")
+})
+
+test_that("refit = FALSE returns the covariate values that are compared", {
+  d <- expand.grid(id = 1:20, item = c("a", "b", "c"),
+                   stringsAsFactors = FALSE)
+  d$response <- rep(0:1, 30)
+  d$age <- 20 + d$id
+  d$sex <- ifelse(d$id > 10, "m", "f")
+  fit <- fake_fit(response ~ 1 + (1 | item) + (1 | id), brms::bernoulli())
+  res <- suppressMessages(dif_statistic(fit, covariate_var = age, data = d,
+                                        refit = FALSE))
+  cv <- res$settings$covariate
+  expect_equal(cv$name, "age")
+  expect_equal(cv$mean, 30.5)
+  expect_equal(cv$values, unname(quantile(21:40, c(0.1, 0.9))))
+  expect_equal(res$dif_data$difvalue, (d$age - cv$mean) / diff(cv$values))
+  res <- suppressMessages(dif_statistic(fit, group_var = sex, data = d,
+                                        refit = FALSE))
+  expect_null(res$settings)
+})
+
+test_that("rows without a person ID are left out of the covariate analysis", {
+  d <- expand.grid(id = 1:20, item = c("a", "b", "c"),
+                   stringsAsFactors = FALSE)
+  d$response <- rep(0:1, 30)
+  d$age <- 20 + d$id
+  extra <- data.frame(id = NA, item = c("a", "b"), response = 1,
+                      age = c(30, 90))
+  fit <- fake_fit(response ~ 1 + (1 | item) + (1 | id), brms::bernoulli())
+  run <- function(data) dif_statistic(fit, covariate_var = age, data = data,
+                                      refit = FALSE)
+  expect_message(r <- run(rbind(d, extra)), "2 rows without a person ID")
+  ref <- suppressMessages(run(d))
+  expect_equal(r$dif_data$difvalue, ref$dif_data$difvalue)
+  expect_equal(r$settings$covariate, ref$settings$covariate)
+})
+
+test_that("the two comparison values get different labels", {
+  lab <- function(values) {
+    v <- seq(values[1], values[2], length.out = 10)
+    .dif_covariate(rep(v, 2), rep(1:10, 2), rep(c("a", "b"), each = 10),
+                   rep(TRUE, 20), "ph", values)$labels
+  }
+  expect_equal(lab(c(25, 65)), c("ph 25", "ph 65"))
+  expect_equal(lab(c(3.121, 3.124)), c("ph 3.121", "ph 3.124"))
+  expect_equal(lab(c(2015.1, 2015.4)), c("ph 2015.1", "ph 2015.4"))
+})

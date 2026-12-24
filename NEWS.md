@@ -1,4 +1,4 @@
-# easyRaschBayes 0.4.0.9003
+# easyRaschBayes (development version)
 
 ## New features
 
@@ -15,6 +15,13 @@
 - New `dif_reanchor()` applies another anchor to a `dif_statistic()`
   result without refitting, for example `anchor_items = c("q6", "q7")`.
   `dif_statistic()` results get `impact_draws` and `settings` for this.
+- `dif_statistic()`: new `covariate_var` argument estimates DIF by a numeric
+  variable such as age, without cutting it into groups. DIF is the
+  difference in logits between two values, by default the 10th and 90th
+  percentiles, or `covariate_values`.
+- New `plot_residual_covariate()`: observed minus expected item scores
+  smoothed over a numeric variable such as age, to look for DIF and to check
+  whether DIF is linear in it.
 - `dif_statistic(refit = FALSE)` now also returns `dif_data` and
   `dif_prior`, so the DIF model can be fitted with `brm()` directly.
 
@@ -42,6 +49,11 @@
   band from replicated data. LOO predictions are the default
   (`loo = TRUE`), since in-sample predictions make correct models look
   miscalibrated. `output = "data"` returns the curves.
+- New `plot_sumscore()`: observed sum scores against those predicted for new
+  persons from the estimated person distribution, as a rootogram. Works for
+  the dichotomous, partial credit, rating scale and hurdle partial credit
+  models. `score = "count"` uses the number of items above the lowest
+  category.
 - The conditional methods of `infit_statistic()`,
   `item_restscore_statistic()` and `q3_statistic()` are faster and use far
   less memory when persons answer only some items (planned missing data,
@@ -76,7 +88,9 @@
   at different horizontal positions in the panels. All panels now share one
   axis, the person mean and SD label is no longer cut off at the top, and
   the threshold mean and SD label sits below its panel instead of over the
-  bars.
+  bars. The panel labels are horizontal, and the bottom panel is labelled
+  "Item thresholds". The x axis is widened when a histogram bar would
+  reach outside the panel.
 - `plot_bars()`: counts are shown just above each bar in dark grey, so they
   no longer overlap in narrow panels or disappear on short bars.
   `viridis_option` and `viridis_end` now set the bar colors. `text_y` is

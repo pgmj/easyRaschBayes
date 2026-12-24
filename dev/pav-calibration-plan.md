@@ -471,3 +471,10 @@ break across pages with the header repeated. `tbl-colwidths` on tbl-null
 and tbl-lowdisc stops "others", "outside" and "independent band" wrapping.
 Note: Typst's `columns` option means page columns, not pandoc line length
 (setting it to 200 gave a one-page PDF).
+
+**2026-12-23.** The rug in `.calib_plot()` (short transparent ticks, easy to
+miss) is replaced by histogram bars in a strip below 0, 40 bins, scaled to the
+tallest bar of each panel (`.calib_bars()`), so readers see where a curve rests
+on few responses. Applies to both exported functions and all `by` values. PCM
+vignette: the calibration section moved from unidimensionality to "3. Ordered
+response categories", as in the easyRasch2 vignette, with a note on Pareto k.

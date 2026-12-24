@@ -203,6 +203,24 @@
   list(w = exp(lw), pareto_k = loo::pareto_k_values(psis_object))
 }
 
+# Relative effective sample size of the likelihood, for .calib_loo_weights().
+# `log_lik` must hold all draws in their original order. NA if it cannot be
+# computed.
+#' @keywords internal
+#' @noRd
+.loo_r_eff <- function(model, log_lik) {
+  tryCatch({
+    n_chains <- brms::nchains(model)
+    # relative_eff() warns once per response when it caps the ESS (short
+    # chains). The callers' Pareto k messages cover reliability.
+    suppressWarnings(
+      loo::relative_eff(exp(log_lik),
+                        chain_id = rep(seq_len(n_chains),
+                                       each = nrow(log_lik) / n_chains))
+    )
+  }, error = function(e) NA)
+}
+
 # ---------------------------------------------------------------------
 # Internal: panels and plot
 # ---------------------------------------------------------------------
@@ -272,6 +290,27 @@
   tibble::as_tibble(out)
 }
 
+#' Histogram bars of the predictions, for the strip below 0 in each panel.
+#' Bars are scaled to the tallest bar of their own panel.
+#' @keywords internal
+#' @noRd
+.calib_bars <- function(d, panel, bins = 40L, top = -0.04, bottom = -0.2) {
+  cols <- c(panel, "event")
+  parts <- split(d, d[cols], drop = TRUE)
+  out <- lapply(parts, function(x) {
+    b <- pmin(pmax(ceiling(x$p * bins), 1L), bins)
+    n <- tabulate(b, nbins = bins)
+    i <- which(n > 0L)
+    cbind(x[rep(1L, length(i)), cols, drop = FALSE],
+          data.frame(xmin = (i - 1) / bins, xmax = i / bins, n = n[i],
+                     ymin = bottom,
+                     ymax = bottom + (top - bottom) * n[i] / max(n)))
+  })
+  out <- do.call(rbind, out)
+  rownames(out) <- NULL
+  out
+}
+
 #' @param panel Column of `d` that defines the panels besides the events,
 #'   or NULL for one panel per event.
 #' @keywords internal
@@ -292,11 +331,13 @@
                          fill = "grey85") +
     ggplot2::geom_step(ggplot2::aes(y = .data$cep), colour = "#1c5cab",
                        linewidth = 0.6) +
-    ggplot2::geom_rug(sides = "b", alpha = 0.1, colour = "grey30",
-                      length = ggplot2::unit(0.03, "npc")) +
+    ggplot2::geom_rect(data = .calib_bars(d, panel),
+                       ggplot2::aes(xmin = .data$xmin, xmax = .data$xmax,
+                                    ymin = .data$ymin, ymax = .data$ymax),
+                       inherit.aes = FALSE, fill = "grey45") +
     ggplot2::scale_x_continuous(breaks = brk, labels = c("0", ".5", "1")) +
     ggplot2::scale_y_continuous(breaks = brk, labels = c("0", ".5", "1")) +
-    ggplot2::coord_cartesian(xlim = c(0, 1), ylim = c(0, 1))
+    ggplot2::coord_cartesian(xlim = c(0, 1), ylim = c(-0.2, 1))
   g <- if (is.null(panel) || one_event) {
     wrap <- if (is.null(panel)) "event" else panel
     g + ggplot2::facet_wrap(ggplot2::vars(.data[[wrap]]), ncol = ncol)
@@ -429,6 +470,10 @@
 #' diagonal means the item discriminates more. Misfit is relative: one
 #' item with low discrimination makes the others look steeper. A curve entirely above or
 #' below the diagonal means the event is under- or overpredicted.
+#'
+#' The bars below 0 show how the predicted probabilities are distributed,
+#' scaled to the tallest bar of each panel. Where the bars are low or
+#' missing, the curve rests on few responses.
 #'
 #' LOO predictions are the default because in-sample predictions mislead
 #' this check. In a simulation of partial credit models (9 items, 4
@@ -681,18 +726,7 @@ plot_calibration <- function(model,
     r_eff <- NA
     if (is.null(psis_object)) {
       ll <- brms::log_lik(model, draw_ids = draw_ids)
-      if (is.null(ndraws_use)) {
-        r_eff <- tryCatch({
-          n_chains <- brms::nchains(model)
-          # relative_eff() warns once per response when it caps the ESS
-          # (short chains). The Pareto k message below covers reliability.
-          suppressWarnings(
-            loo::relative_eff(exp(ll),
-                              chain_id = rep(seq_len(n_chains),
-                                             each = S / n_chains))
-          )
-        }, error = function(e) NA)
-      }
+      if (is.null(ndraws_use)) r_eff <- .loo_r_eff(model, ll)
     }
     lw <- .calib_loo_weights(ll, psis_object, r_eff = r_eff,
                              dims = c(S, N))
@@ -751,7 +785,8 @@ plot_calibration <- function(model,
     "% pointwise band of the PAV curves of ", B, " replicated datasets, ",
     band_text, ". Dotted: perfect calibration. Under a correct model some ",
     "points fall outside the band, so read the shape of the curve. ",
-    "Ticks: predictions."
+    "Bars: distribution of the predicted probabilities, scaled within ",
+    "each panel."
   )
   .calib_plot(d, panel, ncol, caption, loo)
 }

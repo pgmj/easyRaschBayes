@@ -92,3 +92,51 @@ test_that("the category panel builds with red marks and probability labels", {
   expect_false("1 (P = .90)" %in% labels)
   expect_false("0.80 (P = .90)" %in% labels)
 })
+
+test_that("all three targeting panels are labelled on the left", {
+  build <- function(tau, panel) {
+    .targeting_build(
+      tau, person_theta = c(-1, 0, 1), person_label = "EAP", n_persons = 3,
+      data_order = names(tau), center = TRUE, robust = FALSE,
+      sort_items = "data", bins = NULL, show_ci = TRUE, ci_prob = 0.95,
+      palette = NULL, person_fill = "blue", threshold_fill = "red",
+      panel = panel, xlim = c(-4, 4), category_labels = NULL,
+      viridis_option = "G", viridis_begin = 0.9, viridis_end = 0.2,
+      row_gap = NULL
+    )
+  }
+  poly <- list(a = cbind(c(-1, -0.8), c(1, 1.2)),
+               b = cbind(c(-0.5, -0.3), c(0.5, 0.7)))
+  dich <- list(a = cbind(c(-1, -0.8)), b = cbind(c(0.5, 0.7)))
+  for (tau in list(poly, dich)) {
+    for (panel in c("categories", "thresholds")) {
+      res <- build(tau, panel)
+      labs <- vapply(res[c("p1", "p2", "p3")],
+                     function(p) ggplot2::ggplot_build(p)$plot$labels$y, "")
+      expect_equal(unname(labs),
+                   c("Persons", "Thresholds", "Item\nthresholds"))
+    }
+  }
+})
+
+test_that("histogram bars at the extremes stay inside the panel", {
+  theta <- c(rep(-3.9, 20), seq(-2.5, 3.6, length.out = 60))
+  res <- .targeting_build(
+    list(a = cbind(c(-1, -0.8)), b = cbind(c(0.5, 0.7))),
+    person_theta = theta, person_label = "EAP", n_persons = 80,
+    data_order = c("a", "b"), center = TRUE, robust = FALSE,
+    sort_items = "data", bins = NULL, show_ci = TRUE, ci_prob = 0.95,
+    palette = NULL, person_fill = "blue", threshold_fill = "red",
+    panel = "categories", xlim = c(-4, 4), category_labels = NULL,
+    viridis_option = "G", viridis_begin = 0.9, viridis_end = 0.2,
+    row_gap = NULL
+  )
+  for (p in res[c("p1", "p2")]) {
+    b <- ggplot2::layer_data(p, 1)
+    xr <- ggplot2::ggplot_build(p)$layout$panel_params[[1]]$x.range
+    expect_gte(min(b$xmin), xr[1])
+    expect_lte(max(b$xmax), xr[2])
+  }
+  # The bar at the extreme reaches past -4, so the default axis is too short
+  expect_lt(min(ggplot2::layer_data(res$p1, 1)$xmin), -4)
+})

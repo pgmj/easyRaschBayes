@@ -731,7 +731,9 @@ plot_targeting <- function(
   # ================================================================
   if (is.null(bins)) bins <- max(11L, ceiling(max_score / 2))
 
-  all_values <- c(person_theta, thr$Location)
+  # Whole bars must fit: the histogram panels are not clipped
+  all_values <- c(.hist_edges(person_theta, bins),
+                  .hist_edges(thr$Location, bins))
   if (show_ci) all_values <- c(all_values, thr$CI_low, thr$CI_high)
   if (max(all_values, na.rm = TRUE) > xlim[2]) {
     xlim[2] <- ceiling(max(all_values, na.rm = TRUE))
@@ -791,7 +793,8 @@ plot_targeting <- function(
     ggplot2::theme(axis.text.x = ggplot2::element_blank(),
                    axis.ticks.x = ggplot2::element_blank(),
                    plot.margin = ggplot2::margin(18, 5, 0, 5)) +
-    .erb_caption_theme()
+    .erb_caption_theme() +
+    .left_title_theme()
 
   # ================================================================
   # MIDDLE PANEL: inverted threshold histogram
@@ -822,7 +825,8 @@ plot_targeting <- function(
                    axis.ticks.x = ggplot2::element_blank(),
                    axis.ticks.y = ggplot2::element_blank(),
                    plot.margin = ggplot2::margin(0, 5, 16, 5)) +
-    .erb_caption_theme()
+    .erb_caption_theme() +
+    .left_title_theme()
 
   # ================================================================
   # BOTTOM PANEL
@@ -969,6 +973,8 @@ plot_targeting <- function(
                      plot.margin = ggplot2::margin(0, 5, 5, 5)) +
       .erb_caption_theme()
   }
+
+  p3 <- p3 + ggplot2::labs(y = "Item\nthresholds") + .left_title_theme()
 
   cat_post$categories$category <- cat_post$categories$category + cat_offset
   list(p1 = p1, p2 = p2, p3 = p3,

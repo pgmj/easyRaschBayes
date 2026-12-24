@@ -199,6 +199,27 @@
   )
 }
 
+# Outer edges of a geom_histogram(bins = bins) of x. The first and last bars
+# are centred on the extremes, so they reach half a bar beyond the data.
+#' @keywords internal
+#' @noRd
+.hist_edges <- function(x, bins) {
+  r <- range(x, na.rm = TRUE)
+  if (bins < 2L) return(r)
+  r + c(-1, 1) * diff(r) / (bins - 1) / 2
+}
+
+# Horizontal y-axis title, used to label the stacked panels on the left.
+# patchwork gives the titles one shared column, so they line up.
+#' @keywords internal
+#' @noRd
+.left_title_theme <- function() {
+  ggplot2::theme(
+    axis.title.y.left = ggplot2::element_text(angle = 0, vjust = 0.5,
+                                              margin = ggplot2::margin(r = 8))
+  )
+}
+
 # ── Category band panel ─────────────────────────────────────────
 
 # thr: Item, k, Location and, with show_ci, CI_low, CI_high.
