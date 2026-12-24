@@ -32,7 +32,8 @@ plot_icc(
 \arguments{
 \item{model}{A fitted \code{\link[brms]{brmsfit}} object from
 an ordinal IRT model (e.g., \code{family = acat}) or a
-dichotomous model (\code{family = bernoulli()}).}
+dichotomous model (\code{family = bernoulli()}). Dichotomous and
+\code{acat} models must use the logit link.}
 
 \item{item_var}{An unquoted variable name identifying the item
 grouping variable in the model data. Default is \code{item}.}

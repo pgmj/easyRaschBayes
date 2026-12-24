@@ -140,3 +140,42 @@ test_that("histogram bars at the extremes stay inside the panel", {
   # The bar at the extreme reaches past -4, so the default axis is too short
   expect_lt(min(ggplot2::layer_data(res$p1, 1)$xmin), -4)
 })
+
+test_that("boundaries for other links agree with the category probabilities", {
+  inv <- list(cloglog = function(z) -expm1(-exp(z)), cauchit = stats::pcauchy,
+              probit = stats::pnorm, logit = stats::plogis,
+              softit = function(z) log1p(exp(z)) / (1 + log1p(exp(z))))
+  theta <- seq(-7, 7, by = 0.002)
+  set.seed(4)
+  for (link in names(inv)) {
+    for (rep in 1:10) {
+      tau <- sort(rnorm(4)) + rnorm(4, 0, 0.8)
+      mb <- .modal_boundaries(tau, link)
+      # acat: category c has weight prod(F_1..F_c) * prod(1 - F_(c+1)..)
+      f <- vapply(tau, function(t) inv[[link]](theta - t), theta)
+      w <- vapply(0:4, function(cc) {
+        apply(cbind(f[, seq_len(4) <= cc], 1 - f[, seq_len(4) > cc]), 1, prod)
+      }, theta)
+      modal <- max.col(w, ties.method = "first") - 1L
+      at <- which(diff(modal) != 0)
+      expect_equal(modal[c(at, length(modal))], mb$cats)
+      expect_true(all(abs(theta[at + 1L] - mb$bounds) < 0.004))
+    }
+  }
+})
+
+test_that("the general boundary algorithm matches the logit hull", {
+  set.seed(5)
+  for (rep in 1:20) {
+    tau <- rnorm(5)
+    expect_equal(.modal_boundaries_link(tau, "logit"), .modal_boundaries(tau),
+                 tolerance = 1e-6)
+  }
+})
+
+test_that("cloglog boundaries lie below ordered thresholds", {
+  expect_equal(.modal_boundaries(c(-1, 1), "cloglog")$bounds,
+               c(-1, 1) + log(log(2)))
+  expect_equal(.modal_boundaries(c(-1, 1), "cauchit")$bounds, c(-1, 1))
+  expect_null(.link_log_odds("identity"))
+})

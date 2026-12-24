@@ -240,11 +240,7 @@
 # link that stats::make.link() knows.
 .ordinal_linkinv <- function(model, fun_name) {
   fam <- stats::family(model)
-  vars <- brms::variables(model)
-  if ("disc" %in% names(model$formula$pforms) ||
-      ("disc" %in% vars &&
-       any(abs(as.numeric(brms::as_draws_matrix(model, variable = "disc")) - 1) >
-             1e-8))) {
+  if (.has_disc(model)) {
     stop("`", fun_name, "()` assumes equal item discrimination (disc = 1), ",
          "but the model estimates `disc`.", call. = FALSE)
   }

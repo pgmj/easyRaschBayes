@@ -12,7 +12,8 @@
 #'
 #' @param model A fitted \code{\link[brms]{brmsfit}} object from
 #'   an ordinal IRT model (e.g., \code{family = acat}) or a
-#'   dichotomous model (\code{family = bernoulli()}).
+#'   dichotomous model (\code{family = bernoulli()}). Dichotomous and
+#'   \code{acat} models must use the logit link.
 #' @param item_var An unquoted variable name identifying the item
 #'   grouping variable in the model data. Default is \code{item}.
 #' @param person_var An unquoted variable name identifying the
@@ -303,6 +304,11 @@ plot_icc <- function(
     stop("Unsupported model family '", family_name,
          "'. Expected acat, cumulative, sratio, cratio, or ",
          "bernoulli.", call. = FALSE)
+  }
+  non_rasch <- .non_rasch_reason(model)
+  if (is_binary && !is.null(non_rasch)) {
+    stop("`plot_icc()` supports dichotomous models with the logit link ",
+         "only. The model uses ", non_rasch, ".", call. = FALSE)
   }
   
   # ================================================================

@@ -13,10 +13,12 @@
 # {(k, S_k)}, S_k the cumulative thresholds. Ordered thresholds give the
 # thresholds themselves; a disordered run is pooled by averaging, and the
 # categories it skips are never the most likely response.
+# This holds for the logit link. Other links go to .modal_boundaries_link().
 # Returns list(cats, dropped, bounds).
 #' @keywords internal
 #' @noRd
-.modal_boundaries <- function(tau) {
+.modal_boundaries <- function(tau, link = "logit") {
+  if (!identical(link, "logit")) return(.modal_boundaries_link(tau, link))
   s_cum <- c(0, cumsum(tau))
   k_idx <- seq_along(s_cum) - 1L
   hull <- 1L
@@ -38,11 +40,74 @@
   )
 }
 
+# log(F(z) / (1 - F(z))) for the inverse link F, or NULL for a link that is
+# not covered. In an acat model it is the log odds of category k against
+# k - 1 at z = theta - tau_k.
+#' @keywords internal
+#' @noRd
+.link_log_odds <- function(link) {
+  switch(link,
+    logit = function(z) z,
+    probit = ,
+    probit_approx = function(z) {
+      stats::pnorm(z, log.p = TRUE) -
+        stats::pnorm(z, lower.tail = FALSE, log.p = TRUE)
+    },
+    cauchit = function(z) {
+      stats::pcauchy(z, log.p = TRUE) -
+        stats::pcauchy(z, lower.tail = FALSE, log.p = TRUE)
+    },
+    cloglog = function(z) log(-expm1(-exp(z))) + exp(z),
+    softit = function(z) log(log1p(exp(z))),
+    NULL
+  )
+}
+
+# Distance from a threshold to the location where the two adjacent
+# categories are equally likely, F(z) = 0.5. Zero for symmetric links.
+#' @keywords internal
+#' @noRd
+.link_offset <- function(link) {
+  switch(link, cloglog = log(log(2)), softit = log(expm1(1)), 0)
+}
+
+# .modal_boundaries() for any link in .link_log_odds(). The log odds of a
+# higher against a lower category increase with theta, so each pair of
+# categories has one crossing. Categories whose region is empty are removed
+# as in the hull above.
+#' @keywords internal
+#' @noRd
+.modal_boundaries_link <- function(tau, link) {
+  log_odds <- .link_log_odds(link)
+  offset <- .link_offset(link)
+  # Location where categories a < b are equally likely
+  crossing <- function(a, b) {
+    t_ab <- tau[(a + 1L):b]
+    lim <- range(t_ab) + offset
+    if (b == a + 1L || diff(lim) < 1e-10) return(lim[1])
+    stats::uniroot(function(theta) sum(log_odds(theta - t_ab)),
+                   lim + c(-1e-6, 1e-6), tol = 1e-9)$root
+  }
+  cats <- 0L
+  bounds <- numeric(0)
+  for (i in seq_along(tau)) {
+    new <- crossing(cats[length(cats)], i)
+    while (length(bounds) && bounds[length(bounds)] >= new) {
+      cats <- cats[-length(cats)]
+      bounds <- bounds[-length(bounds)]
+      new <- crossing(cats[length(cats)], i)
+    }
+    cats <- c(cats, i)
+    bounds <- c(bounds, new)
+  }
+  list(cats = cats, dropped = setdiff(0:length(tau), cats), bounds = bounds)
+}
+
 # Category bands and collapsed categories for every item.
 # thr: data.frame with Item, k (threshold index) and Location.
 #' @keywords internal
 #' @noRd
-.category_bands <- function(thr, item_levels, xlim) {
+.category_bands <- function(thr, item_levels, xlim, link = "logit") {
   ord <- order(thr$Item, thr$k)
   taus <- split(thr$Location[ord],
                 factor(thr$Item[ord], levels = item_levels))
@@ -50,7 +115,7 @@
   drops <- list()
   for (it in item_levels) {
     tau <- as.numeric(taus[[it]])
-    mb <- .modal_boundaries(tau)
+    mb <- .modal_boundaries(tau, link)
     bands[[it]] <- data.frame(
       Item = it,
       cat  = mb$cats,
@@ -59,14 +124,12 @@
       stringsAsFactors = FALSE
     )
     if (length(mb$dropped)) {
-      s_cum <- c(0, cumsum(tau))
       drops[[it]] <- data.frame(
         Item = it,
         cat  = mb$dropped,
         x    = vapply(mb$dropped, function(cc) {
-          lo <- max(mb$cats[mb$cats < cc])
-          hi <- min(mb$cats[mb$cats > cc])
-          (s_cum[hi + 1L] - s_cum[lo + 1L]) / (hi - lo)
+          # The boundary between the modal categories on either side
+          mb$bounds[sum(mb$cats < cc)]
         }, numeric(1)),
         stringsAsFactors = FALSE
       )
@@ -107,7 +170,7 @@
 #   disordered: item, thresholds ("k-(k+1)"), p_disordered.
 #' @keywords internal
 #' @noRd
-.category_posterior <- function(tau, prob) {
+.category_posterior <- function(tau, prob, link = "logit") {
   lo_q <- (1 - prob) / 2
   cats_out <- list()
   revs_out <- list()
@@ -117,7 +180,7 @@
     dropped <- matrix(FALSE, nrow = nrow(m), ncol = n_cat)
     lower <- matrix(NA_real_, nrow = nrow(m), ncol = n_cat)
     for (s in seq_len(nrow(m))) {
-      mb <- .modal_boundaries(m[s, ])
+      mb <- .modal_boundaries(m[s, ], link)
       dropped[s, mb$dropped + 1L] <- TRUE
       lower[s, mb$cats[-1] + 1L] <- mb$bounds
     }
@@ -232,13 +295,14 @@
 .targeting_category_panel <- function(thr, item_order, xlim, category_labels,
                                       fills, show_ci, row_gap, caption_text,
                                       x_label, drop_prob = NULL,
-                                      rev_prob = NULL, cat_offset = 0L) {
+                                      rev_prob = NULL, cat_offset = 0L,
+                                      link = "logit") {
   rev_col <- "#B2182B"
   bar_h <- 0.52
   hh <- bar_h / 2
   yof <- function(x) match(as.character(x), item_order) * row_gap
 
-  bd <- .category_bands(thr, item_order, xlim)
+  bd <- .category_bands(thr, item_order, xlim, link)
   b <- bd$bands
   b$y <- yof(b$Item)
   b$category <- factor(category_labels[b$cat + 1L], levels = category_labels)

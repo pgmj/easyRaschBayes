@@ -80,7 +80,10 @@ heights of the top, middle and bottom panels. Default is
 \item{panel}{Character. \code{"categories"} (the default) draws each
 item as a bar partitioned into response-category bands, with the
 threshold estimates and their credible intervals below it.
-\code{"thresholds"} draws a dot-and-whisker plot of the thresholds.}
+\code{"thresholds"} draws a dot-and-whisker plot of the thresholds,
+and is the only choice for the \code{cumulative}, \code{sratio} and
+\code{cratio} families and for links without category bands (see
+Details).}
 
 \item{person_estimate}{Character. \code{"eap"} (the default) uses
 the posterior means of the person random effects.
@@ -171,6 +174,18 @@ pair of disordered thresholds and give the distance between them in
 logits. The two outer bands fade
 towards the panel edge, since they are open-ended.
 
+For \code{acat} and \code{bernoulli} models with another link, the
+boundaries are computed for that link. With cloglog, a threshold is the
+location where the probability of the higher of two adjacent categories
+is 0.63, so the two are equally likely 0.37 units below the threshold.
+With symmetric links (probit, cauchit) the boundaries of ordered
+thresholds are the thresholds, as for the logit. Bands are not available
+for other links (for example log), or for the \code{cumulative},
+\code{sratio} and \code{cratio} families, where a threshold is not the
+location at which two adjacent categories are equally likely. These models
+stop with \code{panel = "categories"}. With \code{panel = "thresholds"}
+they are plotted, and \code{categories} is \code{NULL} in the list output.
+
 \strong{Posterior probabilities.} The same category structure is
 computed for every posterior draw. Each red tick is labelled with the
 posterior probability that its category is never the most likely
@@ -182,7 +197,9 @@ without red marks, are returned with \code{output = "list"}.
 posterior means of the person random effects, shifted by the same
 constant as the thresholds. \code{"wle"} uses the WLEs of
 \code{\link{person_parameters}}, which are finite at extreme scores
-and use the items each person answered.
+and use the items each person answered. They require
+\code{bernoulli} or \code{acat} with the logit link and equal
+discrimination.
 }
 \examples{
 \donttest{

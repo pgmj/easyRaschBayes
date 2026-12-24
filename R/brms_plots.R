@@ -433,7 +433,10 @@ plot_ipf <- function(
 #' @param panel Character. \code{"categories"} (the default) draws each
 #'   item as a bar partitioned into response-category bands, with the
 #'   threshold estimates and their credible intervals below it.
-#'   \code{"thresholds"} draws a dot-and-whisker plot of the thresholds.
+#'   \code{"thresholds"} draws a dot-and-whisker plot of the thresholds,
+#'   and is the only choice for the \code{cumulative}, \code{sratio} and
+#'   \code{cratio} families and for links without category bands (see
+#'   Details).
 #' @param person_estimate Character. \code{"eap"} (the default) uses
 #'   the posterior means of the person random effects.
 #'   \code{"wle"} uses Warm's weighted likelihood estimates from
@@ -495,6 +498,18 @@ plot_ipf <- function(
 #' logits. The two outer bands fade
 #' towards the panel edge, since they are open-ended.
 #'
+#' For \code{acat} and \code{bernoulli} models with another link, the
+#' boundaries are computed for that link. With cloglog, a threshold is the
+#' location where the probability of the higher of two adjacent categories
+#' is 0.63, so the two are equally likely 0.37 units below the threshold.
+#' With symmetric links (probit, cauchit) the boundaries of ordered
+#' thresholds are the thresholds, as for the logit. Bands are not available
+#' for other links (for example log), or for the \code{cumulative},
+#' \code{sratio} and \code{cratio} families, where a threshold is not the
+#' location at which two adjacent categories are equally likely. These models
+#' stop with \code{panel = "categories"}. With \code{panel = "thresholds"}
+#' they are plotted, and \code{categories} is \code{NULL} in the list output.
+#'
 #' \strong{Posterior probabilities.} The same category structure is
 #' computed for every posterior draw. Each red tick is labelled with the
 #' posterior probability that its category is never the most likely
@@ -506,7 +521,9 @@ plot_ipf <- function(
 #' posterior means of the person random effects, shifted by the same
 #' constant as the thresholds. \code{"wle"} uses the WLEs of
 #' \code{\link{person_parameters}}, which are finite at extreme scores
-#' and use the items each person answered.
+#' and use the items each person answered. They require
+#' \code{bernoulli} or \code{acat} with the logit link and equal
+#' discrimination.
 #'
 #' @references
 #' Wright, B. D. & Stone, M. H. (1979). \emph{Best Test Design}.
@@ -638,6 +655,30 @@ plot_targeting <- function(
   show_ci <- !is.null(prob)
   ci_prob <- if (show_ci) prob else 0.95
 
+  non_rasch <- .non_rasch_reason(model)
+  if (person_estimate == "wle" && !is.null(non_rasch)) {
+    stop("`person_estimate = \"wle\"` requires bernoulli() or acat() ",
+         "with the logit link and equal discrimination. The model uses ",
+         non_rasch, ". Use `person_estimate = \"eap\"`.", call. = FALSE)
+  }
+
+  # The category boundaries hold for adjacent-category models only, and for
+  # the links in .link_log_odds().
+  fam <- stats::family(model)
+  other <- fam$family %in% c("cumulative", "sratio", "cratio")
+  # Custom families (hurdle_acat) use a logit adjacent-category model
+  link <- if (other || fam$family %in% c("acat", "bernoulli")) fam$link else
+    "logit"
+  no_bands <- if (other) {
+    paste("the", fam$family, "family")
+  } else if (is.null(.link_log_odds(link))) {
+    paste0("the '", link, "' link")
+  }
+  if (panel == "categories" && !is.null(no_bands)) {
+    stop("`plot_targeting()` cannot draw category bands for ", no_bands,
+         ". Use `panel = \"thresholds\"`.", call. = FALSE)
+  }
+
   # ================================================================
   # ITEM THRESHOLDS
   # ================================================================
@@ -680,7 +721,8 @@ plot_targeting <- function(
     person_fill = person_fill, threshold_fill = threshold_fill,
     panel = panel, xlim = xlim, category_labels = category_labels,
     viridis_option = viridis_option, viridis_begin = viridis_begin,
-    viridis_end = viridis_end, row_gap = row_gap
+    viridis_end = viridis_end, row_gap = row_gap, link = link,
+    has_bands = is.null(no_bands)
   )
 
   if (output == "list") return(built[c("p1", "p2", "p3", "categories",
@@ -697,8 +739,10 @@ plot_targeting <- function(
 # of draws x thresholds matrices, already centred. person_theta is on the
 # same scale. data_order gives the items in data order. cat_offset is the
 # score of the lowest category (0, or 1 for the severity part of the hurdle
-# PCM). extra_caption is appended to the caption. Returns list(p1, p2, p3,
-# categories, disordered).
+# PCM). extra_caption is appended to the caption. link is the link function
+# of the model, used for the category boundaries. has_bands = FALSE when the
+# boundaries are not known for the model (panel = "thresholds" only), and
+# categories is then NULL. Returns list(p1, p2, p3, categories, disordered).
 #' @keywords internal
 #' @noRd
 .targeting_build <- function(tau, person_theta, person_label, n_persons,
@@ -707,7 +751,8 @@ plot_targeting <- function(
                              threshold_fill, panel, xlim, category_labels,
                              viridis_option, viridis_begin, viridis_end,
                              row_gap, cat_offset = 0L,
-                             extra_caption = NULL) {
+                             extra_caption = NULL, link = "logit",
+                             has_bands = TRUE) {
   lower_prob <- (1 - ci_prob) / 2
   item_levels <- names(tau)
   thr <- do.call(rbind, lapply(item_levels, function(it) {
@@ -735,6 +780,12 @@ plot_targeting <- function(
   all_values <- c(.hist_edges(person_theta, bins),
                   .hist_edges(thr$Location, bins))
   if (show_ci) all_values <- c(all_values, thr$CI_low, thr$CI_high)
+  if (has_bands && link != "logit") {
+    # The boundaries can lie outside the range of the thresholds
+    all_values <- c(all_values, unlist(lapply(
+      split(thr$Location, thr$Item),
+      function(x) .modal_boundaries(x, link)$bounds)))
+  }
   if (max(all_values, na.rm = TRUE) > xlim[2]) {
     xlim[2] <- ceiling(max(all_values, na.rm = TRUE))
   }
@@ -742,8 +793,8 @@ plot_targeting <- function(
     xlim[1] <- floor(min(all_values, na.rm = TRUE))
   }
   x_breaks <- seq(xlim[1], xlim[2], by = 1)
-  x_label <- if (center) "Centred location (logit scale)" else
-    "Location (logit scale)"
+  x_label <- paste0(if (center) "Centred location (" else "Location (",
+                    link, " scale)")
 
   if (robust) {
     p_center <- stats::median(person_theta)
@@ -857,7 +908,9 @@ plot_targeting <- function(
                         end = viridis_end)(n_cat)
   }
 
-  cat_post <- .category_posterior(tau, ci_prob)
+  # The disordered pairs do not depend on the link
+  cat_post <- .category_posterior(tau, ci_prob, if (has_bands) link else "logit")
+  if (!has_bands) cat_post["categories"] <- list(NULL)
 
   caption_body <- paste0(
     "Person location (", person_label, ") ", tolower(center_label), ": ",
@@ -871,7 +924,7 @@ plot_targeting <- function(
   }
 
   if (panel == "categories") {
-    bands_preview <- .category_bands(thr, item_order, xlim)
+    bands_preview <- .category_bands(thr, item_order, xlim, link)
     revs_preview <- .threshold_reversals(thr, item_order)
     if (is.null(row_gap)) {
       # Room for tick labels above and reversal labels below the bars
@@ -896,6 +949,14 @@ plot_targeting <- function(
         "credible intervals, coloured by the category entered."
       ), round(ci_prob * 100)))
     }
+    if (.link_offset(link) != 0) {
+      band_caption <- paste(band_caption, sprintf(paste(
+        "With the %s link, two adjacent categories are equally likely %.2f",
+        "units %s the threshold, so the bands do not start at the",
+        "thresholds."
+      ), link, abs(.link_offset(link)),
+      if (.link_offset(link) < 0) "below" else "above"))
+    }
     if (!is.null(bands_preview$drops)) {
       band_caption <- paste(
         band_caption,
@@ -907,7 +968,8 @@ plot_targeting <- function(
       band_caption <- paste(
         band_caption,
         "Red arrows mark disordered thresholds, with the distance between",
-        "them in logits and the posterior probability that the pair is",
+        if (link == "logit") "them in logits" else "them",
+        "and the posterior probability that the pair is",
         "disordered. When disordered thresholds make a category collapse,",
         "the arrow is labelled 'category: distance (P)' instead, with the",
         "probability that the category is never the most likely response."
@@ -920,7 +982,7 @@ plot_targeting <- function(
       caption_text = .erb_caption(paste(caption_body, band_caption)),
       x_label = x_label,
       drop_prob = cat_post$categories, rev_prob = cat_post$disordered,
-      cat_offset = cat_offset
+      cat_offset = cat_offset, link = link
     )
   } else {
     thr$Item <- factor(thr$Item, levels = item_order)
@@ -976,7 +1038,9 @@ plot_targeting <- function(
 
   p3 <- p3 + ggplot2::labs(y = "Item\nthresholds") + .left_title_theme()
 
-  cat_post$categories$category <- cat_post$categories$category + cat_offset
+  if (has_bands) {
+    cat_post$categories$category <- cat_post$categories$category + cat_offset
+  }
   list(p1 = p1, p2 = p2, p3 = p3,
        categories = cat_post$categories,
        disordered = cat_post$disordered)

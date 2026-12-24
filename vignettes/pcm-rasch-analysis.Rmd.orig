@@ -24,6 +24,7 @@ knitr::opts_chunk$set(
 EVAL <- file.exists("fits/fit_pcm_phq9.rds") &&
   file.exists("fits/dif_gender_phq9.rds")
 EVAL_AGE <- EVAL && file.exists("fits/dif_age_phq9.rds")
+EVAL_SENS <- EVAL && requireNamespace("priorsense", quietly = TRUE)
 # The fit statistics use random subsets of draws and replicated data
 set.seed(2024)
 # Auto-numbered, journal-style figure captions, as in the easyRasch2
@@ -255,6 +256,119 @@ draws differ between backends even with the same `seed`, so results agree
 only up to Monte Carlo error. stanli may print informational messages from
 Stan during warmup. `show_messages = FALSE` in `brm()` hides them, and the
 `brms` warnings about divergences, Rhat and ESS still appear.
+
+## Priors and convergence
+
+Before the results are interpreted, we check that the sampler has converged
+and that the priors are reasonable for the scale. @winter_tutorial_2025
+describe these steps as parts of a Bayesian workflow for item response
+models.
+
+### Convergence
+
+The table shows the five item thresholds with the lowest effective sample
+size, and the standard deviation (SD) of the person locations.
+
+```{r convergence, eval = EVAL}
+pars <- c(grep("^b_Intercept", variables(fit_pcm), value = TRUE),
+          "sd_id__Intercept")
+
+estimates <- posterior::summarise_draws(
+  as_draws_df(fit_pcm, variable = pars),
+  "mean", "sd", "mcse_mean", "rhat", "ess_bulk", "ess_tail"
+)
+
+estimates %>%
+  arrange(variable != "sd_id__Intercept", ess_bulk) %>%
+  head(6) %>%
+  knitr::kable(digits = 3)
+
+# Largest Rhat of all parameters, including the person locations
+max(rhat(fit_pcm), na.rm = TRUE)
+
+# Number of divergent transitions
+sum(subset(nuts_params(fit_pcm), Parameter == "divergent__")$Value)
+```
+
+- `rhat` compares the chains with each other, and is close to 1 when they
+  agree [@vehtari_rank_2021].
+- `ess_bulk` and `ess_tail` are the effective numbers of independent draws
+  for the center and the tails of the posterior distribution.
+- `mcse_mean` is the Monte Carlo standard error of the posterior mean, in
+  logits. It should be small compared with `sd`, the posterior standard
+  deviation. More iterations reduce it.
+- Divergent transitions mean that the sampler had problems with parts of the
+  posterior distribution, and the estimates may then be biased.
+
+Here all Rhat values are close to 1, there are no divergent transitions, and
+the Monte Carlo errors are below 0.004 logits, much smaller than the
+posterior standard deviations. `brm()` gives a warning when it finds
+problems of this kind. `plot(fit_pcm)` shows the chains.
+
+### Prior sensitivity
+
+The next question is whether the priors affect the estimates. The
+`priorsense` package [@kallioinen_priorsense_2026] answers it without
+refitting the model. It makes the prior slightly stronger or weaker and
+calculates how the posterior distribution changes, by reweighting the
+existing draws [@kallioinen_detecting_2024]. The same is done for the
+likelihood. Install it with `install.packages("priorsense")`.
+
+```{r prior-sensitivity, eval = EVAL_SENS}
+sensitivity <- priorsense::powerscale_sensitivity(fit_pcm, variable = pars)
+
+sensitivity %>%
+  as.data.frame() %>%
+  arrange(desc(prior)) %>%
+  head(6) %>%
+  knitr::kable(digits = 3)
+```
+
+The table shows the six parameters that are most sensitive to the prior. A
+high value for `prior` means that the estimate depends on the prior. If
+`likelihood` is high as well, the prior and the data may disagree. If `prior`
+is high and `likelihood` is low, the data say little about the parameter,
+which can happen when few respondents use a category. `diagnosis` flags values above
+0.05, which the authors describe as a guide and not a strict limit.
+
+It is easier to judge the size of the effect in logits. Here the prior is
+made half as strong and twice as strong. For a normal prior this is the same
+as changing its standard deviation, from 3 to about 4.2 and 2.1.
+
+```{r prior-shift, eval = EVAL_SENS}
+scaled_mean <- function(alpha) {
+  scaled <- priorsense::powerscale(fit_pcm, component = "prior",
+                                   alpha = alpha, variable = pars)
+  posterior::summarise_draws(scaled, "mean")$mean
+}
+
+estimates %>%
+  transmute(variable, mean, sd,
+            change_weaker   = scaled_mean(0.5) - mean,
+            change_stronger = scaled_mean(2) - mean) %>%
+  arrange(desc(abs(change_stronger))) %>%
+  head(6) %>%
+  knitr::kable(digits = 3)
+```
+
+No parameter is flagged, and the largest change is 0.03 logits, for the first
+threshold of `q4`. That is small compared with its posterior standard
+deviation of 0.25. This threshold is the one furthest from 0, where the
+prior is centered, and few respondents chose the lowest category. The priors
+have little influence on these results.
+
+Three things to know when using this check:
+
+- Only the priors set in `brm()` are changed. The normal distribution of
+  person locations is part of the model and is not changed, so the check does
+  not show how much the EAP person locations are shrunk towards the mean.
+- The prior becomes wider or narrower but keeps its center. To see the effect
+  of a prior with another center or shape, refit the model with that prior.
+- The check should not be used to adjust the priors until nothing is flagged.
+  A prior that is based on earlier knowledge is meant to affect the results.
+
+With small samples or rarely used response categories the priors matter more.
+Report the priors and the result of this check together with the estimates.
 
 ## 1. Unidimensionality
 
@@ -698,6 +812,43 @@ RMUreliability(person_draws)
 RMU ranges from 0 to 1, with higher values meaning more reliable person
 locations, and can be read like other reliability coefficients. Here it is
 0.88, with an interval from 0.87 to 0.90.
+
+### Precision across the scale
+
+RMU is one value for the whole sample, but a scale does not measure equally
+well everywhere. `plot_information()` shows the test information at each
+location. Higher information means more precise measurement.
+
+```{r information, eval = EVAL, fig.cap = "Test information across the latent scale"}
+plot_information(fit_pcm)
+```
+
+The information is highest, about 6.3, close to 0 on the scale, where many of
+the respondents are located. It is lower towards both ends, for example 2.7 at
+-2 and 3.3 at 2, so respondents with few or with severe symptoms are
+measured with less precision. The band shows the uncertainty of the curve
+itself, which comes from the estimated item parameters, and is narrow here.
+
+The standard error of measurement (SEM) in logits is
+$1 / \sqrt{\text{information}}$, which is about 0.40 at 0, 0.61 at -2 and 0.55
+at 2. `statistic = "sem"` shows it across the scale, and
+`statistic = "reliability"` shows the conditional reliability.
+
+Three things to keep in mind when reading these curves:
+
+- **Short scales.** The SEM is an approximation that improves with the number
+  of items. With few items, and for locations far from the item thresholds, it
+  can be clearly wrong. Bayesian estimation does not change this. The credible
+  band shows the uncertainty of the item parameters, not the error of the
+  approximation.
+- **Reliability.** Information is sometimes converted to one reliability
+  coefficient as 1 - mean(SEM²) / variance of the person locations. With few
+  items or a homogeneous sample, this coefficient can be negative
+  [@milanzi_reliability_2015]. `statistic = "reliability"` uses another
+  formula, which is always between 0 and 1. For one value for the sample, use
+  `RMUreliability()`, which does not use the test information.
+- **Local dependence**, as found above, makes the information look higher than
+  it is.
 
 ## Item and person parameters
 

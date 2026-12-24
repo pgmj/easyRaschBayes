@@ -25,6 +25,10 @@
 - `dif_statistic(refit = FALSE)` now also returns `dif_data` and
   `dif_prior`, so the DIF model can be fitted with `brm()` directly.
 
+- New `plot_information()`: test information, standard error of measurement
+  or conditional reliability across the latent scale, with a credible band.
+  `items` gives the curve for a subset of the items.
+
 - Many-facet Rasch models: `infit_statistic()`, `item_restscore_statistic()`,
   `q3_statistic()` and `plot_residual_pca()` get a `facet_var` argument
   (for example `facet_var = rater`). Each item x rater combination is
@@ -119,6 +123,22 @@
 - `item_restscore_statistic()` failed when a person with a total score of 0
   had a pattern of missing responses that no other person had. Results for
   other data are unchanged.
+
+- `person_parameters()` and `item_parameters()` used Rasch and partial credit
+  formulas for models with another link, such as `bernoulli("cloglog")`, for
+  the `cumulative`, `sratio` and `cratio` families, and for models with a
+  discrimination parameter (`disc`). Now `wle` and
+  `wle_se` are `NA`, and `score_table` and `item_information` are `NULL`,
+  with a message, and
+  `plot_targeting(person_estimate = "wle")` stops. `plot_icc()` stops for
+  dichotomous models with another link. Results for `bernoulli` and `acat`
+  with the logit link and without `disc` are unchanged.
+- `plot_targeting()`: the category bands of `acat` and `bernoulli` models
+  with another link now use that link. With cloglog they were 0.37 units too
+  high. The axis label names the link. Plots for the logit link are unchanged.
+- `plot_targeting()` drew wrong category bands for the `cumulative`, `sratio`
+  and `cratio` families. It now stops for these, and for links without band
+  formulas such as `bernoulli("log")`. `panel = "thresholds"` still works.
 
 ## Documentation
 

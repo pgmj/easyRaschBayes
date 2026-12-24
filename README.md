@@ -139,6 +139,8 @@ for setup.
   new persons, also for the hurdle partial credit model
 - `RMUreliability()`: reliability from relative measurement uncertainty
   (Bignardi et al., 2026)
+- `plot_information()`: test information, SEM or conditional reliability
+  across the latent scale, with a credible band
 
 ### Item and person parameters
 

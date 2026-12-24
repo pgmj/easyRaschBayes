@@ -53,7 +53,8 @@ A list with the following elements:
 with one row per item (dichotomous) or per item-threshold
 (polytomous), containing \code{item}, \code{threshold}
 (integer, always 1 for dichotomous), and \code{location}
-(posterior mean on the logit scale).}
+(posterior mean on the scale of the model's link function,
+normally logits).}
 \item{locations_wide}{A \code{\link[tibble]{tibble}} in wide
 format with one row per item, sorted by mean location. For
 polytomous models, threshold columns are named \code{t1},
@@ -74,7 +75,9 @@ item location, i.e. mean of thresholds for polytomous items),
 location), and \code{max_info} (maximum Fisher information
 across theta). For Rasch dichotomous items, both are 0.25.
 For polytomous items, information depends on the number and
-spacing of thresholds.}
+spacing of thresholds. \code{NULL} for models other than
+\code{bernoulli} and \code{acat} with the logit link and equal
+discrimination.}
 \item{threshold_order}{(Polytomous models only) A
 \code{\link[tibble]{tibble}} with one row per item containing:
 \code{item}, \code{n_thresholds}, \code{ordered} (logical:
@@ -126,6 +129,11 @@ formulae:
 \eqn{E_i = \sum_c c \cdot P_{ic}} is the expected score for
 item \eqn{i}.}
 }
+These formulae hold for \code{bernoulli} and \code{acat} models with
+the logit link and equal discrimination only. For other links, such as
+cloglog or cauchit, for the \code{cumulative}, \code{sratio} and
+\code{cratio} families, and for models with a discrimination parameter
+(\code{disc}), \code{item_information} is \code{NULL}, with a message.
 
 \strong{Threshold ordering}: In the partial credit model,
 disordered thresholds (\eqn{\tau_{k+1} \le \tau_k}) indicate that
