@@ -413,7 +413,12 @@ overuse of the middle categories ([Myford and Wolfe
 Myford and Wolfe ([2004](#ref-myford_detecting_2004)) also show that
 central tendency can give infit above 1 when the criteria differ in
 difficulty, so the fit value alone does not tell which rater effect is
-present. The four criteria fit, pooled over raters.
+present.
+
+The criteria show no sign of misfit. When the ratings of all raters are
+pooled, infit is close to 1 for each of the four criteria (0.97 to
+1.03). Pooled values can hide misfit that is limited to single raters,
+so the next section looks at each item x rater combination.
 
 ### Infit and item-restscore by cell
 

@@ -126,7 +126,11 @@ for setup.
 - [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md):
   refits the model with item-specific group differences, estimates the
   difference in latent means (impact) separately, and summarises the
-  posterior of each item’s DIF
+  posterior of each item’s DIF. With `covariate_var`, DIF by a numeric
+  variable such as age, without cutting it into groups
+- [`plot_residual_covariate()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_covariate.md):
+  observed minus expected item scores along a numeric variable such as
+  age
 - [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_icc.md)
   with `dif_var`: conditional item characteristic curves by group, with
   partial gamma
@@ -146,6 +150,9 @@ for setup.
   category is the most likely, threshold credible intervals, and the
   posterior probability of collapsed categories and disordered
   thresholds
+- [`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_sumscore.md):
+  observed sum scores against those the model predicts for new persons,
+  also for the hurdle partial credit model
 - [`RMUreliability()`](https://pgmj.github.io/easyRaschBayes/dev/reference/RMUreliability.md):
   reliability from relative measurement uncertainty (Bignardi et al.,
   2026)

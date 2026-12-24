@@ -42,7 +42,8 @@ et al. 2013](#ref-christensen_rasch_2013); [Christensen et al.
 3.  **Ordered response categories** — moving up the latent variable
     increases the probability of higher categories.
 4.  **Invariance (no differential item functioning)** — item parameters
-    are the same across relevant groups, here gender.
+    are the same across relevant groups and variables, here gender and
+    age.
 
 They are followed by descriptors that are usually reported alongside the
 four requirements:
@@ -396,56 +397,6 @@ flatter than the model curve, above it in the middle and below it at the
 top, which is what underfit looks like. `q2` and `q4` are slightly
 steeper than the curve.
 
-### Calibration of the response categories
-
-[`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
-checks the predicted probabilities of the events “response in category k
-or higher”, one panel per item and event ([Säilynoja et al.
-2025](#ref-sailynoja_recommendations_2025)). The observed 0/1 events are
-smoothed against the predicted probabilities with isotonic regression
-(PAV), which gives the conditional event probability. A calibrated item
-gives a curve close to the diagonal. The grey band shows where the
-curves of data simulated from the model fall.
-
-By default the predictions are leave-one-out (LOO) predictions.
-In-sample predictions use each response in the estimate of its own
-person’s location, and in simulations they made correct models look
-miscalibrated (curves steeper than the diagonal), while an item with low
-discrimination looked best. With LOO the curves of correct models were
-close to the diagonal. See
-[`?plot_calibration`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
-for the numbers.
-
-``` r
-
-plot_calibration(fit_pcm, ndraws_use = 500)
-#> 22 of 5400 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".
-```
-
-![\*\*Figure 5.\*\* \*PAV-adjusted calibration of the response category
-events, LOO predictions\*](figures/pcm-calibration-1.png)
-
-**Figure 5.** *PAV-adjusted calibration of the response category events,
-LOO predictions*
-
-A curve flatter than the diagonal means that the model’s predictions are
-too extreme for that event, as for an item that discriminates less than
-the model assumes. A curve steeper than the diagonal means the opposite.
-The curves of `q8` and `q9` are below the diagonal at high predictions
-for the two upper events, so persons with high locations use the top
-categories of these items less often than predicted. `q3` is above the
-diagonal at low predictions for the lowest event. These three items are
-the ones that underfit by infit. The curves of `q2` and `q4` are steeper
-than the diagonal for the lowest event, which agrees with their overfit.
-As with infit, misfit is relative: items that discriminate less make the
-others look steeper.
-
-`by = "pooled"` gives one panel per event with all items together, and
-`output = "data"` returns the curves, the band and the share of
-responses outside it. The band is pointwise, so some points of a correct
-model fall outside it. Read the shape of the curve rather than single
-points.
-
 ### Residual PCA
 
 [`plot_residual_pca()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_pca.md)
@@ -460,15 +411,15 @@ pca$eigenvalue
 #> # A tibble: 1 × 6
 #>   eigenvalue_obs eigenvalue_rep eigenvalue_diff   ppp var_explained_obs
 #>            <dbl>          <dbl>           <dbl> <dbl>             <dbl>
-#> 1           1.66           1.23           0.428     1             0.180
+#> 1           1.66           1.24           0.424     1             0.181
 #> # ℹ 1 more variable: var_explained_rep <dbl>
 pca$plot
 ```
 
-![\*\*Figure 6.\*\* \*Loadings on the first residual contrast and item
+![\*\*Figure 5.\*\* \*Loadings on the first residual contrast and item
 locations\*](figures/pcm-pca-1.png)
 
-**Figure 6.** *Loadings on the first residual contrast and item
+**Figure 5.** *Loadings on the first residual contrast and item
 locations*
 
 `ppp` in `pca$eigenvalue` is the proportion of draws where the observed
@@ -510,23 +461,23 @@ q3_results$summary
 #> # A tibble: 36 × 8
 #>    item_pair item_1 item_2 q3_obs q3_rep q3_diff q3_ppp q3_p_adj
 #>    <chr>     <chr>  <chr>   <dbl>  <dbl>   <dbl>  <dbl>    <dbl>
-#>  1 q1 : q2   q1     q2      0.239 -0.12    0.359  1        0    
-#>  2 q3 : q5   q3     q5      0.074 -0.135   0.209  1        0    
-#>  3 q3 : q4   q3     q4      0.062 -0.126   0.188  1        0    
-#>  4 q7 : q8   q7     q8      0.065 -0.113   0.178  1        0    
+#>  1 q1 : q2   q1     q2      0.239 -0.121   0.361  1        0    
+#>  2 q3 : q5   q3     q5      0.075 -0.139   0.214  1        0    
+#>  3 q3 : q4   q3     q4      0.062 -0.128   0.19   1        0    
+#>  4 q7 : q8   q7     q8      0.066 -0.115   0.181  1        0    
 #>  5 q2 : q9   q2     q9      0.049 -0.123   0.171  1        0    
-#>  6 q2 : q6   q2     q6      0.016 -0.131   0.147  1        0.008
-#>  7 q4 : q5   q4     q5     -0.01  -0.123   0.113  0.996    0.116
-#>  8 q6 : q9   q6     q9     -0.003 -0.113   0.11   1        0.066
-#>  9 q8 : q9   q8     q9     -0.109 -0.2     0.091  0.982    0.514
-#> 10 q1 : q4   q1     q4     -0.023 -0.107   0.084  0.976    0.528
+#>  6 q2 : q6   q2     q6      0.016 -0.132   0.148  1        0.006
+#>  7 q4 : q5   q4     q5     -0.01  -0.123   0.113  0.996    0.11 
+#>  8 q6 : q9   q6     q9     -0.003 -0.115   0.112  1        0.072
+#>  9 q8 : q9   q8     q9     -0.109 -0.196   0.086  0.958    0.744
+#> 10 q1 : q4   q1     q4     -0.023 -0.105   0.082  0.984    0.568
 #> # ℹ 26 more rows
 q3_results$plot
 ```
 
-![\*\*Figure 7.\*\* \*Q3 residual correlations\*](figures/pcm-q3-1.png)
+![\*\*Figure 6.\*\* \*Q3 residual correlations\*](figures/pcm-q3-1.png)
 
-**Figure 7.** *Q3 residual correlations*
+**Figure 6.** *Q3 residual correlations*
 
 In the plot, the grey distributions are the replicated Q3 and the points
 are the observed Q3. The observed values vary little across draws,
@@ -568,10 +519,10 @@ never the highest is never the most likely response at any location.
 plot_ipf(fit_pcm, theta_range = c(-5, 5))
 ```
 
-![\*\*Figure 8.\*\* \*Item category probability
+![\*\*Figure 7.\*\* \*Item category probability
 functions\*](figures/pcm-ipf-1.png)
 
-**Figure 8.** *Item category probability functions*
+**Figure 7.** *Item category probability functions*
 
 [`item_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/item_parameters.md)
 reports the thresholds, and whether they are in order:
@@ -617,7 +568,70 @@ posterior probability that they are disordered is 0.88. Thresholds 2 and
 likely response to that item. Together with `q8`, it is the item fewest
 people endorse at all.
 
+### Calibration of the response categories
+
+Threshold order describes the estimates, not the responses.
+[`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
+checks the predicted probabilities of the events “response in category k
+or higher”, one panel per item and event ([Säilynoja et al.
+2025](#ref-sailynoja_recommendations_2025)). The observed 0/1 events are
+smoothed against the predicted probabilities with isotonic regression
+(PAV), which gives the conditional event probability. A calibrated item
+gives a curve close to the diagonal. The grey band shows where the
+curves of data simulated from the model fall. The bars at the bottom of
+each panel show how the predicted probabilities are distributed. Where
+they are low or missing, the curve rests on few responses.
+
+By default the predictions are leave-one-out (LOO) predictions.
+In-sample predictions use each response in the estimate of its own
+person’s location, and in simulations they made correct models look
+miscalibrated (curves steeper than the diagonal), while an item with low
+discrimination looked best. With LOO the curves of correct models were
+close to the diagonal. See
+[`?plot_calibration`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
+for the numbers.
+
+``` r
+
+plot_calibration(fit_pcm, ndraws_use = 500)
+#> 32 of 5400 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".
+```
+
+![\*\*Figure 8.\*\* \*PAV-adjusted calibration of the response category
+events, LOO predictions\*](figures/pcm-calibration-1.png)
+
+**Figure 8.** *PAV-adjusted calibration of the response category events,
+LOO predictions*
+
+A curve flatter than the diagonal means that the model’s predictions are
+too extreme for that event, as for an item that discriminates less than
+the model assumes. A curve steeper than the diagonal means the opposite.
+The curves of `q8` and `q9` are below the diagonal at high predictions
+for the two upper events, so persons with high locations use the top
+categories of these items less often than predicted. `q3` is above the
+diagonal at low predictions for the lowest event. These three items are
+the ones that underfit by infit. The curves of `q2` and `q4` are steeper
+than the diagonal for the lowest event, which agrees with their overfit.
+As with infit, misfit is relative: items that discriminate less make the
+others look steeper. An item can depart because of its categories or
+because it discriminates less than the others, so read this plot
+together with item fit.
+
+`by = "pooled"` gives one panel per event with all items together, and
+`output = "data"` returns the curves, the band and the share of
+responses outside it. The band is pointwise, so some points of a correct
+model fall outside it. Read the shape of the curve rather than single
+points.
+
+The message about Pareto k concerns the LOO predictions. With 500 draws,
+fewer than 1% of the responses have k above the cutoff. About half of
+them are responses to `q8` and `q9`, at most 2% of either item’s
+responses. Leaving them out changes those two curves by about 0.01 on
+average.
+
 ## 4. Invariance: differential item functioning
+
+### DIF by gender
 
 [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md)
 refits the model with item-specific differences between two groups, here
@@ -776,6 +790,106 @@ differences of this size matter can be judged by their effect on the
 person locations, for example by comparing the persons’ locations with
 and without the items.
 
+### DIF by age
+
+For a numeric variable such as age, `covariate_var` replaces
+`group_var`, and age does not have to be cut into groups. DIF and impact
+are assumed to change linearly with age. Both are reported as the
+difference in logits between persons at two ages, set with
+`covariate_values`. Here these are 25 and 55 years, which are close to
+the default, the 10th and 90th percentiles (21 and 54 years). Values
+further apart give larger estimates from the same data, so choose them
+for their meaning and before seeing the results. Positive DIF means that
+persons aged 55 give higher responses to the item than persons aged 25
+at the same level of depression.
+
+`df_pcm` does not include age, so the data are prepared again with it.
+All respondents have a value for age.
+
+``` r
+
+df_age <- phq9 %>%
+  rownames_to_column("id") %>%
+  select(id, age, starts_with("q")) %>%
+  pivot_longer(starts_with("q"), names_to = "item",
+               values_to = "response") %>%
+  mutate(response = response + 1)
+```
+
+``` r
+
+dif_age <- dif_statistic(fit_pcm, covariate_var = age, data = df_age,
+                         covariate_values = c(25, 55), rope = 0,
+                         cores = 4, refresh = 0, seed = 2024)
+saveRDS(dif_age, "fits/dif_age_phq9.rds")
+```
+
+``` r
+
+dif_age <- readRDS("fits/dif_age_phq9.rds")
+```
+
+``` r
+
+dif_age$impact
+#> # A tibble: 1 × 4
+#>   estimate    sd  lower upper
+#>      <dbl> <dbl>  <dbl> <dbl>
+#> 1   -0.102 0.182 -0.452 0.252
+dif_age$summary
+#> # A tibble: 9 × 9
+#>   item  dif_estimate dif_sd dif_lower dif_upper     pd rope_percentage flag     
+#>   <chr>        <dbl>  <dbl>     <dbl>     <dbl>  <dbl>           <dbl> <chr>    
+#> 1 q1          0.0305  0.188    -0.340   0.401    0.565              NA Inconclu…
+#> 2 q2         -0.189   0.176    -0.539   0.161    0.855              NA Inconclu…
+#> 3 q3         -0.201   0.183    -0.560   0.156    0.864              NA Inconclu…
+#> 4 q4         -0.368   0.187    -0.739  -0.00936  0.978              NA DIF like…
+#> 5 q5         -0.168   0.180    -0.513   0.177    0.822              NA Inconclu…
+#> 6 q6         -0.461   0.185    -0.829  -0.0921   0.994              NA DIF like…
+#> 7 q7          0       0         0       0       NA                  NA Anchor   
+#> 8 q8         -0.0459  0.191    -0.415   0.319    0.591              NA Inconclu…
+#> 9 q9         -0.452   0.184    -0.817  -0.0998   0.994              NA DIF like…
+#> # ℹ 1 more variable: anchor <lgl>
+dif_age$plot
+```
+
+![\*\*Figure 12.\*\* \*DIF by age\*](figures/pcm-dif-age-1.png)
+
+**Figure 12.** *DIF by age*
+
+The output has the same parts as for gender, so `dif_age$anchor_plot`
+and
+[`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_reanchor.md)
+can be used in the same way. How often items are flagged without DIF has
+been studied for two groups (see
+[`?dif_statistic`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md)),
+but not for a numeric variable.
+
+DIF that rises and then falls with age can be missed, since the model is
+linear.
+[`plot_residual_covariate()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_covariate.md)
+checks this. It shows the observed minus the expected item scores,
+smoothed over age. Applied to the DIF model, the curves should be close
+to 0. A remaining bend in an item’s curve means that a linear change
+with age does not describe its DIF well.
+
+``` r
+
+plot_residual_covariate(dif_age$dif_model, age, data = df_age)
+#> 14 of 5400 responses have Pareto k above 0.67, so their LOO predictions are unreliable.
+```
+
+![\*\*Figure 13.\*\* \*Item residuals by age, from the model with linear
+DIF by age\*](figures/pcm-dif-age-residuals-1.png)
+
+**Figure 13.** *Item residuals by age, from the model with linear DIF by
+age*
+
+The band is pointwise and there are nine items, so some curves leave it
+also without DIF. Read the shape and size of a departure, not whether
+the band is crossed. The same plot for `fit_pcm`, the model without DIF,
+shows where along the age range an item departs from the Rasch model.
+
 ## Targeting
 
 [`plot_targeting()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_targeting.md)
@@ -793,10 +907,10 @@ thresholds, are marked in red with the posterior probability of that.
 plot_targeting(fit_pcm, category_labels = resp_labels)
 ```
 
-![\*\*Figure 12.\*\* \*Person-item
+![\*\*Figure 14.\*\* \*Person-item
 targeting\*](figures/pcm-targeting-1.png)
 
-**Figure 12.** *Person-item targeting*
+**Figure 14.** *Person-item targeting*
 
 The person locations (mean 0.45, SD 1.23) overlap the thresholds well.
 This sample was selected to have few respondents without symptoms, see
@@ -824,7 +938,7 @@ person_draws <- fit_pcm %>%
   t()
 RMUreliability(person_draws)
 #>   rmu_estimate hdci_lowerbound hdci_upperbound .width .point .interval
-#> 1     0.881109       0.8664267       0.8954379   0.95   mean      hdci
+#> 1    0.8806776       0.8660591       0.8950511   0.95   mean      hdci
 ```
 
 RMU ranges from 0 to 1, with higher values meaning more reliable person
@@ -915,10 +1029,10 @@ hist(ppar$person_estimates$eap, col = "lightblue", main = "",
      xlab = "Person location (EAP)")
 ```
 
-![\*\*Figure 13.\*\* \*Distribution of person locations
+![\*\*Figure 15.\*\* \*Distribution of person locations
 (EAP)\*](figures/pcm-ppar-1.png)
 
-**Figure 13.** *Distribution of person locations (EAP)*
+**Figure 15.** *Distribution of person locations (EAP)*
 
 ## References
 

@@ -832,6 +832,52 @@ In-sample predictions use each response to estimate its own person’s
 location. With 9 responses per person, and two locations per person in
 the hurdle model, this makes both models look miscalibrated.
 
+The checks so far are conditional on the persons in the data.
+[`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_sumscore.md)
+checks the whole model, including the person distribution. It draws new
+persons from the estimated distribution, simulates their responses, and
+compares the number of persons at each sum score with the data. The
+vertical axis has a square root scale, so that the small counts at high
+scores can be read ([Säilynoja et al.
+2025](#ref-sailynoja_recommendations_2025)).
+
+``` r
+
+plot_sumscore(fit_pcm)
+```
+
+![\*\*Figure 13.\*\* \*Observed and predicted sum scores, partial credit
+model\*](figures/hpcm-sumscore-pcm-1.png)
+
+**Figure 13.** *Observed and predicted sum scores, partial credit model*
+
+``` r
+
+plot_sumscore(fit_hpcm)
+```
+
+![\*\*Figure 14.\*\* \*Observed and predicted sum scores, hurdle partial
+credit model\*](figures/hpcm-sumscore-hpcm-1.png)
+
+**Figure 14.** *Observed and predicted sum scores, hurdle partial credit
+model*
+
+In the data, 216 persons have a sum score of 0. The PCM predicts about
+175, and too many persons with a score of 1 or 2. A single normal
+distribution of person locations cannot place enough persons at zero and
+still describe the rest of the sample. The hurdle PCM predicts about 210
+persons at zero, and its intervals cover the observed counts across the
+scale. The intervals are pointwise, so a single score outside its
+interval is not a concern. Several neighbouring scores that depart, as
+at 0, 1 and 2 for the PCM, are.
+
+The mean and spread of the sum scores agree with the data for both
+models. That is expected, since the thresholds and the person
+distribution are estimated from the same responses. The shape is what
+this plot checks. `score = "count"` shows the number of symptoms
+reported at all, which in the hurdle PCM depends on the hurdle submodel
+only.
+
 ## References
 
 Bignardi, Giacomo, Rogier Kievit, and Paul-Christian Bürkner. 2026. *A

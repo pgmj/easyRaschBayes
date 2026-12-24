@@ -17,7 +17,7 @@ DIF effects."><meta name="robots" content="noindex"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9004</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,6 +72,8 @@ DIF effects.</p>
 <span>  prob <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  rope <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  refit <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">covariate_var</span>,</span>
+<span>  covariate_values <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -90,7 +92,8 @@ the baseline (no-DIF) model.</p></dd>
 grouping variable for DIF testing (e.g., <code>gender</code>).
 Must be a factor or character variable with exactly 2 levels
 in the current implementation. The second level (in factor
-level order) is the focal group, the first the reference group.</p></dd>
+level order) is the focal group, the first the reference group.
+Give either <code>group_var</code> or <code>covariate_var</code>.</p></dd>
 
 
 <dt id="arg-item-var">item_var<a class="anchor" aria-label="anchor" href="#arg-item-var"></a></dt>
@@ -163,6 +166,21 @@ function adds) and <code>dif_prior</code> (the priors of the DIF model,
 including those of the baseline model that apply), for example
 <code>brm(res$dif_formula, data = res$dif_data, prior =
 res$dif_prior, family = family(model))</code>.</p></dd>
+
+
+<dt id="arg-covariate-var">covariate_var<a class="anchor" aria-label="anchor" href="#arg-covariate-var"></a></dt>
+<dd><p>An unquoted name of a numeric person variable
+(e.g., <code>age</code>), used instead of <code>group_var</code>. DIF and impact
+are assumed to change linearly with it. Uniform and dichotomous DIF
+only. Persons without a value are left out with a message. See
+Continuous covariate in Details.</p></dd>
+
+
+<dt id="arg-covariate-values">covariate_values<a class="anchor" aria-label="anchor" href="#arg-covariate-values"></a></dt>
+<dd><p>The two values of <code>covariate_var</code> to
+compare, lower value first, for example <code>c(25, 65)</code>. DIF and
+impact are the differences between persons at the second and the first
+value. The default is the 10th and 90th percentiles over persons.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -249,7 +267,10 @@ criterion across alignment points (Strobl et al., 2021), or
 <dt>settings</dt>
 <dd><p>A list with <code>prob</code>, <code>rope</code>, the items,
 the group levels and the DIF type, used by
-<code><a href="dif_reanchor.html">dif_reanchor</a></code>.</p></dd>
+<code><a href="dif_reanchor.html">dif_reanchor</a></code>. With <code>covariate_var</code> also
+<code>covariate</code>: its name, the mean over persons and the two
+values compared. With <code>refit = FALSE</code> it holds only
+<code>covariate</code>, or is <code>NULL</code> without <code>covariate_var</code>.</p></dd>
 
 <dt>dif_model</dt>
 <dd><p>The fitted DIF <code>brmsfit</code> object (if
@@ -294,6 +315,9 @@ specific response categories.</p></dd>
 (impact) is estimated separately from DIF. DIF is defined relative to
 an anchor: by default a single item chosen with the Gini criterion
 (Strobl et al., 2021). See Details.</p>
+<p>DIF by a numeric person variable such as age is estimated without
+cutting it into groups with <code>covariate_var</code>, as the difference
+between two values of the variable.</p>
 <p>The function constructs a DIF model from the baseline model. In the
 formulas below, <code>g</code> is a 0/1 indicator of the focal group and
 <code>difc1</code>, ..., <code>difc(K-1)</code> are item × group contrasts that
@@ -383,6 +407,22 @@ favoured the same group. The Gini anchor detected DIF somewhat less
 often than the true anchor at 400 persons. A smaller simulation of
 threshold-level DIF gave the same pattern. Results and code are in the
 package's development repository (<code>dev/dif-anchor-studies.qmd</code>).</p>
+<p><strong>Continuous covariate.</strong> With <code>covariate_var</code>, the 0/1
+indicator <code>g</code> is replaced by <code>(covariate - mean) / (high -
+low)</code>, where <code>low</code> and <code>high</code> are <code>covariate_values</code>.
+One unit is then the step from <code>low</code> to <code>high</code>, so DIF and
+impact are differences in logits between two kinds of persons, as for two
+groups, and the priors, the ROPE and the anchors mean the same. The
+values rescale the estimates, and values further apart make DIF larger
+relative to the ROPE and the prior. Choose them for their meaning and
+before seeing the results. The coefficient names in <code>dif_prior</code> are
+<code>difvalue</code> and <code>difc1</code> to <code>difc&lt;K-1&gt;</code>. DIF that rises and
+then falls with the covariate can be missed, since the model is linear.
+Check this with <code><a href="plot_residual_covariate.html">plot_residual_covariate</a></code>, applied to
+<code>dif_model</code>.
+The person distribution has the same variance at every covariate value.
+The error rates given above are for two groups and have not been
+studied for a continuous covariate.</p>
 <p><strong>Spacing.</strong> For <code>dif_type = "non-uniform"</code>, the element
 <code>spacing</code> compares the distances between adjacent thresholds
 across groups. A common shift of all of an item's thresholds cancels
@@ -505,6 +545,18 @@ differential item functioning within the family of Rasch models.
 <span>                         dif_type <span class="op">=</span> <span class="st">"non-uniform"</span><span class="op">)</span></span>
 <span><span class="va">dif_nu</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="va">dif_nu</span><span class="op">$</span><span class="va">plot</span></span>
+<span></span>
+<span><span class="co"># DIF by age, comparing persons aged 65 and 25</span></span>
+<span><span class="va">df_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">phq9</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"q"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span>, <span class="st">"age"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="op">]</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="va">q1</span><span class="op">:</span><span class="va">q9</span>, <span class="op">~</span> <span class="va">.x</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html" class="external-link">rownames_to_column</a></span><span class="op">(</span><span class="st">"id"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">age</span><span class="op">)</span>,</span>
+<span>               names_to <span class="op">=</span> <span class="st">"item"</span>, values_to <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span></span>
+<span><span class="va">fit_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">fit_pcm</span>, newdata <span class="op">=</span> <span class="va">df_age</span><span class="op">)</span></span>
+<span><span class="va">dif_age</span> <span class="op">&lt;-</span> <span class="fu">dif_statistic</span><span class="op">(</span><span class="va">fit_age</span>, covariate_var <span class="op">=</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">df_age</span>,</span>
+<span>                         covariate_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">65</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">dif_age</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="va">dif_age</span><span class="op">$</span><span class="va">plot</span></span>
 <span><span class="co"># }</span></span>
 <span></span></code></pre></div>
     </div>

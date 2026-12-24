@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9004</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -133,7 +133,9 @@
 </h3>
 <ul>
 <li>
-<code><a href="reference/dif_statistic.html">dif_statistic()</a></code>: refits the model with item-specific group differences, estimates the difference in latent means (impact) separately, and summarises the posterior of each item’s DIF</li>
+<code><a href="reference/dif_statistic.html">dif_statistic()</a></code>: refits the model with item-specific group differences, estimates the difference in latent means (impact) separately, and summarises the posterior of each item’s DIF. With <code>covariate_var</code>, DIF by a numeric variable such as age, without cutting it into groups</li>
+<li>
+<code><a href="reference/plot_residual_covariate.html">plot_residual_covariate()</a></code>: observed minus expected item scores along a numeric variable such as age</li>
 <li>
 <code><a href="reference/plot_icc.html">plot_icc()</a></code> with <code>dif_var</code>: conditional item characteristic curves by group, with partial gamma</li>
 </ul>
@@ -154,6 +156,8 @@
 <ul>
 <li>
 <code><a href="reference/plot_targeting.html">plot_targeting()</a></code>: person-item targeting plot with the ranges where each response category is the most likely, threshold credible intervals, and the posterior probability of collapsed categories and disordered thresholds</li>
+<li>
+<code><a href="reference/plot_sumscore.html">plot_sumscore()</a></code>: observed sum scores against those the model predicts for new persons, also for the hurdle partial credit model</li>
 <li>
 <code><a href="reference/RMUreliability.html">RMUreliability()</a></code>: reliability from relative measurement uncertainty (Bignardi et al., 2026)</li>
 </ul>

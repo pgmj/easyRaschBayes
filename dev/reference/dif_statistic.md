@@ -21,6 +21,8 @@ dif_statistic(
   prob = 0.95,
   rope = 0.5,
   refit = TRUE,
+  covariate_var,
+  covariate_values = NULL,
   ...
 )
 ```
@@ -39,6 +41,7 @@ dif_statistic(
   testing (e.g., `gender`). Must be a factor or character variable with
   exactly 2 levels in the current implementation. The second level (in
   factor level order) is the focal group, the first the reference group.
+  Give either `group_var` or `covariate_var`.
 
 - item_var:
 
@@ -106,6 +109,20 @@ dif_statistic(
   adds) and `dif_prior` (the priors of the DIF model, including those of
   the baseline model that apply), for example
   `brm(res$dif_formula, data = res$dif_data, prior = res$dif_prior, family = family(model))`.
+
+- covariate_var:
+
+  An unquoted name of a numeric person variable (e.g., `age`), used
+  instead of `group_var`. DIF and impact are assumed to change linearly
+  with it. Uniform and dichotomous DIF only. Persons without a value are
+  left out with a message. See Continuous covariate in Details.
+
+- covariate_values:
+
+  The two values of `covariate_var` to compare, lower value first, for
+  example `c(25, 65)`. DIF and impact are the differences between
+  persons at the second and the first value. The default is the 10th and
+  90th percentiles over persons.
 
 - ...:
 
@@ -200,6 +217,9 @@ A list with the following elements:
   A list with `prob`, `rope`, the items, the group levels and the DIF
   type, used by
   [`dif_reanchor`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_reanchor.md).
+  With `covariate_var` also `covariate`: its name, the mean over persons
+  and the two values compared. With `refit = FALSE` it holds only
+  `covariate`, or is `NULL` without `covariate_var`.
 
 - dif_model:
 
@@ -245,6 +265,10 @@ In all cases a difference between the groups' latent means (impact) is
 estimated separately from DIF. DIF is defined relative to an anchor: by
 default a single item chosen with the Gini criterion (Strobl et al.,
 2021). See Details.
+
+DIF by a numeric person variable such as age is estimated without
+cutting it into groups with `covariate_var`, as the difference between
+two values of the variable.
 
 The function constructs a DIF model from the baseline model. In the
 formulas below, `g` is a 0/1 indicator of the focal group and `difc1`,
@@ -336,6 +360,22 @@ Gini anchor detected DIF somewhat less often than the true anchor at 400
 persons. A smaller simulation of threshold-level DIF gave the same
 pattern. Results and code are in the package's development repository
 (`dev/dif-anchor-studies.qmd`).
+
+**Continuous covariate.** With `covariate_var`, the 0/1 indicator `g` is
+replaced by `(covariate - mean) / (high - low)`, where `low` and `high`
+are `covariate_values`. One unit is then the step from `low` to `high`,
+so DIF and impact are differences in logits between two kinds of
+persons, as for two groups, and the priors, the ROPE and the anchors
+mean the same. The values rescale the estimates, and values further
+apart make DIF larger relative to the ROPE and the prior. Choose them
+for their meaning and before seeing the results. The coefficient names
+in `dif_prior` are `difvalue` and `difc1` to `difc<K-1>`. DIF that rises
+and then falls with the covariate can be missed, since the model is
+linear. Check this with
+[`plot_residual_covariate`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_covariate.md),
+applied to `dif_model`. The person distribution has the same variance at
+every covariate value. The error rates given above are for two groups
+and have not been studied for a continuous covariate.
 
 **Spacing.** For `dif_type = "non-uniform"`, the element `spacing`
 compares the distances between adjacent thresholds across groups. A
@@ -468,5 +508,17 @@ dif_nu <- dif_statistic(fit_pcm, group_var = gender, data = df_pcm,
                          dif_type = "non-uniform")
 dif_nu$summary
 dif_nu$plot
+
+# DIF by age, comparing persons aged 65 and 25
+df_age <- na.omit(phq9[, c(paste0("q", 1:9), "age")])[1:200, ] %>%
+  mutate(across(q1:q9, ~ .x + 1)) %>%
+  rownames_to_column("id") %>%
+  pivot_longer(!c(id, age),
+               names_to = "item", values_to = "response")
+fit_age <- update(fit_pcm, newdata = df_age)
+dif_age <- dif_statistic(fit_age, covariate_var = age, data = df_age,
+                         covariate_values = c(25, 65))
+dif_age$summary
+dif_age$plot
 # }
 ```

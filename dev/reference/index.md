@@ -33,12 +33,19 @@
 - [`plot_residual_pca()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_pca.md)
   : Residual PCA Contrast Plot for Bayesian IRT Models
 
+## Person Distribution
+
+- [`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_sumscore.md)
+  : Sum Score Predictive Check
+
 ## Differential Item Functioning
 
 - [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md)
   : Differential Item Functioning (DIF) Analysis for Bayesian IRT Models
 - [`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_reanchor.md)
   : Re-anchor a DIF result without refitting
+- [`plot_residual_covariate()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_covariate.md)
+  : Item Residuals Along a Continuous Covariate
 - [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_icc.md)
   : Item Characteristic Curves with Class Intervals
 
@@ -117,3 +124,5 @@ raters.
   : PAV-Adjusted Calibration Plot for the Hurdle Partial Credit Model
 - [`plot_targeting_hpcm()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_targeting_hpcm.md)
   : Person-Item Targeting Plot for the Hurdle Partial Credit Model
+- [`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_sumscore.md)
+  : Sum Score Predictive Check

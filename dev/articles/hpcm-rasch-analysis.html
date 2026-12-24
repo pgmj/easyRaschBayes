@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9004</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9005</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -954,6 +954,43 @@ band. In-sample predictions use each response to estimate its own
 person’s location. With 9 responses per person, and two locations per
 person in the hurdle model, this makes both models look
 miscalibrated.</p>
+<p>The checks so far are conditional on the persons in the data.
+<code><a href="../reference/plot_sumscore.html">plot_sumscore()</a></code> checks the whole model, including the
+person distribution. It draws new persons from the estimated
+distribution, simulates their responses, and compares the number of
+persons at each sum score with the data. The vertical axis has a square
+root scale, so that the small counts at high scores can be read <span class="citation">(<a href="#ref-sailynoja_recommendations_2025">Säilynoja et al.
+2025</a>)</span>.</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_sumscore.html">plot_sumscore</a></span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/hpcm-sumscore-pcm-1.png" alt="**Figure 13.** *Observed and predicted sum scores, partial credit model*" width="100%"><p class="caption">
+<strong>Figure 13.</strong> <em>Observed and predicted sum scores,
+partial credit model</em>
+</p>
+</div>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_sumscore.html">plot_sumscore</a></span><span class="op">(</span><span class="va">fit_hpcm</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/hpcm-sumscore-hpcm-1.png" alt="**Figure 14.** *Observed and predicted sum scores, hurdle partial credit model*" width="100%"><p class="caption">
+<strong>Figure 14.</strong> <em>Observed and predicted sum scores,
+hurdle partial credit model</em>
+</p>
+</div>
+<p>In the data, 216 persons have a sum score of 0. The PCM predicts
+about 175, and too many persons with a score of 1 or 2. A single normal
+distribution of person locations cannot place enough persons at zero and
+still describe the rest of the sample. The hurdle PCM predicts about 210
+persons at zero, and its intervals cover the observed counts across the
+scale. The intervals are pointwise, so a single score outside its
+interval is not a concern. Several neighbouring scores that depart, as
+at 0, 1 and 2 for the PCM, are.</p>
+<p>The mean and spread of the sum scores agree with the data for both
+models. That is expected, since the thresholds and the person
+distribution are estimated from the same responses. The shape is what
+this plot checks. <code>score = "count"</code> shows the number of
+symptoms reported at all, which in the hurdle PCM depends on the hurdle
+submodel only.</p>
 </div>
 <div class="section level2 unnumbered">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

@@ -193,6 +193,10 @@ diagonal means the item discriminates more. Misfit is relative: one item
 with low discrimination makes the others look steeper. A curve entirely
 above or below the diagonal means the event is under- or overpredicted.
 
+The bars below 0 show how the predicted probabilities are distributed,
+scaled to the tallest bar of each panel. Where the bars are low or
+missing, the curve rests on few responses.
+
 LOO predictions are the default because in-sample predictions mislead
 this check. In a simulation of partial credit models (9 items, 4
 categories, 300 and 1000 persons, 100 datasets each), data generated
