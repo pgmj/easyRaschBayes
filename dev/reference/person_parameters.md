@@ -86,16 +86,19 @@ A list with the following elements:
   items answered), `sum_score` (sum of the item scores, each scored from
   0), `eap` (posterior mean of person random effect), `eap_se`
   (posterior SD), `wle` (Warm's weighted likelihood estimate), and
-  `wle_se` (asymptotic SE of the WLE). Rows are ordered to match the
-  original person order in the model data (i.e., the order of first
-  appearance of each person ID).
+  `wle_se` (asymptotic SE of the WLE). `wle` and `wle_se` are `NA` for
+  models other than `bernoulli` and `acat` with the logit link. Rows are
+  ordered to match the original person order in the model data (i.e.,
+  the order of first appearance of each person ID).
 
 - score_table:
 
   A [`tibble`](https://tibble.tidyverse.org/reference/tibble.html)
   mapping each sum score observed among persons who answered every item
   to the number of such persons, their mean EAP and mean EAP SE, and the
-  WLE and WLE SE for that score on the complete item set.
+  WLE and WLE SE for that score on the complete item set. `NULL` for
+  models other than `bernoulli` and `acat` with the logit link and equal
+  discrimination.
 
 - draws_matrix:
 
@@ -128,6 +131,16 @@ A sum score only has a WLE relative to the items that make it up.
 Persons with missing responses therefore get the WLE for their sum score
 on the items they answered, computed separately for each set of answered
 items.
+
+The sum score is sufficient for the person location only in `bernoulli`
+and `acat` models with the logit link and equal discrimination. For
+other links, such as cloglog or cauchit, for the `cumulative`, `sratio`
+and `cratio` families, and for models with a discrimination parameter
+(`disc`), the WLE and its standard error are therefore `NA` and
+`score_table` is `NULL`, with a message. Persons with the same sum score
+can then have different EAP estimates, so no table can convert sum
+scores to locations. The EAP estimates come from the fitted model and
+are returned for all of these models.
 
 When `center = TRUE` (the default), item difficulty parameters are
 shifted so their mean is zero, and EAP person parameters are shifted by

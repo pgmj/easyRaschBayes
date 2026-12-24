@@ -251,6 +251,166 @@ messages from Stan during warmup. `show_messages = FALSE` in
 [`brm()`](https://paulbuerkner.com/brms/reference/brm.html) hides them,
 and the `brms` warnings about divergences, Rhat and ESS still appear.
 
+## Priors and convergence
+
+Before the results are interpreted, we check that the sampler has
+converged and that the priors are reasonable for the scale. Winter et
+al. ([2025](#ref-winter_tutorial_2025)) describe these steps as parts of
+a Bayesian workflow for item response models.
+
+### Convergence
+
+The table shows the five item thresholds with the lowest effective
+sample size, and the standard deviation (SD) of the person locations.
+
+``` r
+
+pars <- c(grep("^b_Intercept", variables(fit_pcm), value = TRUE),
+          "sd_id__Intercept")
+
+estimates <- posterior::summarise_draws(
+  as_draws_df(fit_pcm, variable = pars),
+  "mean", "sd", "mcse_mean", "rhat", "ess_bulk", "ess_tail"
+)
+
+estimates %>%
+  arrange(variable != "sd_id__Intercept", ess_bulk) %>%
+  head(6) %>%
+  knitr::kable(digits = 3)
+```
+
+| variable            |   mean |    sd | mcse_mean |  rhat | ess_bulk | ess_tail |
+|:--------------------|-------:|------:|----------:|------:|---------:|---------:|
+| sd_id\_\_Intercept  |  1.315 | 0.054 |     0.002 | 1.000 | 1054.510 | 1970.254 |
+| b_Intercept\[q3,3\] | -0.222 | 0.124 |     0.004 | 1.002 | 1146.514 | 1924.168 |
+| b_Intercept\[q1,2\] |  0.181 | 0.129 |     0.004 | 1.002 | 1177.535 | 2615.504 |
+| b_Intercept\[q8,1\] |  0.462 | 0.123 |     0.004 | 1.002 | 1205.962 | 1760.605 |
+| b_Intercept\[q9,1\] |  0.302 | 0.123 |     0.004 | 1.001 | 1222.544 | 2747.571 |
+| b_Intercept\[q7,3\] |  0.094 | 0.125 |     0.004 | 1.001 | 1262.031 | 2814.136 |
+
+``` r
+
+
+# Largest Rhat of all parameters, including the person locations
+max(rhat(fit_pcm), na.rm = TRUE)
+#> [1] 1.005907
+
+# Number of divergent transitions
+sum(subset(nuts_params(fit_pcm), Parameter == "divergent__")$Value)
+#> [1] 0
+```
+
+- `rhat` compares the chains with each other, and is close to 1 when
+  they agree ([Vehtari et al. 2021](#ref-vehtari_rank_2021)).
+- `ess_bulk` and `ess_tail` are the effective numbers of independent
+  draws for the center and the tails of the posterior distribution.
+- `mcse_mean` is the Monte Carlo standard error of the posterior mean,
+  in logits. It should be small compared with `sd`, the posterior
+  standard deviation. More iterations reduce it.
+- Divergent transitions mean that the sampler had problems with parts of
+  the posterior distribution, and the estimates may then be biased.
+
+Here all Rhat values are close to 1, there are no divergent transitions,
+and the Monte Carlo errors are below 0.004 logits, much smaller than the
+posterior standard deviations.
+[`brm()`](https://paulbuerkner.com/brms/reference/brm.html) gives a
+warning when it finds problems of this kind. `plot(fit_pcm)` shows the
+chains.
+
+### Prior sensitivity
+
+The next question is whether the priors affect the estimates. The
+`priorsense` package ([Kallioinen et al.
+2026](#ref-kallioinen_priorsense_2026)) answers it without refitting the
+model. It makes the prior slightly stronger or weaker and calculates how
+the posterior distribution changes, by reweighting the existing draws
+([Kallioinen et al. 2024](#ref-kallioinen_detecting_2024)). The same is
+done for the likelihood. Install it with
+`install.packages("priorsense")`.
+
+``` r
+
+sensitivity <- priorsense::powerscale_sensitivity(fit_pcm, variable = pars)
+
+sensitivity %>%
+  as.data.frame() %>%
+  arrange(desc(prior)) %>%
+  head(6) %>%
+  knitr::kable(digits = 3)
+```
+
+| variable            | prior | likelihood | diagnosis |
+|:--------------------|------:|-----------:|:----------|
+| b_Intercept\[q4,1\] | 0.018 |      0.355 | \-        |
+| b_Intercept\[q1,1\] | 0.014 |      0.316 | \-        |
+| b_Intercept\[q2,1\] | 0.013 |      0.328 | \-        |
+| sd_id\_\_Intercept  | 0.012 |      0.885 | \-        |
+| b_Intercept\[q6,1\] | 0.011 |      0.330 | \-        |
+| b_Intercept\[q7,1\] | 0.011 |      0.338 | \-        |
+
+The table shows the six parameters that are most sensitive to the prior.
+A high value for `prior` means that the estimate depends on the prior.
+If `likelihood` is high as well, the prior and the data may disagree. If
+`prior` is high and `likelihood` is low, the data say little about the
+parameter, which can happen when few respondents use a category.
+`diagnosis` flags values above 0.05, which the authors describe as a
+guide and not a strict limit.
+
+It is easier to judge the size of the effect in logits. Here the prior
+is made half as strong and twice as strong. For a normal prior this is
+the same as changing its standard deviation, from 3 to about 4.2 and
+2.1.
+
+``` r
+
+scaled_mean <- function(alpha) {
+  scaled <- priorsense::powerscale(fit_pcm, component = "prior",
+                                   alpha = alpha, variable = pars)
+  posterior::summarise_draws(scaled, "mean")$mean
+}
+
+estimates %>%
+  transmute(variable, mean, sd,
+            change_weaker   = scaled_mean(0.5) - mean,
+            change_stronger = scaled_mean(2) - mean) %>%
+  arrange(desc(abs(change_stronger))) %>%
+  head(6) %>%
+  knitr::kable(digits = 3)
+```
+
+| variable            |   mean |    sd | change_weaker | change_stronger |
+|:--------------------|-------:|------:|--------------:|----------------:|
+| b_Intercept\[q4,1\] | -2.902 | 0.250 |        -0.014 |           0.028 |
+| b_Intercept\[q1,1\] | -2.392 | 0.174 |        -0.008 |           0.015 |
+| b_Intercept\[q2,1\] | -2.224 | 0.175 |        -0.007 |           0.014 |
+| b_Intercept\[q3,1\] | -1.892 | 0.175 |        -0.007 |           0.013 |
+| b_Intercept\[q7,1\] | -1.717 | 0.167 |        -0.006 |           0.013 |
+| b_Intercept\[q6,1\] | -1.712 | 0.166 |        -0.006 |           0.012 |
+
+No parameter is flagged, and the largest change is 0.03 logits, for the
+first threshold of `q4`. That is small compared with its posterior
+standard deviation of 0.25. This threshold is the one furthest from 0,
+where the prior is centered, and few respondents chose the lowest
+category. The priors have little influence on these results.
+
+Three things to know when using this check:
+
+- Only the priors set in
+  [`brm()`](https://paulbuerkner.com/brms/reference/brm.html) are
+  changed. The normal distribution of person locations is part of the
+  model and is not changed, so the check does not show how much the EAP
+  person locations are shrunk towards the mean.
+- The prior becomes wider or narrower but keeps its center. To see the
+  effect of a prior with another center or shape, refit the model with
+  that prior.
+- The check should not be used to adjust the priors until nothing is
+  flagged. A prior that is based on earlier knowledge is meant to affect
+  the results.
+
+With small samples or rarely used response categories the priors matter
+more. Report the priors and the result of this check together with the
+estimates.
+
 ## 1. Unidimensionality
 
 ### Item fit: conditional infit
@@ -945,6 +1105,54 @@ RMU ranges from 0 to 1, with higher values meaning more reliable person
 locations, and can be read like other reliability coefficients. Here it
 is 0.88, with an interval from 0.87 to 0.90.
 
+### Precision across the scale
+
+RMU is one value for the whole sample, but a scale does not measure
+equally well everywhere.
+[`plot_information()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_information.md)
+shows the test information at each location. Higher information means
+more precise measurement.
+
+``` r
+
+plot_information(fit_pcm)
+```
+
+![\*\*Figure 15.\*\* \*Test information across the latent
+scale\*](figures/pcm-information-1.png)
+
+**Figure 15.** *Test information across the latent scale*
+
+The information is highest, about 6.3, close to 0 on the scale, where
+many of the respondents are located. It is lower towards both ends, for
+example 2.7 at -2 and 3.3 at 2, so respondents with few or with severe
+symptoms are measured with less precision. The band shows the
+uncertainty of the curve itself, which comes from the estimated item
+parameters, and is narrow here.
+
+The standard error of measurement (SEM) in logits is 1 /
+\sqrt{\text{information}}, which is about 0.40 at 0, 0.61 at -2 and 0.55
+at 2. `statistic = "sem"` shows it across the scale, and
+`statistic = "reliability"` shows the conditional reliability.
+
+Three things to keep in mind when reading these curves:
+
+- **Short scales.** The SEM is an approximation that improves with the
+  number of items. With few items, and for locations far from the item
+  thresholds, it can be clearly wrong. Bayesian estimation does not
+  change this. The credible band shows the uncertainty of the item
+  parameters, not the error of the approximation.
+- **Reliability.** Information is sometimes converted to one reliability
+  coefficient as 1 - mean(SEM²) / variance of the person locations. With
+  few items or a homogeneous sample, this coefficient can be negative
+  ([Milanzi et al. 2015](#ref-milanzi_reliability_2015)).
+  `statistic = "reliability"` uses another formula, which is always
+  between 0 and 1. For one value for the sample, use
+  [`RMUreliability()`](https://pgmj.github.io/easyRaschBayes/dev/reference/RMUreliability.md),
+  which does not use the test information.
+- **Local dependence**, as found above, makes the information look
+  higher than it is.
+
 ## Item and person parameters
 
 ``` r
@@ -1029,10 +1237,10 @@ hist(ppar$person_estimates$eap, col = "lightblue", main = "",
      xlab = "Person location (EAP)")
 ```
 
-![\*\*Figure 15.\*\* \*Distribution of person locations
+![\*\*Figure 16.\*\* \*Distribution of person locations
 (EAP)\*](figures/pcm-ppar-1.png)
 
-**Figure 15.** *Distribution of person locations (EAP)*
+**Figure 16.** *Distribution of person locations (EAP)*
 
 ## References
 
@@ -1058,6 +1266,16 @@ Christensen, Karl Bang, Guido Makransky, and Mike Horton. 2017.
 Rasch Model Using Residual Correlations.” *Applied Psychological
 Measurement* 41 (3): 178–94. <https://doi.org/10.1177/0146621616677520>.
 
+Kallioinen, Noa, Topi Paananen, Paul-Christian Bürkner, and Aki Vehtari.
+2024. “Detecting and Diagnosing Prior and Likelihood Sensitivity with
+Power-Scaling.” *Statistics and Computing* 34: 57.
+<https://doi.org/10.1007/s11222-023-10366-5>.
+
+Kallioinen, Noa, Topi Paananen, Paul-Christian Bürkner, and Aki Vehtari.
+2026. “Priorsense: Efficient Prior and Likelihood Sensitivity Checks for
+Bayesian Models in R.” *Journal of Open Source Software* 11 (123).
+<https://doi.org/10.21105/joss.11036>.
+
 Kreiner, Svend. 2011. “A Note on Item–Restscore Association in Rasch
 Models.” *Applied Psychological Measurement* 35 (7): 557–61.
 <https://doi.org/10.1177/0146621611410227>.
@@ -1072,6 +1290,12 @@ Predictive Model Checking for Multidimensionality in Item Response
 Theory.” *Applied Psychological Measurement* 33 (7): 519–37.
 <https://doi.org/10.1177/0146621608329504>.
 
+Milanzi, Elasma, Geert Molenberghs, Ariel Alonso, Geert Verbeke, and
+Paul De Boeck. 2015. “Reliability Measures in Item Response Theory:
+Manifest Versus Latent Correlation Functions.” *British Journal of
+Mathematical and Statistical Psychology* 68 (1): 43–64.
+<https://doi.org/10.1111/bmsp.12033>.
+
 Müller, Marianne. 2020. “Item Fit Statistics for Rasch Analysis: Can We
 Trust Them?” *Journal of Statistical Distributions and Applications* 7
 (1): 5. <https://doi.org/10.1186/s40488-020-00108-7>.
@@ -1084,6 +1308,17 @@ Strobl, Carolin, Julia Kopf, Lucas Kohler, Timo von Oertzen, and Achim
 Zeileis. 2021. “Anchor Point Selection: Scale Alignment Based on an
 Inequality Criterion.” *Applied Psychological Measurement* 45 (3):
 214–30. <https://doi.org/10.1177/0146621621990743>.
+
+Vehtari, Aki, Andrew Gelman, Daniel Simpson, Bob Carpenter, and
+Paul-Christian Bürkner. 2021. “Rank-Normalization, Folding, and
+Localization: An Improved \widehat{R} for Assessing Convergence of MCMC
+(with Discussion).” *Bayesian Analysis* 16 (2): 667–718.
+<https://doi.org/10.1214/20-BA1221>.
+
+Winter, Sonja D., Colleen L. Eddy, Wenxi Yang, and Wes Bonifay. 2025. “A
+Tutorial on Bayesian Item Response Theory: An Illustration Using the
+Teacher Stress Inventory-Short Form.” *Journal of School Psychology*
+109: 101427. <https://doi.org/10.1016/j.jsp.2024.101427>.
 
 Yen, Wendy M. 1984. “Effects of Local Item Dependence on the Fit and
 Equating Performance of the Three-Parameter Logistic Model.” *Applied

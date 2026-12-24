@@ -156,6 +156,9 @@ for setup.
 - [`RMUreliability()`](https://pgmj.github.io/easyRaschBayes/dev/reference/RMUreliability.md):
   reliability from relative measurement uncertainty (Bignardi et al.,
   2026)
+- [`plot_information()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_information.md):
+  test information, SEM or conditional reliability across the latent
+  scale, with a credible band
 
 ### Item and person parameters
 

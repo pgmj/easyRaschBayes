@@ -78,7 +78,8 @@ A list with the following elements:
   A [`tibble`](https://tibble.tidyverse.org/reference/tibble.html) in
   long format with one row per item (dichotomous) or per item-threshold
   (polytomous), containing `item`, `threshold` (integer, always 1 for
-  dichotomous), and `location` (posterior mean on the logit scale).
+  dichotomous), and `location` (posterior mean on the scale of the
+  model's link function, normally logits).
 
 - locations_wide:
 
@@ -106,7 +107,8 @@ A list with the following elements:
   (Fisher information at the item's own location), and `max_info`
   (maximum Fisher information across theta). For Rasch dichotomous
   items, both are 0.25. For polytomous items, information depends on the
-  number and spacing of thresholds.
+  number and spacing of thresholds. `NULL` for models other than
+  `bernoulli` and `acat` with the logit link and equal discrimination.
 
 - threshold_order:
 
@@ -157,6 +159,12 @@ using the standard Rasch/PCM information formulae:
 
   \\I_i(\theta) = \sum_c (c - E_i)^2 P\_{ic}(\theta)\\ where \\E_i =
   \sum_c c \cdot P\_{ic}\\ is the expected score for item \\i\\.
+
+These formulae hold for `bernoulli` and `acat` models with the logit
+link and equal discrimination only. For other links, such as cloglog or
+cauchit, for the `cumulative`, `sratio` and `cratio` families, and for
+models with a discrimination parameter (`disc`), `item_information` is
+`NULL`, with a message.
 
 **Threshold ordering**: In the partial credit model, disordered
 thresholds (\\\tau\_{k+1} \le \tau_k\\) indicate that the probability of

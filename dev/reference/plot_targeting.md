@@ -104,7 +104,9 @@ plot_targeting(
   Character. `"categories"` (the default) draws each item as a bar
   partitioned into response-category bands, with the threshold estimates
   and their credible intervals below it. `"thresholds"` draws a
-  dot-and-whisker plot of the thresholds.
+  dot-and-whisker plot of the thresholds, and is the only choice for the
+  `cumulative`, `sratio` and `cratio` families and for links without
+  category bands (see Details).
 
 - person_estimate:
 
@@ -213,6 +215,18 @@ below the bar mark each pair of disordered thresholds and give the
 distance between them in logits. The two outer bands fade towards the
 panel edge, since they are open-ended.
 
+For `acat` and `bernoulli` models with another link, the boundaries are
+computed for that link. With cloglog, a threshold is the location where
+the probability of the higher of two adjacent categories is 0.63, so the
+two are equally likely 0.37 units below the threshold. With symmetric
+links (probit, cauchit) the boundaries of ordered thresholds are the
+thresholds, as for the logit. Bands are not available for other links
+(for example log), or for the `cumulative`, `sratio` and `cratio`
+families, where a threshold is not the location at which two adjacent
+categories are equally likely. These models stop with
+`panel = "categories"`. With `panel = "thresholds"` they are plotted,
+and `categories` is `NULL` in the list output.
+
 **Posterior probabilities.** The same category structure is computed for
 every posterior draw. Each red tick is labelled with the posterior
 probability that its category is never the most likely response, and
@@ -225,7 +239,8 @@ of the person random effects, shifted by the same constant as the
 thresholds. `"wle"` uses the WLEs of
 [`person_parameters`](https://pgmj.github.io/easyRaschBayes/dev/reference/person_parameters.md),
 which are finite at extreme scores and use the items each person
-answered.
+answered. They require `bernoulli` or `acat` with the logit link and
+equal discrimination.
 
 ## References
 

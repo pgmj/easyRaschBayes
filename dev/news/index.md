@@ -42,6 +42,12 @@
   `dif_prior`, so the DIF model can be fitted with
   [`brm()`](https://paulbuerkner.com/brms/reference/brm.html) directly.
 
+- New
+  [`plot_information()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_information.md):
+  test information, standard error of measurement or conditional
+  reliability across the latent scale, with a credible band. `items`
+  gives the curve for a subset of the items.
+
 - Many-facet Rasch models:
   [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/infit_statistic.md),
   [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/item_restscore_statistic.md),
@@ -148,26 +154,31 @@
   are horizontal, and the bottom panel is labelled “Item thresholds”.
   The x axis is widened when a histogram bar would reach outside the
   panel.
+
 - [`plot_bars()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_bars.md):
   counts are shown just above each bar in dark grey, so they no longer
   overlap in narrow panels or disappear on short bars. `viridis_option`
   and `viridis_end` now set the bar colors. `text_y` is deprecated and
   ignored.
+
 - [`plot_stackedbars()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_stackedbars.md):
   labels are black or white by default, whichever contrasts more with
   the segment (`text_color = NULL`). Before, they were orange and hard
   to read on yellow segments.
+
 - [`posterior_to_prior()`](https://pgmj.github.io/easyRaschBayes/dev/reference/posterior_to_prior.md)
   no longer writes an item prior for a covariate whose name starts with
   the item variable’s name, such as `item_order` in
   `y ~ 0 + item + item_order + (1 | id)`. Item effects are now matched
   by their exact names. Other models are unchanged.
+
 - Item parameters from models with fixed item effects and an intercept
   now respect the contrasts of the item factor. Before, treatment coding
   was assumed. With other contrasts (for example
   [`contr.sum()`](https://rdrr.io/r/stats/contrast.html)) the functions
   stopped with an error, or, for item labels with spaces or punctuation,
   returned wrong item locations. Treatment-coded models are unchanged.
+
 - Fixed item effects are matched by their exact parameter names. Before,
   a covariate whose name starts with the item variable name (for example
   `item_order` next to `item`) was read as an item effect: the functions
@@ -177,10 +188,35 @@
   must be set when the functions are run. If the names fit both that
   option and treatment coding, the functions stop with an error. Other
   results are unchanged.
+
 - [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/item_restscore_statistic.md)
   failed when a person with a total score of 0 had a pattern of missing
   responses that no other person had. Results for other data are
   unchanged.
+
+- [`person_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/person_parameters.md)
+  and
+  [`item_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/item_parameters.md)
+  used Rasch and partial credit formulas for models with another link,
+  such as `bernoulli("cloglog")`, for the `cumulative`, `sratio` and
+  `cratio` families, and for models with a discrimination parameter
+  (`disc`). Now `wle` and `wle_se` are `NA`, and `score_table` and
+  `item_information` are `NULL`, with a message, and
+  `plot_targeting(person_estimate = "wle")` stops.
+  [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_icc.md)
+  stops for dichotomous models with another link. Results for
+  `bernoulli` and `acat` with the logit link and without `disc` are
+  unchanged.
+
+- [`plot_targeting()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_targeting.md):
+  the category bands of `acat` and `bernoulli` models with another link
+  now use that link. With cloglog they were 0.37 units too high. The
+  axis label names the link. Plots for the logit link are unchanged.
+
+- [`plot_targeting()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_targeting.md)
+  drew wrong category bands for the `cumulative`, `sratio` and `cratio`
+  families. It now stops for these, and for links without band formulas
+  such as `bernoulli("log")`. `panel = "thresholds"` still works.
 
 ### Documentation
 

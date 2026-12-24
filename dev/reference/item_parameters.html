@@ -15,7 +15,7 @@ optionally the full posterior draws matrix."><meta name="robots" content="noinde
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9005</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -127,7 +127,8 @@ continuous interval (HDCI) reported in the summary. Default is
 with one row per item (dichotomous) or per item-threshold
 (polytomous), containing <code>item</code>, <code>threshold</code>
 (integer, always 1 for dichotomous), and <code>location</code>
-(posterior mean on the logit scale).</p></dd>
+(posterior mean on the scale of the model's link function,
+normally logits).</p></dd>
 
 <dt>locations_wide</dt>
 <dd><p>A <code><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></code> in wide
@@ -154,7 +155,9 @@ item location, i.e. mean of thresholds for polytomous items),
 location), and <code>max_info</code> (maximum Fisher information
 across theta). For Rasch dichotomous items, both are 0.25.
 For polytomous items, information depends on the number and
-spacing of thresholds.</p></dd>
+spacing of thresholds. <code>NULL</code> for models other than
+<code>bernoulli</code> and <code>acat</code> with the logit link and equal
+discrimination.</p></dd>
 
 <dt>threshold_order</dt>
 <dd><p>(Polytomous models only) A
@@ -205,7 +208,12 @@ formulae:</p><dl><dt>Dichotomous</dt>
 item \(i\).</p></dd>
 
 
-</dl><p><strong>Threshold ordering</strong>: In the partial credit model,
+</dl><p>These formulae hold for <code>bernoulli</code> and <code>acat</code> models with
+the logit link and equal discrimination only. For other links, such as
+cloglog or cauchit, for the <code>cumulative</code>, <code>sratio</code> and
+<code>cratio</code> families, and for models with a discrimination parameter
+(<code>disc</code>), <code>item_information</code> is <code>NULL</code>, with a message.</p>
+<p><strong>Threshold ordering</strong>: In the partial credit model,
 disordered thresholds (\(\tau_{k+1} \le \tau_k\)) indicate that
 the probability of responding in the intermediate category never
 exceeds both adjacent categories — the category is empirically

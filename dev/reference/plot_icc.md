@@ -43,7 +43,8 @@ plot_icc(
   A fitted
   [`brmsfit`](https://paulbuerkner.com/brms/reference/brmsfit-class.html)
   object from an ordinal IRT model (e.g., `family = acat`) or a
-  dichotomous model (`family = bernoulli()`).
+  dichotomous model (`family = bernoulli()`). Dichotomous and `acat`
+  models must use the logit link.
 
 - item_var:
 

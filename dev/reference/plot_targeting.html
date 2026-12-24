@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9005</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -150,7 +150,10 @@ heights of the top, middle and bottom panels. Default is
 <dd><p>Character. <code>"categories"</code> (the default) draws each
 item as a bar partitioned into response-category bands, with the
 threshold estimates and their credible intervals below it.
-<code>"thresholds"</code> draws a dot-and-whisker plot of the thresholds.</p></dd>
+<code>"thresholds"</code> draws a dot-and-whisker plot of the thresholds,
+and is the only choice for the <code>cumulative</code>, <code>sratio</code> and
+<code>cratio</code> families and for links without category bands (see
+Details).</p></dd>
 
 
 <dt id="arg-person-estimate">person_estimate<a class="anchor" aria-label="anchor" href="#arg-person-estimate"></a></dt>
@@ -254,6 +257,17 @@ labelled with the category number. Red arrows below the bar mark each
 pair of disordered thresholds and give the distance between them in
 logits. The two outer bands fade
 towards the panel edge, since they are open-ended.</p>
+<p>For <code>acat</code> and <code>bernoulli</code> models with another link, the
+boundaries are computed for that link. With cloglog, a threshold is the
+location where the probability of the higher of two adjacent categories
+is 0.63, so the two are equally likely 0.37 units below the threshold.
+With symmetric links (probit, cauchit) the boundaries of ordered
+thresholds are the thresholds, as for the logit. Bands are not available
+for other links (for example log), or for the <code>cumulative</code>,
+<code>sratio</code> and <code>cratio</code> families, where a threshold is not the
+location at which two adjacent categories are equally likely. These models
+stop with <code>panel = "categories"</code>. With <code>panel = "thresholds"</code>
+they are plotted, and <code>categories</code> is <code>NULL</code> in the list output.</p>
 <p><strong>Posterior probabilities.</strong> The same category structure is
 computed for every posterior draw. Each red tick is labelled with the
 posterior probability that its category is never the most likely
@@ -264,7 +278,9 @@ without red marks, are returned with <code>output = "list"</code>.</p>
 posterior means of the person random effects, shifted by the same
 constant as the thresholds. <code>"wle"</code> uses the WLEs of
 <code><a href="person_parameters.html">person_parameters</a></code>, which are finite at extreme scores
-and use the items each person answered.</p>
+and use the items each person answered. They require
+<code>bernoulli</code> or <code>acat</code> with the logit link and equal
+discrimination.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

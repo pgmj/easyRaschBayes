@@ -17,7 +17,7 @@ variable to visually assess differential item functioning (DIF)."><meta name="ro
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9005</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,7 +93,8 @@ variable to visually assess differential item functioning (DIF).</p>
 <dl><dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
 <dd><p>A fitted <code><a href="https://paulbuerkner.com/brms/reference/brmsfit-class.html" class="external-link">brmsfit</a></code> object from
 an ordinal IRT model (e.g., <code>family = acat</code>) or a
-dichotomous model (<code>family = bernoulli()</code>).</p></dd>
+dichotomous model (<code>family = bernoulli()</code>). Dichotomous and
+<code>acat</code> models must use the logit link.</p></dd>
 
 
 <dt id="arg-item-var">item_var<a class="anchor" aria-label="anchor" href="#arg-item-var"></a></dt>

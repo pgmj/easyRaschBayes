@@ -71,6 +71,8 @@
 - [`RMUreliability()`](https://pgmj.github.io/easyRaschBayes/dev/reference/RMUreliability.md)
   : Estimate reliability (Relative Measurement Uncertainty) from
   Bayesian measurement models
+- [`plot_information()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_information.md)
+  : Test Information Curve with Credible Band
 
 ## Other
 

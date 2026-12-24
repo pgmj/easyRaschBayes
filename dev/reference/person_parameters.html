@@ -15,7 +15,7 @@ sum scores to both scales."><meta name="robots" content="noindex"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9005</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9006</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -137,7 +137,9 @@ scores, each scored from 0),
 <code>eap</code> (posterior mean of person random effect),
 <code>eap_se</code> (posterior SD), <code>wle</code> (Warm's weighted
 likelihood estimate), and <code>wle_se</code> (asymptotic SE
-of the WLE). Rows are ordered to match the original person
+of the WLE). <code>wle</code> and <code>wle_se</code> are <code>NA</code> for
+models other than <code>bernoulli</code> and <code>acat</code> with the logit
+link. Rows are ordered to match the original person
 order in the model data (i.e., the order of first appearance
 of each person ID).</p></dd>
 
@@ -146,7 +148,8 @@ of each person ID).</p></dd>
 sum score observed among persons who answered every item to
 the number of such persons, their mean EAP and mean EAP SE,
 and the WLE and WLE SE for that score on the complete item
-set.</p></dd>
+set. <code>NULL</code> for models other than <code>bernoulli</code> and
+<code>acat</code> with the logit link and equal discrimination.</p></dd>
 
 <dt>draws_matrix</dt>
 <dd><p>(Only if <code>draws = TRUE</code>) A numeric
@@ -179,6 +182,17 @@ minimum and maximum scores. The standard error is
 Persons with missing responses therefore get the WLE for their sum
 score on the items they answered, computed separately for each set
 of answered items.</p>
+<p>The sum score is sufficient for the person location only in
+<code>bernoulli</code> and <code>acat</code> models with the logit link and equal
+discrimination. For other links, such as cloglog or cauchit, for the
+<code>cumulative</code>, <code>sratio</code> and <code>cratio</code> families, and for
+models with a discrimination parameter (<code>disc</code>), the
+WLE and its standard error are therefore <code>NA</code> and
+<code>score_table</code> is <code>NULL</code>, with a message. Persons with the
+same sum score can then have different EAP estimates, so no table can
+convert sum scores to locations.
+The EAP estimates come from the fitted model and are
+returned for all of these models.</p>
 <p>When <code>center = TRUE</code> (the default), item difficulty
 parameters are shifted so their mean is zero, and EAP person
 parameters are shifted by the same constant. WLE is computed
