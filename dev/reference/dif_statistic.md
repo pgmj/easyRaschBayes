@@ -374,8 +374,12 @@ and then falls with the covariate can be missed, since the model is
 linear. Check this with
 [`plot_residual_covariate`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_covariate.md),
 applied to `dif_model`. The person distribution has the same variance at
-every covariate value. The error rates given above are for two groups
-and have not been studied for a continuous covariate.
+every covariate value. In a simulation with 400 persons, 8 items with 4
+categories and the Gini anchor, 3.1–4.3\\ zero, also when the latent
+mean was curved or the latent variance changed along the covariate. A
+linear DIF of 0.8 logits was found in 91\\ cases, and DIF that rose and
+then fell by the same amount in 2\\ (`dev/dif-covariate-study.qmd` in
+the development repository).
 
 **Spacing.** For `dif_type = "non-uniform"`, the element `spacing`
 compares the distances between adjacent thresholds across groups. A

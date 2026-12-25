@@ -1242,6 +1242,19 @@ again with it. All respondents have a value for age.</p>
 <span><span class="co">#&gt; 8 q8         -0.0459  0.191    -0.415   0.319    0.591              NA Inconclu…</span></span>
 <span><span class="co">#&gt; 9 q9         -0.452   0.184    -0.817  -0.0998   0.994              NA DIF like…</span></span>
 <span><span class="co">#&gt; # ℹ 1 more variable: anchor &lt;lgl&gt;</span></span>
+<span><span class="va">dif_age</span><span class="op">$</span><span class="va">anchor_criterion</span></span>
+<span><span class="co">#&gt; # A tibble: 9 × 4</span></span>
+<span><span class="co">#&gt;   item       dif  gini gini_pick_percentage</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;    &lt;dbl&gt; &lt;dbl&gt;                &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 q1     0.237   0.418                11.0 </span></span>
+<span><span class="co">#&gt; 2 q2     0.0172  0.391                12.9 </span></span>
+<span><span class="co">#&gt; 3 q3     0.00470 0.372                13.0 </span></span>
+<span><span class="co">#&gt; 4 q4    -0.162   0.360                11.2 </span></span>
+<span><span class="co">#&gt; 5 q5     0.0384  0.399                13.2 </span></span>
+<span><span class="co">#&gt; 6 q6    -0.255   0.387                 6.9 </span></span>
+<span><span class="co">#&gt; 7 q7     0.206   0.439                11.2 </span></span>
+<span><span class="co">#&gt; 8 q8     0.160   0.431                12.4 </span></span>
+<span><span class="co">#&gt; 9 q9    -0.246   0.392                 8.35</span></span>
 <span><span class="va">dif_age</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/pcm-dif-age-1.png" alt="**Figure 12.** *DIF by age*" width="100%"><p class="caption">
@@ -1250,9 +1263,32 @@ again with it. All respondents have a value for age.</p>
 </div>
 <p>The output has the same parts as for gender, so
 <code>dif_age$anchor_plot</code> and <code><a href="../reference/dif_reanchor.html">dif_reanchor()</a></code> can be
-used in the same way. How often items are flagged without DIF has been
-studied for two groups (see <code><a href="../reference/dif_statistic.html">?dif_statistic</a></code>), but not for a
-numeric variable.</p>
+used in the same way.</p>
+<p>The difference in latent means between the two ages is small and
+uncertain, about -0.10 logits with an interval from -0.45 to 0.25.
+Relative to the anchor <code>q7</code>, persons aged 55 report
+<code>q6</code> and <code>q9</code> less often than persons aged 25 with
+the same level of depression, by about 0.46 and 0.45 logits, and
+<code>q4</code> by about 0.37 logits. The intervals of the three items
+exclude zero, but only just for <code>q4</code>. This is weak evidence
+of DIF, for two reasons:</p>
+<ul>
+<li>
+<strong>The number of items.</strong> The intervals are not adjusted
+for testing several items. In a simulation with 400 persons and 8 items,
+3 to 4% of the items without DIF had an interval that excluded zero (see
+<code><a href="../reference/dif_statistic.html">?dif_statistic</a></code>). When no item had DIF, this happened for at
+least one item in about one dataset of five.</li>
+<li>
+<strong>The anchor.</strong> No item has the highest Gini criterion
+in more than 14% of the posterior draws, so the anchor is uncertain. The
+DIF of <code>q7</code> is above the mean of all items, which makes the
+estimates of <code>q4</code>, <code>q6</code> and <code>q9</code> larger
+than they are relative to that mean (-0.16, -0.26 and -0.25, column
+<code>dif</code> in <code>anchor_criterion</code>).</li>
+</ul>
+<p>The result is a reason to look at <code>q6</code> and <code>q9</code>
+in other data, not to change the scale.</p>
 <p>DIF that rises and then falls with age can be missed, since the model
 is linear. <code><a href="../reference/plot_residual_covariate.html">plot_residual_covariate()</a></code> checks this. It shows
 the observed minus the expected item scores, smoothed over age. Applied
@@ -1270,9 +1306,18 @@ with linear DIF by age</em>
 </div>
 <p>The band is pointwise and there are nine items, so some curves leave
 it also without DIF. Read the shape and size of a departure, not whether
-the band is crossed. The same plot for <code>fit_pcm</code>, the model
-without DIF, shows where along the age range an item departs from the
-Rasch model.</p>
+the band is crossed. In the same simulation, with no DIF in any item, at
+least one of the 8 curves left the band in about one dataset of five.
+When one item had DIF that rose and then fell, by 0.8 logits, the linear
+estimate found it in 2% of the datasets and the curve in 77% (see
+<code><a href="../reference/plot_residual_covariate.html">?plot_residual_covariate</a></code>).</p>
+<p>Here only the curve of <code>q3</code> leaves the band, at the
+youngest ages and slightly around age 33. The largest departure is about
+0.2 score points, at age 18. The curves of the other items stay inside
+the band, so the plot gives no clear sign that a linear change with age
+is insufficient.</p>
+<p>The same plot for <code>fit_pcm</code>, the model without DIF, shows
+where along the age range an item departs from the Rasch model.</p>
 </div>
 </div>
 <div class="section level2">
