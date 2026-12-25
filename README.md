@@ -50,7 +50,7 @@ remotes::install_github("pgmj/easyRaschBayes")
 
 The development version adds many-facet Rasch models (`facet_var`,
 `facet_parameters()`, `contr_sum_zero()`). See
-the [changelog](https://pgmj.github.io/easyRaschBayes/news/index.html).
+the [dev changelog](https://pgmj.github.io/easyRaschBayes/dev/news/index.html).
 
 easyRaschBayes requires `brms` 2.24.0 or later, the first version that
 fits the hurdle partial credit model (custom ordinal families with

@@ -1,0 +1,424 @@
+---
+title: "Descriptives for many-facet data"
+subtitle: "Design note with mock figures. Nothing is implemented in the package."
+author: "Magnus Johansson"
+date: today
+number-sections: true
+---
+
+```{r setup}
+#| include: false
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(patchwork)
+# .person_facet_groups() and .design_rank_deficiency()
+source("../R/facets.R")
+
+ramp4 <- c("#86b6ef", "#4a8fe0", "#1c5cab", "#0d366b")
+ink <- "grey25"
+theme_note <- theme_bw(base_size = 11) +
+  theme(axis.title.x = element_text(margin = margin(t = 10)),
+        axis.title.y = element_text(margin = margin(r = 10)),
+        panel.spacing = unit(0.5, "cm"),
+        plot.caption = element_text(hjust = 0, colour = ink))
+theme_set(theme_note)
+cap <- function(...) labs(caption = paste(strwrap(paste0(...), 105),
+                                          collapse = "\n"))
+```
+
+```{r data}
+#| include: false
+raters <- paste0("R", 1:6)
+items <- paste0("crit", 1:4)
+delta <- setNames(c(-0.6, -0.2, 0.2, 0.6), items)
+lambda <- setNames(c(0, 1.2, 0, 0, 0, 0), raters)   # R2 severe
+tau <- c(-2, 0, 2)
+
+sim_ratings <- function(design, theta) {
+  d <- merge(design, data.frame(item = items))
+  extra <- ifelse(d$rater == "R4" & d$item == "crit3", 1.5, 0)
+  loc <- theta[d$id] - delta[d$item] - lambda[d$rater] - extra
+  d$rating <- vapply(seq_along(loc), function(i) {
+    # R6 has wider threshold distances: more use of the middle categories
+    tt <- if (d$rater[i] == "R6") tau * 1.8 else tau
+    sample.int(4, 1, prob = exp(c(0, cumsum(loc[i] - tt))))
+  }, integer(1))
+  d$rater <- factor(d$rater, raters)
+  d$item <- factor(d$item, items)
+  arrange(d, id, rater, item)
+}
+
+set.seed(20261225)
+# Overlapping: two raters per person, six of the 15 possible rater pairs
+pairs <- data.frame(a = c("R1", "R2", "R3", "R4", "R5", "R1"),
+                    b = c("R2", "R3", "R4", "R5", "R6", "R6"),
+                    n = c(40, 30, 10, 25, 30, 15))
+pid <- rep(seq_len(nrow(pairs)), pairs$n)
+des_o <- bind_rows(data.frame(id = seq_along(pid), rater = pairs$a[pid]),
+                   data.frame(id = seq_along(pid), rater = pairs$b[pid]))
+# The persons shared by R5 and R6 have lower locations
+th_o <- rnorm(150, ifelse(pid == 5, -1.2, 0), 1.2)
+over <- sim_ratings(des_o, th_o)
+
+# Nested: one rater per person, the persons of R5 have lower locations
+des_n <- data.frame(id = 1:150, rater = rep(raters, each = 25))
+th_n <- rnorm(150, ifelse(des_n$rater == "R5", -1.2, 0), 1.2)
+nest <- sim_ratings(des_n, th_n)
+```
+
+```{r helpers}
+#| include: false
+design_type <- function(d) {
+  m <- table(d$id, d$rater) > 0
+  if (all(m)) return("Fully crossed")
+  if (all(rowSums(m) == 1)) return("Nested (one rater per person)")
+  if (length(.person_facet_groups(d$id, d$rater)) > 1) return("Disconnected")
+  "Partly overlapping, connected"
+}
+rng <- function(x) if (min(x) == max(x)) as.character(min(x)) else
+  sprintf("%g (%g to %g)", median(x), min(x), max(x))
+design_tab <- function(d) {
+  m <- table(d$id, d$rater) > 0
+  c("Design" = design_type(d),
+    "Persons" = nrow(m), "Raters" = ncol(m), "Items" = nlevels(d$item),
+    "Ratings" = nrow(d),
+    "Raters per person, median (range)" = rng(rowSums(m)),
+    "Persons per rater, median (range)" = rng(colSums(m)),
+    "Persons with 2 or more raters" =
+      sprintf("%d (%.0f%%)", sum(rowSums(m) > 1), 100 * mean(rowSums(m) > 1)),
+    "Observed share of all person x item x rater combinations" =
+      sprintf("%.0f%%", 100 * nrow(d) / (nrow(m) * ncol(m) * nlevels(d$item))),
+    "Rater pairs that share persons" = {
+      s <- crossprod(m * 1); s <- s[upper.tri(s)]
+      sprintf("%d of %d", sum(s > 0), length(s))
+    },
+    "Linked groups of raters" =
+      length(.person_facet_groups(d$id, d$rater)))
+}
+rater_tab <- function(d) {
+  shared <- names(which(rowSums(table(d$id, d$rater) > 0) > 1))
+  d %>% group_by(Rater = rater) %>%
+    summarise(Persons = n_distinct(id), Ratings = n(),
+              `% shared` = round(100 * mean(tapply(
+                as.character(id) %in% shared, id, any))),
+              Mean = sprintf("%.2f", mean(rating)),
+              SD = sprintf("%.2f", sd(rating)),
+              `% lowest` = round(100 * mean(rating == 1)),
+              `% highest` = round(100 * mean(rating == 4)),
+              .groups = "drop")
+}
+pair_long <- function(d) {
+  inner_join(d, d, by = c("id", "item"), suffix = c("_a", "_b"),
+             relationship = "many-to-many") %>%
+    filter(as.integer(rater_a) < as.integer(rater_b))
+}
+pair_tab <- function(d) {
+  pair_long(d) %>% group_by(rater_a, rater_b) %>%
+    summarise(Persons = n_distinct(id), Ratings = n(),
+              diff = mean(rating_a - rating_b),
+              exact = 100 * mean(rating_a == rating_b),
+              within1 = 100 * mean(abs(rating_a - rating_b) <= 1),
+              .groups = "drop")
+}
+both <- bind_rows(Overlapping = over, Nested = nest, .id = "design") %>%
+  mutate(design = factor(design, c("Overlapping", "Nested")))
+```
+
+# Purpose
+
+These descriptives are computed from the raw long data (`id`, `item`, `rater`,
+`rating`) before a model is fitted. They answer three questions: how the
+ratings are distributed over raters, whether the raters can be compared, and
+how each rater uses the rating scale. The package has no function for this
+today. `plot_tile()`, `plot_bars()` and `plot_stackedbars()` need wide data
+and have no rater argument.
+
+All data in this note are simulated, with 150 persons, 6 raters, 4 criteria and
+4 response categories (1 to 4). The two datasets have the same features:
+
+- R2 is severe (1.2 logits).
+- R4 is severe on crit3 only (1.5 logits).
+- R6 uses the middle categories more (thresholds 1.8 times as far apart).
+- R5 is **not** severe, but rates persons with lower locations (mean -1.2
+  instead of 0). In the overlapping data these are the 30 persons that R5
+  shares with R6.
+
+In the overlapping data each person has two raters. In the nested data each
+person has one.
+
+# Proposed functions
+
+Names are provisional.
+
+| Function | Returns | Section |
+|---|---|---|
+| `facet_descriptives()` | List: `design`, `facets`, `pairs` | 3 |
+| `plot_facet_design()` | Shared persons per rater pair, or a person x rater map for nested data | 4 |
+| `plot_facet_categories()` | Category use by rater, optionally by item | 5 |
+| Later: `plot_facet_persons()` | Person mean ratings by rater | 6 |
+| Later: `plot_facet_profile()` | Item profile by rater | 7 |
+
+Shared arguments: `data`, `facet_var`, `item_var = item`, `person_var = id`,
+`response_var`, unquoted as in the other many-facet functions.
+
+# Tables: `facet_descriptives()`
+
+## Design
+
+```{r}
+#| echo: false
+a <- design_tab(over); b <- design_tab(nest)
+knitr::kable(data.frame(` ` = names(a), Overlapping = unname(a),
+                        Nested = unname(b), check.names = FALSE),
+             align = "lrr")
+```
+
+"Linked groups of raters" uses `.person_facet_groups()` in `R/facets.R`. One
+group means that all raters can be compared through shared persons, directly
+or through other raters.
+
+## Raters
+
+Overlapping data:
+
+```{r}
+#| echo: false
+knitr::kable(rater_tab(over))
+```
+
+Nested data:
+
+```{r}
+#| echo: false
+knitr::kable(rater_tab(nest))
+```
+
+"% shared" is the percentage of the rater's persons who were also rated by
+someone else. R2 (severe) and R5 (persons with lower locations) both have low
+means, and this table cannot tell the two reasons apart in either design.
+
+## Rater pairs (only with overlap) {#sec-pairs}
+
+```{r}
+#| echo: false
+pt <- pair_tab(over)
+pt %>% transmute(Pair = paste(rater_a, "-", rater_b), Persons, Ratings,
+                 `Mean diff.` = sprintf("%+.2f", diff),
+                 `% exact` = round(exact),
+                 `% within 1` = round(within1)) %>%
+  knitr::kable(align = "lrrrrr")
+```
+
+Both ratings in a pair are of the same person on the same item, so differences
+between persons cancel out. The mean difference is the first rater minus the
+second. "% exact" is the percentage of identical ratings, and "% within 1" of
+ratings that differ by at most one category.
+
+The two largest differences are in the pairs with R2, the severe rater. R5 also
+rates lower than R6, although neither is severe. The expected difference for
+this pair is -0.18. It comes from the wider thresholds of R6, which gives
+persons with low locations fewer ratings in the lowest category. A mean
+difference between two raters can therefore come from different use of the
+scale as well as from severity, and should be read together with the category
+use in @sec-cat.
+
+There is no kappa and no cutoff. Agreement depends on how the ratings are
+distributed over the categories. A comparison with the agreement expected under
+the model belongs to the planned `rater_agreement_statistic()`. For nested
+data `pairs` is `NULL`, with a message that no persons are shared.
+
+# Rating design: `plot_facet_design()`
+
+```{r}
+#| echo: false
+#| fig-height: 4.6
+#| fig-width: 7
+m <- crossprod((table(over$id, over$rater) > 0) * 1)
+lk <- as.data.frame(as.table(m)); names(lk) <- c("a", "b", "n")
+lk <- lk %>% mutate(type = ifelse(a == b, "own", ifelse(n == 0, "none", "link")),
+                    b = factor(b, rev(raters)))
+ggplot(lk, aes(a, b)) +
+  geom_tile(data = filter(lk, type == "link"), aes(fill = n),
+            colour = "white", linewidth = 1) +
+  geom_tile(data = filter(lk, type == "own"), fill = "grey90",
+            colour = "white", linewidth = 1) +
+  geom_text(aes(label = n,
+                colour = ifelse(type == "link" & n >= 25, "white", "grey15"))) +
+  scale_colour_identity() +
+  scale_fill_gradient(low = "#cfe0f7", high = "#0d366b", limits = c(0, NA)) +
+  scale_x_discrete(position = "top", drop = FALSE) +
+  scale_y_discrete(drop = FALSE) +
+  coord_equal() + theme(panel.grid = element_blank()) +
+  labs(x = NULL, y = NULL, fill = "Shared\npersons",
+       title = "Overlapping: persons rated by both raters") +
+  cap("Grey diagonal: persons rated by each rater. White cells with 0: no ",
+      "shared persons. All raters are linked, directly or through other ",
+      "raters. Simulated data.")
+```
+
+For nested data every cell outside the diagonal is 0, so a map of who rated
+whom is more informative:
+
+```{r}
+#| echo: false
+#| fig-height: 3.6
+#| fig-width: 7.5
+mp <- both %>% distinct(design, id, rater) %>%
+  mutate(rater = factor(rater, rev(raters)))
+ggplot(mp, aes(id, rater)) +
+  geom_tile(fill = "#1c5cab", height = 0.7) +
+  facet_wrap(~design) +
+  scale_x_continuous(expand = expansion(0.01)) +
+  theme(panel.grid.major.x = element_blank(),
+        panel.grid.minor = element_blank()) +
+  labs(x = "Person", y = NULL, title = "Who rated whom") +
+  cap("Each mark is a person rated by that rater. Persons with marks in ",
+      "two rows link the raters. The nested data have no such persons. ",
+      "Simulated data.")
+```
+
+The map could be available for all designs through an argument. With many
+persons it needs sorting by rater combination, as here.
+
+# Category use: `plot_facet_categories()` {#sec-cat}
+
+```{r}
+#| echo: false
+#| fig-height: 4.2
+cu <- both %>% count(design, rater, rating) %>%
+  complete(design, rater, rating, fill = list(n = 0)) %>%
+  group_by(design, rater) %>% mutate(p = n / sum(n)) %>% ungroup() %>%
+  mutate(rater = factor(rater, rev(raters)),
+         cat = factor(rating, 4:1),
+         lab = ifelse(p >= 0.06, sprintf("%.0f%%", 100 * p), ""),
+         tc = ifelse(rating >= 3, "white", "black"))
+ggplot(cu, aes(p, rater, fill = cat)) +
+  geom_col(colour = "white", linewidth = 0.6, width = 0.75) +
+  geom_text(aes(label = lab, colour = tc, group = cat), size = 3,
+            position = position_stack(vjust = 0.5)) +
+  scale_colour_identity() +
+  scale_fill_manual("Response\ncategory", values = setNames(ramp4, 1:4),
+                    guide = guide_legend(reverse = TRUE)) +
+  scale_x_continuous(labels = scales::percent, expand = expansion(0.01)) +
+  facet_wrap(~design) +
+  theme(panel.grid = element_blank(), panel.spacing = unit(1, "cm")) +
+  labs(x = "Percent of the rater's ratings", y = NULL,
+       title = "Category use by rater") +
+  cap("Raters may have rated different persons, so differences between ",
+      "raters can also be differences between persons. Simulated data.")
+```
+
+Percentages are the default because raters often have different numbers of
+ratings. The version by item shows the crit3 ratings of R4:
+
+```{r}
+#| echo: false
+#| fig-height: 3.8
+ci <- over %>% count(item, rater, rating) %>%
+  complete(item, rater, rating, fill = list(n = 0)) %>%
+  group_by(item, rater) %>% mutate(p = n / sum(n)) %>% ungroup() %>%
+  mutate(rater = factor(rater, rev(raters)), cat = factor(rating, 4:1))
+ggplot(ci, aes(p, rater, fill = cat)) +
+  geom_col(colour = "white", linewidth = 0.5, width = 0.75) +
+  scale_fill_manual("Response\ncategory", values = setNames(ramp4, 1:4),
+                    guide = guide_legend(reverse = TRUE)) +
+  scale_x_continuous(labels = scales::percent, breaks = c(0, 0.5, 1),
+                     expand = expansion(0.01)) +
+  facet_wrap(~item, nrow = 1) +
+  theme(panel.grid = element_blank(), panel.spacing = unit(0.9, "cm")) +
+  labs(x = "Percent of the rater's ratings", y = NULL,
+       title = "Category use by rater and item, overlapping data") +
+  cap("Simulated data.")
+```
+
+# Person mean ratings by rater (later)
+
+```{r}
+#| echo: false
+#| fig-height: 4.4
+pm <- both %>% group_by(design, rater, id) %>%
+  summarise(m = mean(rating), .groups = "drop") %>%
+  mutate(rater = factor(rater, rev(raters)))
+set.seed(1)
+ggplot(pm, aes(m, rater)) +
+  geom_boxplot(outlier.shape = NA, width = 0.55, colour = "grey45",
+               fill = "grey95") +
+  geom_point(position = position_jitter(height = 0.16, width = 0),
+             colour = "#1c5cab", alpha = 0.5, size = 1.5) +
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 3,
+               fill = "#D55E00", colour = "white") +
+  facet_wrap(~design) +
+  labs(x = "Person's mean rating from this rater", y = NULL,
+       title = "Person mean ratings by rater") +
+  cap("One point per person and rater. Box: median and quartiles. Diamond: ",
+      "mean. A low mean can come from a severe rater or from persons with ",
+      "lower locations. Simulated data.")
+```
+
+In the nested data, R2 is severe and R5 has persons with lower locations, and
+both have low distributions. Nothing in the nested data separates the two
+explanations. The caption has to say so. In the overlapping table (@sec-pairs) compares raters on the same persons.
+
+# Item profile by rater (later)
+
+```{r}
+#| echo: false
+#| fig-height: 5
+pr <- both %>% group_by(design, rater, item) %>%
+  summarise(m = mean(rating), .groups = "drop") %>%
+  group_by(design, rater) %>% mutate(dev = m - mean(m)) %>% ungroup()
+avg <- pr %>% group_by(design, item) %>%
+  summarise(dev = mean(dev), .groups = "drop")
+ggplot(pr, aes(item, dev, group = 1)) +
+  geom_hline(yintercept = 0, colour = "grey75", linewidth = 0.4) +
+  geom_line(data = avg, aes(colour = "Average of all raters",
+                            linetype = "Average of all raters"),
+            linewidth = 0.8) +
+  geom_line(aes(colour = "This rater", linetype = "This rater"),
+            linewidth = 0.8) +
+  geom_point(aes(colour = "This rater"), size = 2, show.legend = FALSE) +
+  scale_colour_manual(NULL, values = c("Average of all raters" = "grey50",
+                                       "This rater" = "#1c5cab")) +
+  scale_linetype_manual(NULL, values = c("Average of all raters" = "22",
+                                         "This rater" = "solid")) +
+  facet_grid(design ~ rater) +
+  theme(legend.position = "top",
+        axis.text.x = element_text(angle = 90, vjust = 0.5)) +
+  labs(x = NULL, y = "Item mean minus\nthe rater's own mean",
+       title = "Item profile by rater") +
+  cap("Each rater's overall level is removed, so only differences between ",
+      "items remain. Simulated data.")
+```
+
+R4 deviates on crit3 in both designs. This comparison is possible in nested
+data when each rater rates each of their persons on all items, because the
+rater's own mean removes both severity and the mean location of the persons.
+The removal is approximate on the raw rating scale: differences between items
+are compressed when many ratings are in the lowest or highest category. The
+model-based counterpart is `interaction_statistic()`.
+
+# Summary: what each output shows
+
+| Output | Overlapping | Nested |
+|---|---|---|
+| Design table and design plot | Which raters can be compared | That no raters can be compared through shared persons |
+| Rater table, category use, person means | Severity and person differences mixed, unless persons were assigned at random | Severity and person differences mixed |
+| Rater pairs | Severity differences on the same persons | Not available |
+| Item profile | Rater x item differences | Rater x item differences |
+
+# Decisions needed
+
+1. **Three functions, or one plot function with a `type` argument?** Proposed:
+   separate functions, as in the rest of the package.
+2. **Scope for this release.** Proposed: the first three functions. The person
+   means and item profile are more informative than the other plots for nested
+   data, so they could also be included now.
+3. **Output of `facet_descriptives()`.** Proposed: a list of data frames, as
+   `facet_parameters()` returns.
+4. **Item x rater heatmap of means.** Left out of the mock-ups, since the item
+   profile shows the same means. Empty item x rater cells could instead be
+   reported in the design table.
+5. **Colors in `plot_facet_categories()`.** The mock-ups use one blue ramp.
+   `plot_stackedbars()` uses viridis, and the package would be more consistent
+   with viridis here too.

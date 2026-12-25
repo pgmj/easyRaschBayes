@@ -323,8 +323,12 @@ then falls with the covariate can be missed, since the model is linear.
 Check this with \code{\link{plot_residual_covariate}}, applied to
 \code{dif_model}.
 The person distribution has the same variance at every covariate value.
-The error rates given above are for two groups and have not been
-studied for a continuous covariate.
+In a simulation with 400 persons, 8 items with 4 categories and the Gini
+anchor, 3.1--4.3\\% of the items without DIF had an interval that excluded
+zero, also when the latent mean was curved or the latent variance changed
+along the covariate. A linear DIF of 0.8 logits was found in 91\\% of
+cases, and DIF that rose and then fell by the same amount in 2\\%
+(\code{dev/dif-covariate-study.qmd} in the development repository).
 
 \strong{Spacing.} For \code{dif_type = "non-uniform"}, the element
 \code{spacing} compares the distances between adjacent thresholds

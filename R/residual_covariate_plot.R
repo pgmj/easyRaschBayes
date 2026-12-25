@@ -62,8 +62,12 @@
 #' The band shows where the curves fall for responses simulated from the
 #' model's predictions. It is pointwise and covers one item at a time, so
 #' with several items some curves leave it also without DIF. Read the shape
-#' and size of a departure, not whether the band is crossed. How often it is
-#' crossed without DIF has not been studied.
+#' and size of a departure, not whether the band is crossed. In a simulation
+#' with 400 persons and 8 items without DIF, the curves of the linear DIF
+#' model left the band somewhere for 3\% of the items, and for at least one
+#' item in 19\% of the datasets. For an item with DIF that rose and then fell
+#' (range 0.8 logits), the curve left the band in 77\% of the datasets. The
+#' plot was not studied for the model without DIF.
 #'
 #' A difference in the latent variable along the covariate is not DIF. The
 #' expected scores follow each person's responses to the other items, so

@@ -3,7 +3,8 @@
 Status 2026-12-23: step 1 implemented as `dif_statistic(covariate_var =,
 covariate_values =)`. The user agreed on the 10th and 90th percentiles as
 default and on a linear effect. Step 2 implemented as
-`plot_residual_covariate()`. Remaining: the simulation (ask first) and the
+`plot_residual_covariate()`. Minimal simulation run on the
+host 2026-12-25, results in `dev/dif-covariate-study.qmd`. Remaining: the
 vignette example. The feasibility fits are in
 `dev/dif_continuous_proto.R`.
 
@@ -166,8 +167,8 @@ easyRasch2 better than this package. Not decided.
 
 `dev/dif_covariate_sim.R`: 6 cells (no DIF, one and two DIF items, curved DIF,
 curved impact, changing latent SD), 400 persons, 8 items with 4 categories, 200
-replications per cell. Smoke-tested with 2 replications per cell; the full run
-is for the host. It leaves out of the list above: other sample sizes, a skewed
+replications per cell. Run on the host 2026-12-25, no failed
+replications, write-up in `dev/dif-covariate-study.qmd`. It leaves out of the list above: other sample sizes, a skewed
 covariate, a cell without impact, and the plot for the model without DIF.
 
 ## Order of work

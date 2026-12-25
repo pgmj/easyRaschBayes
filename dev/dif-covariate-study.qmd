@@ -1,0 +1,246 @@
+---
+title: "DIF by a continuous covariate"
+subtitle: "A minimal simulation of dif_statistic(covariate_var) and plot_residual_covariate()"
+author: "Magnus Johansson"
+date: today
+bibliography: dif_covariate.bib
+---
+
+## Purpose
+
+`dif_statistic(covariate_var = age)` estimates uniform DIF by a numeric
+person variable without dividing it into groups. DIF and impact (the
+difference in latent means) are assumed to change linearly with the variable
+and are reported as differences in logits between two of its values.
+`plot_residual_covariate()` shows the observed minus the expected item score
+smoothed over the variable. Applied to the DIF model, it is meant to show DIF
+that is not linear.
+
+The simulation asks two questions:
+
+1. How often does `dif_statistic()` flag items without DIF and items with
+   DIF, using the Gini anchor [@strobl_anchor_2021]? This includes two cases
+   where the latent distribution differs from what the model assumes, since
+   @wang_scorebased_2018 show that a latent mean or variance that changes with
+   the covariate can appear as DIF when the model ignores it.
+2. How often does the residual curve of the DIF model leave its band, when the
+   DIF model is correct and when it is not?
+
+The design notes are in `dev/dif-continuous-design.md`.
+
+```{r}
+#| label: setup
+suppressMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+res_dir <- if (dir.exists("results")) "results" else "dev/results"
+cells <- c(null = "No DIF", dif1 = "Linear DIF, 1 item",
+           dif2 = "Linear DIF, 2 items", dif_curved = "Curved DIF, 1 item",
+           impact_curved = "No DIF, curved impact",
+           sd_changes = "No DIF, SD changes")
+res <- readRDS(file.path(res_dir, "dif_covariate_sim.rds")) |>
+  mutate(cell = factor(cells[as.character(cell)], levels = cells),
+         items = factor(ifelse(dif_item, "Items with DIF", "Items without DIF"),
+                        levels = c("Items without DIF", "Items with DIF")),
+         rejected = !anchor & (lower > 0 | upper < 0),
+         outside = curve_outside > 0)
+mcse <- function(x) sd(x) / sqrt(length(x))
+pct <- function(m, se) sprintf("%.1f (%.1f)", 100 * m, 100 * se)
+```
+
+## Methods
+
+**Data.** Partial credit model with 8 items and 4 response categories, 400
+persons, and age uniform between 20 and 80. Item locations are evenly spaced
+from -1 to 1, with thresholds at -1, 0 and 1 around each location. The latent
+mean differs by 0.8 logits between ages 26 and 74 (the impact), and the latent
+SD is 1.2.
+
+**Cells.** 6 cells with 200 replications each:
+
+- *No DIF*.
+- *Linear DIF* of 0.8 logits between ages 26 and 74 in 1 or 2 items, with
+  higher responses for older persons.
+- *Curved DIF* in 1 item: the DIF is highest at age 50 and 0.8 logits lower
+  at ages 20 and 80. It has no linear part.
+- *No DIF, curved impact*: the latent mean has the same curve, with a range of
+  0.8 logits, in addition to the linear impact.
+- *No DIF, SD changes*: the latent SD increases from 0.8 at age 20 to 1.6 at
+  age 80.
+
+**Model.** The uniform DIF model of `dif_statistic()` with
+`covariate_values = c(26, 74)` and the Gini anchor. brms with the `stanli`
+backend, 2 chains × 1000 iterations (500 warmup). The plot was applied to this
+model with its default settings.
+
+**Performance measures** [@morris_using_2019]. An item is rejected when its 95%
+credible interval excludes 0. The rejection rate is the Type I error rate for
+items without DIF and power for items with DIF. Rates were computed per
+replication and then averaged, and the Monte Carlo SE is the SD across
+replications divided by the square root of their number. An anchor item cannot
+be rejected. It was left out of the Type I error rate and counts as missed in
+the power. For the plot, the measure is whether the curve leaves its 95%
+pointwise band at any of the 40 points.
+
+Script: `dev/dif_covariate_sim.R`. Results:
+`dev/results/dif_covariate_sim.rds`.
+
+## Results
+
+```{r}
+#| label: rates
+est <- res |>
+  filter(dif_item | !anchor) |>
+  group_by(cell, items, rep) |>
+  summarise(r = mean(rejected), .groups = "drop") |>
+  mutate(measure = "Interval excludes 0")
+crv <- res |>
+  group_by(cell, items, rep) |>
+  summarise(r = mean(outside), .groups = "drop") |>
+  mutate(measure = "Curve leaves the band")
+rates <- bind_rows(est, crv) |>
+  group_by(cell, items, measure) |>
+  summarise(m = mean(r), se = mcse(r), .groups = "drop") |>
+  mutate(measure = factor(measure, c("Interval excludes 0",
+                                     "Curve leaves the band")))
+```
+
+```{r}
+#| label: fig-rates
+#| fig-cap: "Percentage of items rejected by the interval, and of items whose residual curve leaves the band, with 95% Monte Carlo intervals. Dotted line: 5%."
+#| fig-height: 4.6
+#| echo: false
+ggplot(rates, aes(100 * m, cell, colour = measure, shape = measure)) +
+  geom_vline(xintercept = 5, linetype = "dotted", colour = "grey40") +
+  geom_pointrange(aes(xmin = pmax(0, 100 * (m - 1.96 * se)),
+                      xmax = pmin(100, 100 * (m + 1.96 * se))),
+                  position = position_dodge(width = 0.5)) +
+  facet_wrap(vars(items), scales = "free_x") +
+  scale_y_discrete(limits = rev) +
+  scale_colour_manual(NULL, values = c("#0072B2", "#D55E00")) +
+  scale_shape_manual(NULL, values = c(16, 17)) +
+  labs(x = "% of items", y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+**Items without DIF.** The Type I error rate was 3.1% to 4.3% (@fig-rates,
+@tbl-rates). It was not raised by curved impact (3.5%). With a changing latent
+SD it was the highest (4.3%), which is within the Monte Carlo error of the rate
+without DIF (3.4%). Over the 8 items, at least one item without DIF was
+rejected in 16% to 25% of the datasets (@tbl-any), since the intervals are not
+adjusted for the number of items.
+
+**Items with linear DIF.** Power was 91.0% with one DIF item and 91.5% with two.
+The mean estimates were 0.77 and 0.81 logits, where the true value is 0.8. The
+Gini anchor was an item with DIF in 1.5% of the datasets with two DIF items and
+in none with one.
+
+**Items with curved DIF.** The interval excluded 0 in 2% of the datasets. The
+estimate is the linear part, which is 0, so this is the expected result. The
+residual curve left the band in 77% of the datasets. The item with curved DIF
+was the anchor in 14.5% of the datasets, since its linear DIF is as small as
+that of the other items. Its DIF is then reported as 0 by definition.
+
+**The plot under a correct model.** The curves left the band for 3% to 4% of the
+items in the cells where the DIF model is correct and the latent SD is constant
+(4% for items with DIF), and for 3% with a changing SD. At least one of the
+items without DIF left the band in 16% to 22% of these datasets. With curved
+impact and with curved DIF in another item it was about 33%.
+
+```{r}
+#| label: fig-flags
+#| fig-cap: "Flags given by dif_statistic() with a ROPE of 0.5 logits."
+#| fig-height: 4.2
+#| echo: false
+lv <- c("Anchor", "Negligible", "Inconclusive", "DIF likely", "DIF detected")
+flags <- res |>
+  count(cell, items, flag = factor(flag, lv), .drop = TRUE) |>
+  group_by(cell, items) |>
+  mutate(p = 100 * n / sum(n))
+ggplot(flags, aes(p, cell, fill = flag)) +
+  geom_col(position = position_stack(reverse = TRUE), colour = "white") +
+  facet_wrap(vars(items)) +
+  scale_y_discrete(limits = rev) +
+  scale_fill_manual(NULL, values = c(Anchor = "grey50", Negligible = "#009E73",
+                                     Inconclusive = "#56B4E9",
+                                     "DIF likely" = "#E69F00",
+                                     "DIF detected" = "#D55E00")) +
+  labs(x = "% of items", y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+**Flags.** With 400 persons the 95% intervals were about 1 logit wide, as wide
+as the ROPE from -0.5 to 0.5. Most items without DIF were therefore flagged
+"Inconclusive" and few "Negligible" (@fig-flags). Of the items with linear DIF
+of 0.8 logits, 22.5% to 28.8% were flagged "DIF detected", which requires that more
+than 95% of the posterior is outside the ROPE. Most were flagged "DIF likely".
+
+## Conclusions
+
+- The linear DIF estimate had a Type I error rate at or below 5% in the
+  conditions studied, also when the latent mean was curved or the latent SD
+  changed along the covariate.
+- The estimate says nothing about curved DIF. The residual plot of the DIF model
+  found it in 77% of the datasets, so the two belong together.
+- One curve outside the band is not evidence of DIF. That occurred for at least
+  one item in about one in five datasets without DIF.
+- With 400 persons, items without DIF can seldom be shown to have negligible DIF.
+
+## Limitations
+
+One sample size, one test length and one DIF size were studied, with a uniform
+covariate. A skewed covariate has few persons at one end and was not studied,
+nor was a cell without impact. The plot was only studied for the linear DIF
+model, not as a first screen of the model without DIF.
+
+## Appendix: tables
+
+```{r}
+#| label: tbl-rates
+#| tbl-cap: "Items without and with DIF: mean estimate, and % of items (Monte Carlo SE) whose interval excludes 0 and whose curve leaves the band."
+#| echo: false
+rates |>
+  mutate(v = pct(m, se)) |>
+  select(cell, items, measure, v) |>
+  pivot_wider(names_from = measure, values_from = v) |>
+  left_join(res |> group_by(cell, items) |>
+              summarise(est = sprintf("%.2f", mean(estimate)), .groups = "drop"),
+            by = c("cell", "items")) |>
+  mutate(DIF = ifelse(items == "Items with DIF", "Yes", "No")) |>
+  arrange(DIF, cell) |>
+  select(Cell = cell, DIF, Estimate = est, Interval = `Interval excludes 0`,
+         Curve = `Curve leaves the band`) |>
+  knitr::kable()
+```
+
+```{r}
+#| label: tbl-any
+#| tbl-cap: "Percentage of datasets in which at least one item without DIF is rejected or has a curve that leaves the band, and mean impact estimate (true value 0.8)."
+#| echo: false
+imp <- res |> distinct(cell, rep, impact) |>
+  group_by(cell) |>
+  summarise(Impact = sprintf("%.2f (%.2f)", mean(impact), mcse(impact)))
+anc <- res |> filter(anchor) |> group_by(cell) |>
+  summarise(`Anchor has DIF` = sprintf("%.1f", 100 * mean(dif_item)))
+res |> filter(!dif_item) |>
+  group_by(cell, rep) |>
+  summarise(a = any(rejected), b = any(outside), .groups = "drop_last") |>
+  summarise(`Interval, any item` = pct(mean(a), mcse(a)),
+            `Curve, any item` = pct(mean(b), mcse(b))) |>
+  left_join(anc, by = "cell") |> left_join(imp, by = "cell") |>
+  rename(Cell = cell) |>
+  knitr::kable()
+```
+
+```{r}
+#| label: rhat
+#| echo: false
+u <- distinct(res, cell, rep, rhat)
+```
+
+The largest Rhat was `r sprintf("%.2f", max(u$rhat))`, and `r sum(u$rhat > 1.05)`
+of `r nrow(u)` models had a value above 1.05. All were kept.

@@ -996,6 +996,19 @@ dif_age$summary
 #> 8 q8         -0.0459  0.191    -0.415   0.319    0.591              NA Inconclu…
 #> 9 q9         -0.452   0.184    -0.817  -0.0998   0.994              NA DIF like…
 #> # ℹ 1 more variable: anchor <lgl>
+dif_age$anchor_criterion
+#> # A tibble: 9 × 4
+#>   item       dif  gini gini_pick_percentage
+#>   <chr>    <dbl> <dbl>                <dbl>
+#> 1 q1     0.237   0.418                11.0 
+#> 2 q2     0.0172  0.391                12.9 
+#> 3 q3     0.00470 0.372                13.0 
+#> 4 q4    -0.162   0.360                11.2 
+#> 5 q5     0.0384  0.399                13.2 
+#> 6 q6    -0.255   0.387                 6.9 
+#> 7 q7     0.206   0.439                11.2 
+#> 8 q8     0.160   0.431                12.4 
+#> 9 q9    -0.246   0.392                 8.35
 dif_age$plot
 ```
 
@@ -1005,9 +1018,28 @@ dif_age$plot
 </div>
 
 The output has the same parts as for gender, so `dif_age$anchor_plot` and
-`dif_reanchor()` can be used in the same way. How often items are flagged
-without DIF has been studied for two groups (see `?dif_statistic`), but not
-for a numeric variable.
+`dif_reanchor()` can be used in the same way.
+
+The difference in latent means between the two ages is small and uncertain,
+about -0.10 logits with an interval from -0.45 to 0.25. Relative to the anchor
+`q7`, persons aged 55 report `q6` and `q9` less often than persons aged 25 with
+the same level of depression, by about 0.46 and 0.45 logits, and `q4` by about
+0.37 logits. The intervals of the three items exclude zero, but only just for
+`q4`. This is weak evidence of DIF, for two reasons:
+
+- **The number of items.** The intervals are not adjusted for testing several
+  items. In a simulation with 400 persons and 8 items, 3 to 4% of the items
+  without DIF had an interval that excluded zero (see `?dif_statistic`). When
+  no item had DIF, this happened for at least one item in about one dataset
+  of five.
+- **The anchor.** No item has the highest Gini criterion in more than 14% of the
+  posterior draws, so the anchor is uncertain. The DIF of `q7` is above the mean
+  of all items, which makes the estimates of `q4`, `q6` and `q9` larger than
+  they are relative to that mean (-0.16, -0.26 and -0.25, column `dif` in
+  `anchor_criterion`).
+
+The result is a reason to look at `q6` and `q9` in other data, not to change
+the scale.
 
 DIF that rises and then falls with age can be missed, since the model is
 linear. `plot_residual_covariate()` checks this. It shows the observed minus
@@ -1032,8 +1064,18 @@ plot_residual_covariate(dif_age$dif_model, age, data = df_age)
 
 The band is pointwise and there are nine items, so some curves leave it also
 without DIF. Read the shape and size of a departure, not whether the band is
-crossed. The same plot for `fit_pcm`, the model without DIF, shows where along
-the age range an item departs from the Rasch model.
+crossed. In the same simulation, with no DIF in any item, at least one of the 8
+curves left the band in about one dataset of five. When one item had DIF that
+rose and then fell, by 0.8 logits, the linear estimate found it in 2% of the
+datasets and the curve in 77% (see `?plot_residual_covariate`).
+
+Here only the curve of `q3` leaves the band, at the youngest ages and slightly
+around age 33. The largest departure is about 0.2 score points, at age 18.
+The curves of the other items stay inside the band, so the plot gives no clear
+sign that a linear change with age is insufficient.
+
+The same plot for `fit_pcm`, the model without DIF, shows where along the age
+range an item departs from the Rasch model.
 
 ## Targeting
 
