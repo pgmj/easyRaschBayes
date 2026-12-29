@@ -2,12 +2,17 @@
 
 ## R CMD check results
 
-TODO: fill in after the final checks.
+0 errors | 0 warnings | 0 notes locally.
+
+win-devel gave 1 NOTE: a 404 for the URL of the new many-facet vignette in
+README.md. The page was not yet published when that check ran.
 
 ## Test environments
 
-TODO: fill in after the final checks (local macOS and Ubuntu, R-hub,
-win-devel).
+* Local: macOS 26.7.4, R 4.6.2
+* win-devel: Windows, R-devel
+* TODO: Ubuntu 24.04 (container check running)
+* TODO: R-hub
 
 ## Notes
 

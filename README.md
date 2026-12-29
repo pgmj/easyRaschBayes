@@ -255,7 +255,7 @@ plot_targeting(fit)
 
 - Bignardi, G., Kievit, R., & Bürkner, P.-C. (2026). A general method for
   estimating reliability using Bayesian measurement uncertainty. *OSF*.
-  <https://osf.io/preprints/psyarxiv/h54k8>
+  <https://www.psyarxiv.org/h54k8>
 - Bürkner, P.-C. (2020). Analysing Standard Progressive Matrices (SPM-LS)
   with Bayesian item response models. *Journal of Intelligence, 8*(1).
   <https://doi.org/10.3390/jintelligence8010005>

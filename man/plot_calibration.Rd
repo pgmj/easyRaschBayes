@@ -100,8 +100,9 @@ response and event:
 \item{item}{The item, named after \code{item_var}.}
 \item{facet}{(Only with \code{facet_var}) The facet element, named
 after \code{facet_var}.}
-\item{event}{The event, for example \code{"response ≥ 3"}
-(response 3 or higher).}
+\item{event}{The event as text: the name of the response variable,
+a "greater than or equal to" sign and the category. For example,
+the event for category 3 is a response of 3 or higher.}
 \item{.row}{Row of the response in \code{model$data}.}
 \item{p}{Predicted probability of the event (posterior mean, or
 LOO).}

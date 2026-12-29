@@ -1,4 +1,4 @@
-# easyRaschBayes (development version)
+# easyRaschBayes 0.5.0
 
 Requires `brms` 2.24.0 or later. The hurdle PCM (`hurdle_acat()`) now runs
 with `brms` from CRAN, without the patched branch.

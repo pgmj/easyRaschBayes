@@ -43,7 +43,7 @@
 #' @seealso \code{\link{facet_parameters}}
 #'
 #' @references
-#' Bignardi, G., Kievit, R., & Bürkner, P. C. (2026). A general method for estimating reliability using Bayesian Measurement Uncertainty. PsyArXiv. \url{https://osf.io/preprints/psyarxiv/h54k8}
+#' Bignardi, G., Kievit, R., & Bürkner, P. C. (2026). A general method for estimating reliability using Bayesian Measurement Uncertainty. PsyArXiv. \url{https://www.psyarxiv.org/h54k8}
 #'
 #' @examples
 #' \donttest{

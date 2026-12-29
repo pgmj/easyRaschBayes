@@ -1,0 +1,1000 @@
+---
+title: "Many-facet Rasch models in easyRaschBayes and TAM"
+subtitle: "The analysis of the MFRM vignette, repeated in TAM"
+author: "Magnus Johansson"
+date: today
+bibliography: mfrm-tam-compare.bib
+---
+
+```{r}
+#| label: setup
+#| include: false
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+  library(TAM)
+})
+theme_set(theme_bw(base_size = 12))
+erb <- readRDS(file.path(if (dir.exists("results")) "results" else "dev/results",
+                         "mfrm_tam_compare.rds"))
+d <- erb$data
+raters <- levels(d$rater)
+items  <- levels(d$item)
+f2 <- function(x) formatC(round(x, 2) + 0, format = "f", digits = 2)
+f3 <- function(x) formatC(x, format = "f", digits = 3)
+pal  <- c("#0072B2", "#D55E00", "#009E73", "#555555")
+round_df <- function(x, k = 2) mutate(x, across(where(is.double), ~ round(.x, k)))
+```
+
+## Purpose
+
+The MFRM vignette analyses simulated ratings of 150 persons on four criteria
+by six raters, three raters per person. This document repeats that analysis in
+TAM [@robitzsch_tam_2025] with the same data and in the same order, shows the
+TAM code, and compares the results. The standard errors and the Q3 p-values are
+also checked on one of TAM's own example datasets. Two datasets show where the
+packages agree and differ. They do not show which has better error rates.
+
+The TAM models are fitted when this document is rendered. The easyRaschBayes
+results come from `dev/mfrm_tam_compare.R`, which uses the saved fits of the
+vignette and adds two fits with fixed rater effects, and from
+`dev/mfrm_tam_compare_ex10.R` for the second dataset.
+
+The data have four built-in departures from the rating scale model: different
+rater severities, an inconsistent rater (`R6`, discrimination 0.4), a rater
+with central tendency (`R3`, wider thresholds) and a halo for all raters
+(SD 0.6 logits).
+
+## Main results
+
+- **Rater severity.** The same when the rater effect is fixed in both
+  packages. The vignette's random rater effect gives estimates closer to
+  zero.
+- **Standard errors.** TAM's standard errors for the raters are too small for
+  all raters except the last, in both datasets. For the last rater the value is
+  too large, clearly so with six raters and slightly with three. TAM documents
+  its standard errors as approximate. The
+  posterior SDs agree with standard errors from the full information matrix.
+- **Halo.** TAM has no halo term, but the model can be fitted as a
+  multidimensional model with fixed covariances. The halo SD agrees.
+- **Rater fit.** `msq.itemfit()` grouped by rater finds the same two raters as
+  `infit_statistic()`. The rater rows of `tam.fit()` measure something else
+  and should not be read as rater infit.
+- **Q3.** The Q3 values are similar. TAM's p-values use the total number of
+  persons and not the number that a pair of cells shares, which makes them
+  too small in both datasets.
+
+## Data format
+
+`easyRaschBayes` uses long data with one row per rating, and `acat()` needs
+categories that start at 1. TAM uses one row per person and rater, one column per
+criterion, and categories that start at 0. The rater goes in a separate data
+frame, and `pid` identifies the rows that belong to the same person.
+
+```{r}
+#| label: data
+wide <- d %>%
+  mutate(rating = rating - 1L) %>%
+  select(id, rater, item, rating) %>%
+  pivot_wider(names_from = item, values_from = rating) %>%
+  as.data.frame()
+head(wide, 3)
+
+resp   <- wide[, c("crit1", "crit2", "crit3", "crit4")]
+facets <- data.frame(rater = as.character(wide$rater))
+pid    <- as.integer(as.character(wide$id))
+```
+
+TAM has no function that describes the rating design or checks that the raters
+are linked. `facet_descriptives()` and `plot_facet_design()` work on the raw
+data and can be used before a TAM analysis too.
+
+## Models
+
+```{r}
+#| label: tam-models
+fit_mfr <- function(formula, resp, facets) {
+  tam.mml.mfr(resp, facets = facets, pid = pid, formulaA = formula,
+              verbose = FALSE, control = list(maxiter = 2000))
+}
+tam_rsm    <- fit_mfr(~ item + rater + step, resp, facets)
+tam_scales <- fit_mfr(~ item + rater * step, resp, facets)
+tam_bias   <- fit_mfr(~ item * rater + step, resp, facets)
+```
+
+| Model | brms | TAM `formulaA` |
+|:---|:-----|:---|
+| Rating scale | `rating ~ 1 + item + (1 | rater) + (1 | id)` | `~ item + rater + step` |
+| With halo | `... + (1 | rater:id)` | see the halo section |
+| Rater-specific scales | `rating | thres(gr = rater) ~ 1 + item + (1 | id)` | `~ item + rater * step` |
+| Rater × criterion bias | not refitted, `interaction_statistic()` | `~ item * rater + step` |
+
+: The same models in the two packages. {tbl-colwidths="[22,45,33]"}
+
+The rater-specific scales need `rater * step`. With `rater + rater:step` and
+no `step` main effect, TAM 4.3-25 stopped with an error on these data.
+
+Three differences matter for the comparison:
+
+- **Estimation.** TAM uses marginal maximum likelihood with a normal person
+  distribution. brms samples the posterior, with weakly informative priors.
+- **Rater effect.** Raters in TAM are fixed parameters that sum to zero. In
+  the vignette they are a random effect. The two extra fits here use
+  `rating ~ 1 + item + rater + (1 | id)`, with and without the halo term.
+- **Origin.** Both set the person mean to zero. TAM has no intercept, so the
+  overall level is in the mean of the item parameters. The items are centred
+  below before they are compared.
+
+The sign is the same in both: a positive rater value is a severe rater.
+
+## Rater severity
+
+```{r}
+#| label: severity
+tam_xsi <- function(m, facet) {
+  x <- m$xsi.facets[m$xsi.facets$facet == facet, ]
+  data.frame(element = sub("^rater", "", x$parameter), est = x$xsi,
+             se = x$se.xsi)
+}
+tam_xsi(tam_rsm, "rater")
+```
+
+```{r}
+#| label: fig-severity
+#| echo: false
+#| fig-height: 4.2
+#| fig-cap: "Rater severity in the rating scale model without a halo term. The vertical ticks are the generating values, which come from a model with a halo."
+erb_sev <- function(fit, label) {
+  s <- erb$facets[[fit]]$summary
+  data.frame(element = s$rater, est = s$location, se = s$se, model = label)
+}
+sev <- bind_rows(
+  mutate(tam_xsi(tam_rsm, "rater"), model = "TAM (fixed)"),
+  erb_sev("rsm_fixed", "easyRaschBayes, fixed"),
+  erb_sev("rsm", "easyRaschBayes, random"))
+sev$model <- factor(sev$model, unique(sev$model))
+true_sev <- erb$truth$severity - mean(erb$truth$severity)
+tru <- data.frame(element = names(true_sev), est = true_sev)
+ggplot(sev, aes(est, element, colour = model, shape = model)) +
+  geom_point(data = tru, aes(est, element), inherit.aes = FALSE, shape = 124,
+             size = 9, colour = "grey55") +
+  geom_point(position = position_dodge(width = .6), size = 2.8) +
+  scale_colour_manual(values = pal) +
+  scale_y_discrete(limits = rev) +
+  labs(x = "Severity (logits)", y = NULL, colour = NULL, shape = NULL) +
+  theme(legend.position = "bottom")
+gap <- function(a, b) max(abs(sev$est[sev$model == a] - sev$est[sev$model == b]))
+shrink <- with(sev, sd(est[model == "easyRaschBayes, random"]) /
+                 sd(est[model == "easyRaschBayes, fixed"]))
+```
+
+With a fixed rater effect in both, the largest difference between the packages
+is `r f3(gap("TAM (fixed)", "easyRaschBayes, fixed"))` logits (@fig-severity).
+With a random rater effect the spread of the severities is
+`r round(100 * (1 - shrink))`% smaller than with a fixed one. That difference is
+due to the pooling, not to the estimation method. The centred criterion
+locations also agree (@tbl-items).
+
+### Standard errors
+
+The standard errors printed with the TAM model are not equal across raters:
+the last rater has more than twice the standard error of the others, although
+all six raters have 300 ratings. If the raters are given labels in the
+opposite order, the large standard error moves to `R1`:
+
+```{r}
+#| label: reorder
+relabel  <- setNames(paste0("x", 6:1), raters)
+tam_rev  <- fit_mfr(~ item + rater + step, resp,
+                    data.frame(rater = unname(relabel[facets$rater])))
+rev_sev  <- tam_xsi(tam_rev, "rater")
+rev_sev$element <- names(relabel)[match(rev_sev$element, relabel)]
+rev_sev
+```
+
+The estimates are unchanged, so only the standard errors depend on the order.
+As a reference, the marginal log-likelihood of the same model can be
+differentiated numerically. The inverse of the full information matrix then
+gives standard errors that include the covariances between the parameters.
+
+```{r}
+#| label: hessian
+# Marginal log-likelihood of a one-dimensional TAM model
+nll <- function(par, m, theta = seq(-6, 6, length.out = 61)) {
+  X  <- as.matrix(m$resp)
+  np <- dim(m$A)[3]
+  AX <- apply(m$A, c(1, 2), function(a) sum(a * par[seq_len(np)]))
+  K  <- ncol(AX)
+  L  <- matrix(0, nrow(X), length(theta))
+  for (i in seq_len(ncol(X))) {
+    eta <- outer(theta, seq_len(K) - 1) + rep(AX[i, ], each = length(theta))
+    lp  <- eta - log(rowSums(exp(eta)))
+    ok  <- !is.na(X[, i])
+    L[ok, ] <- L[ok, ] + t(lp[, X[ok, i] + 1])
+  }
+  w <- dnorm(theta, 0, exp(par[np + 1]))
+  -sum(log(exp(L) %*% (w / sum(w))))
+}
+est  <- c(tam_rsm$xsi$xsi, log(sqrt(tam_rsm$variance[1])))
+info <- optimHess(est, nll, m = tam_rsm)
+# Same deviance as TAM?
+c(own = 2 * nll(est, tam_rsm), TAM = tam_rsm$ic$deviance)
+
+r5  <- grep("^rater", rownames(tam_rsm$xsi))       # R1 to R5 are free
+C   <- rbind(diag(5), -1)                          # R6 = -(R1 + ... + R5)
+se_full <- sqrt(diag(C %*% solve(info)[r5, r5] %*% t(C)))
+```
+
+```{r}
+#| label: fig-se
+#| echo: false
+#| fig-height: 3.8
+#| fig-cap: "Standard errors (TAM and full information matrix) and posterior SD (easyRaschBayes, fixed rater effect) of the rater severities, model without a halo term."
+ses <- bind_rows(
+  transmute(filter(sev, model == "TAM (fixed)"), element, se, src = "TAM"),
+  data.frame(element = raters, se = se_full, src = "Full information matrix"),
+  transmute(filter(sev, model == "easyRaschBayes, fixed"), element, se,
+            src = "easyRaschBayes, posterior SD"))
+ses$src <- factor(ses$src, unique(ses$src))
+ggplot(ses, aes(element, se, colour = src, shape = src, linetype = src,
+                group = src)) +
+  geom_line() + geom_point(size = 2.8) +
+  scale_colour_manual(values = pal) +
+  expand_limits(y = 0) +
+  labs(x = NULL, y = "SE or posterior SD", colour = NULL, shape = NULL,
+       linetype = NULL) +
+  theme(legend.position = "bottom")
+tam_se <- filter(ses, src == "TAM")$se
+```
+
+The full information matrix gives `r f3(min(se_full))` to
+`r f3(max(se_full))` for all six raters, and the posterior SDs are
+`r f3(min(filter(ses, grepl("posterior", src))$se))` to
+`r f3(max(filter(ses, grepl("posterior", src))$se))` (@fig-se). TAM reports
+`r f3(min(tam_se[1:5]))` to `r f3(max(tam_se[1:5]))` for `R1` to `R5` and
+`r f3(tam_se[6])` for `R6`. The value for `R6` equals the square root of the
+sum of the squared standard errors of the other five
+(`r f3(sqrt(sum(tam_se[1:5]^2)))`), which is the formula for uncorrelated
+estimates. The rater estimates are correlated, so an interval or test based on
+these standard errors is too narrow for five raters and too wide for the sixth.
+`tam.se()` gives `r f3(min(suppressMessages(tam.se(tam_rsm)$xsi$se[r5])))` to
+`r f3(max(suppressMessages(tam.se(tam_rsm)$xsi$se[r5])))` for the first five
+raters, which is also below the reference.
+
+This is documented. The TAM help pages describe the printed standard errors as
+"a rather crude (but quick) approximation", recommend `tam.se()` for improved
+ones, and state that `tam.se()` ignores the covariances between the parameter
+estimates. The help pages do not mention that the value of the last level is
+calculated differently and depends on the order of the levels.
+
+### Fair averages
+
+TAM has no fair averages, but they follow from the category probabilities at
+the person mean, which is 0:
+
+```{r}
+#| label: fair
+expected <- function(m, theta = 0) {
+  k    <- seq_len(ncol(m$AXsi)) - 1
+  prob <- exp(outer(rep(theta, nrow(m$AXsi)), k) + m$AXsi)
+  drop((prob / rowSums(prob)) %*% k)
+}
+cell_rater <- sub(".*-rater", "", colnames(tam_rsm$resp))
+tapply(expected(tam_rsm) + 1, cell_rater, mean) %>% round(2)
+```
+
+`facet_parameters()` gives
+`r paste(f2(erb$facets$rsm_fixed$summary$fair_avg), collapse = ", ")` for the
+same model with fixed raters, and adds intervals.
+
+## Halo
+
+`tam.mml.mfr()` has no random person × rater effect. The model is however
+equal to a multidimensional Rasch model: one dimension for the person on
+all cells, plus one dimension per rater that only that rater's cells load on,
+with all covariances fixed to zero. This is the random-effects facet model of
+@wang_exploring_2005. The design matrix of the facet model is reused in
+`tam.mml()`. The
+option `userfct.variance` sets the six halo variances equal, as in
+`(1 | rater:id)`. With seven dimensions TAM needs quasi-Monte Carlo
+integration, which requires the package `sfsmisc`.
+
+```{r}
+#| label: halo-models
+fit_halo <- function(m, equal = TRUE, snodes = 2000) {
+  cell_rater <- sub(".*-rater", "", colnames(m$resp))
+  Q <- cbind(1, sapply(raters, function(r) as.numeric(cell_rater == r)))
+  same_var <- function(v) {
+    v <- diag(v)
+    v[-1] <- mean(v[-1])
+    diag(v)
+  }
+  tam.mml(m$resp, A = m$A, Q = Q,
+          variance.fixed   = cbind(t(combn(7, 2)), 0),
+          variance.inits   = diag(c(0.8, rep(0.25, 6))),
+          userfct.variance = if (equal) same_var,
+          variance.Npars   = if (equal) 2,
+          verbose = FALSE, control = list(snodes = snodes, maxiter = 2000))
+}
+tam_halo      <- fit_halo(tam_rsm)
+tam_halo_free <- fit_halo(tam_rsm, equal = FALSE)
+```
+
+```{r}
+#| label: halo-numbers
+#| include: false
+sd_tam   <- sqrt(diag(tam_halo$variance))
+sd_free  <- setNames(sqrt(diag(tam_halo_free$variance))[-1], raters)
+sd_erb   <- erb$sds$halo_fixed
+tam_halo5 <- fit_halo(tam_rsm, snodes = 5000)
+sev_halo_tam <- local({x <- tam_halo$xsi$xsi[r5]; c(x, -sum(x))})
+sev_halo_erb <- erb$facets$halo_fixed$summary
+lr <- function(m0, m1) {
+  x  <- m0$ic$deviance - m1$ic$deviance
+  df <- m1$ic$Npars - m0$ic$Npars
+  list(x = x, df = df, p = pchisq(x, df, lower.tail = FALSE))
+}
+lr_halo <- lr(tam_rsm, tam_halo)
+lr_free <- lr(tam_halo, tam_halo_free)
+loo_diff <- erb$stats$loo
+fp <- function(p) ifelse(p < .001, "p < .001", paste0("p = ", sub("^0", "", f3(p))))
+```
+
+| Quantity | easyRaschBayes, fixed rater | TAM |
+|:---|:---|:---|
+| Person SD | `r f2(sd_erb$id[1])` [`r f2(sd_erb$id[3])`, `r f2(sd_erb$id[4])`] | `r f2(sd_tam[1])` |
+| Halo SD | `r f2(sd_erb[["rater:id"]][1])` [`r f2(sd_erb[["rater:id"]][3])`, `r f2(sd_erb[["rater:id"]][4])`] | `r f2(sd_tam[2])` |
+| Severity `R1` | `r f2(sev_halo_erb$location[1])` | `r f2(sev_halo_tam[1])` |
+| Severity `R6` | `r f2(sev_halo_erb$location[6])` | `r f2(sev_halo_tam[6])` |
+
+: Halo model with equal variances. easyRaschBayes values are posterior means with 95% intervals. {#tbl-halo}
+
+The estimates agree (@tbl-halo). The largest difference in severity over the
+six raters is `r f3(max(abs(sev_halo_tam - sev_halo_erb$location)))` logits. With 5,000 instead of 2,000
+integration points, the TAM halo SD changes by
+`r formatC(abs(sqrt(diag(tam_halo5$variance))[2] - sd_tam[2]), format = "f", digits = 4)`
+and the deviance by `r f2(abs(tam_halo5$ic$deviance - tam_halo$ic$deviance))`.
+
+**Model comparison.** In TAM the halo model lowers the deviance by
+`r f2(lr_halo$x)` with one more parameter (`r fp(lr_halo$p)`), and AIC goes from
+`r round(tam_rsm$ic$AIC)` to `r round(tam_halo$ic$AIC)`. A variance of zero is
+at the boundary of the parameter space, so the usual χ² p-value is too large
+here, which does not matter with a difference of this size.
+`loo_compare()` agrees, with an elpd difference of
+`r f2(loo_diff$elpd_diff[2])` (SE `r f2(loo_diff$se_diff[2])`) for the model
+without the halo.
+
+**Halo per rater.** With `equal = FALSE`, TAM estimates one halo SD per
+rater:
+
+```{r}
+#| label: halo-free
+#| echo: false
+round(sd_free, 2)
+```
+
+This fits better than equal SDs (deviance difference `r f2(lr_free$x)`,
+df = `r lr_free$df`, `r fp(lr_free$p)`). The two lowest values are `R3` and
+`R6`. The generating halo SD was 0.6 for all raters. For
+`R6` the discrimination of 0.4 multiplies the halo too, so its SD on the common
+scale is 0.4 × 0.6 = 0.24. Wide thresholds make the ratings of `R3` vary less,
+which may explain the low value for that rater. The other four raters differ
+only by chance, and their values range from `r f2(min(sd_free[c(1, 2, 4, 5)]))` to
+`r f2(max(sd_free[c(1, 2, 4, 5)]))`, so with 75 persons per rater a single halo SD
+is imprecise. In brms the
+corresponding term is `(1 | gr(rater:id, by = rater))`. Whether the
+easyRaschBayes functions accept it has not been tested.
+
+## Rater-specific rating scales
+
+`rater * step` gives each rater their own thresholds. The rater's threshold is
+the sum of the rater, step and rater × step parameters.
+
+```{r}
+#| label: scales
+x   <- setNames(tam_scales$xsi.facets$xsi, tam_scales$xsi.facets$parameter)
+tau_tam <- expand_grid(rater = raters, threshold = 1:3) %>%
+  mutate(location = x[paste0("rater", rater)] + x[paste0("step", threshold)] +
+           x[paste0("step", threshold, ":rater", rater)])
+```
+
+```{r}
+#| label: scales-halo
+#| include: false
+# Same with the halo term, as the vignette's scales model has one
+h2 <- fit_halo(tam_scales)
+full <- function(m) {
+  # Cell intercepts without the item part: average the cumulative sums per rater
+  ax <- -m$AXsi
+  cr <- sub(".*-rater", "", colnames(m$resp))
+  z  <- t(sapply(raters, function(r) colMeans(ax[cr == r, , drop = FALSE])))
+  t(apply(z, 1, diff))
+}
+th <- full(h2)
+th <- th - mean(th)
+tau_halo <- expand_grid(rater = raters, threshold = 1:3) %>%
+  mutate(location = as.vector(t(th)))
+chk <- full(tam_scales)
+stopifnot(max(abs(as.vector(t(chk - mean(chk))) - tau_tam$location)) < 1e-6)
+tau <- bind_rows(
+  mutate(tau_tam, model = "TAM, no halo"),
+  mutate(tau_halo, model = "TAM, halo"),
+  mutate(select(erb$facets$scales$thresholds, rater, threshold, location),
+         threshold = as.integer(threshold), model = "easyRaschBayes, halo"))
+tau$model <- factor(tau$model, unique(tau$model))
+spread <- tau %>% group_by(model, rater) %>%
+  summarise(spread = max(location) - min(location), .groups = "drop") %>%
+  pivot_wider(names_from = model, values_from = spread)
+lr_sc <- lr(tam_rsm, tam_scales)
+lr_sch <- lr(tam_halo, h2)
+dtau <- max(abs(filter(tau, model == "TAM, halo")$location -
+                filter(tau, grepl("easy", model))$location))
+sp3 <- unlist(filter(spread, rater == "R3")[-1])
+oth <- unlist(filter(spread, rater != "R3")[-1])
+```
+
+```{r}
+#| label: fig-scales
+#| echo: false
+#| fig-height: 4.5
+#| fig-cap: "Rater-specific thresholds, centred over all raters and thresholds. Each model has three thresholds per rater."
+ggplot(tau, aes(location, rater, colour = model, shape = model)) +
+  geom_point(position = position_dodge(width = .65), size = 2.6) +
+  scale_colour_manual(values = pal) +
+  scale_y_discrete(limits = rev) +
+  labs(x = "Threshold location (logits)", y = NULL, colour = NULL,
+       shape = NULL) +
+  theme(legend.position = "bottom")
+```
+
+The vignette's model has a halo term, so TAM was also fitted with one, with
+`fit_halo(tam_scales)`. The largest threshold difference between the packages is
+then `r f2(dtau)` logits (@fig-scales). In all three models the first
+and third thresholds of `R3` are `r f2(min(sp3))` to `r f2(max(sp3))` logits
+apart, against `r f2(min(oth))` to `r f2(max(oth))` for the other raters.
+Likelihood ratio tests favour rater-specific scales, without the halo
+(χ² = `r f2(lr_sc$x)`, df = `r lr_sc$df`, `r fp(lr_sc$p)`) and with it
+(χ² = `r f2(lr_sch$x)`, df = `r lr_sch$df`, `r fp(lr_sch$p)`).
+
+## Rater fit
+
+`msq.itemfit()` computes infit and outfit per cell from the posterior
+distribution of each person. With `fitindices`, cells are pooled by rater,
+which corresponds to `by = "facet"`.
+
+```{r}
+#| label: fit-tam
+msq_rater <- function(m) {
+  g <- sub(".*-rater", "", colnames(m$resp))
+  msq.itemfit(m, fitindices = g)$itemfit
+}
+msq_rater(tam_halo)[, c("fitgroup", "Outfit", "Infit", "Infit_t", "Infit_p")]
+```
+
+```{r}
+#| label: fig-fit
+#| echo: false
+#| fig-height: 4.4
+#| fig-cap: "Infit by rater. The left panel uses the models without a halo term, the right panel those with one."
+fit_r <- bind_rows(
+  data.frame(rater = raters, infit = msq_rater(tam_rsm)$Infit, src = "TAM, msq.itemfit()", halo = "No halo term"),
+  data.frame(rater = raters, infit = msq_rater(tam_halo)$Infit, src = "TAM, msq.itemfit()", halo = "Halo term"),
+  data.frame(rater = raters, infit = erb$stats$infit_rater_rsm$infit_obs, src = "easyRaschBayes", halo = "No halo term"),
+  data.frame(rater = raters, infit = erb$stats$infit_rater_halo$infit_obs, src = "easyRaschBayes", halo = "Halo term"))
+fit_r$halo <- factor(fit_r$halo, unique(fit_r$halo))
+ggplot(fit_r, aes(infit, rater, colour = src, shape = src)) +
+  geom_vline(xintercept = 1, linetype = 2, colour = "grey50") +
+  geom_point(size = 2.8, position = position_dodge(width = .5)) +
+  facet_wrap(~ halo) +
+  scale_colour_manual(values = pal) +
+  scale_y_discrete(limits = rev) +
+  labs(x = "Infit", y = NULL, colour = NULL, shape = NULL) +
+  theme(legend.position = "bottom")
+mh <- msq_rater(tam_halo)
+flag_tam <- mh$fitgroup[mh$Infit_p < .05]
+ih <- erb$stats$infit_rater_halo
+flag_erb <- as.character(ih$rater[ih$infit_ppp < .025 | ih$infit_ppp > .975])
+cells <- msq.itemfit(tam_halo)$itemfit
+cells$rater <- sub(".*-rater", "", cells$item)
+cells$item  <- sub("-rater.*", "", cells$item)
+cells <- left_join(cells, mutate(erb$stats$infit_cell_halo,
+                                 across(c(item, rater), as.character)),
+                   by = c("item", "rater"))
+```
+
+Both packages single out the same raters: `r paste(flag_tam, collapse = " and ")`
+have p < .05 in TAM, and `r paste(flag_erb, collapse = " and ")` have an
+`infit_ppp` below .025 or above .975 (@fig-fit). `R3` overfits and `R6`
+underfits. For `R6` the easyRaschBayes value is further from 1
+(`r f2(ih$infit_obs[6])` against `r f2(mh$Infit[6])` with the halo term). The
+two statistics are not the same: `msq.itemfit()` averages over each person's
+posterior distribution, and `infit_statistic()` conditions on the total score.
+The reference also differs. TAM converts infit to a t value, and
+easyRaschBayes compares it with data replicated from the model. Over the 24
+cells the two infit values correlate
+`r f2(cor(cells$Infit, cells$infit_obs))` (@fig-cells).
+
+```{r}
+#| label: fig-cells
+#| echo: false
+#| fig-width: 5.5
+#| fig-height: 4.6
+#| fig-cap: "Infit of the 24 criterion × rater cells, models with a halo term. The dashed line is equality."
+cells$group <- factor(ifelse(cells$rater %in% c("R3", "R6"), cells$rater, "Other raters"),
+                      c("R3", "R6", "Other raters"))
+ggplot(cells, aes(Infit, infit_obs, colour = group, shape = group)) +
+  geom_abline(linetype = 2, colour = "grey50") +
+  geom_point(size = 2.8) +
+  scale_colour_manual(values = pal[c(1, 2, 4)]) +
+  coord_equal() +
+  labs(x = "TAM, msq.itemfit()", y = "easyRaschBayes", colour = NULL,
+       shape = NULL)
+```
+
+With rater-specific thresholds `R3` fits in both packages, and `R6` still
+underfits (infit `r f2(msq_rater(h2)$Infit[6])` in TAM and
+`r f2(erb$stats$infit_rater_scales$infit_obs[6])` in easyRaschBayes, both with
+the halo term).
+
+### The rater rows of `tam.fit()`
+
+`tam.fit()` is the function that a TAM user is likely to try first, since it
+has rows for every rater. For the model without a halo it gives a different
+picture:
+
+```{r}
+#| label: tam-fit
+tam_fit <- function(m) {
+  x <- tam.fit(m, progress = FALSE, seed = 1)$itemfit
+  x <- x[grepl("^rater", x$parameter), c("parameter", "Infit", "Infit_t")]
+  x$parameter <- sub("^rater", "", x$parameter)
+  x
+}
+tf  <- tam_fit(tam_rsm)
+tfr <- tam_fit(tam_rev)
+tfr$parameter <- names(relabel)[match(tfr$parameter, relabel)]
+left_join(tf, tfr, by = "parameter", suffix = c("", "_reversed"))
+```
+
+`R2` has the largest infit, and the inconsistent `R6` appears to overfit. The two
+`_reversed` columns are the same model with the raters labelled in the
+opposite order, and the values change. Two properties of the statistic explain
+this:
+
+- It tests a parameter, not a group of ratings. With sum-to-zero coding, the
+  parameter of `R1` is a contrast between `R1` and the last rater, so the
+  ratings of the last rater enter the fit of the others.
+- The ratings are first summed within each person, and the squared
+  residual of that sum is used. A halo makes a person's ratings from one
+  rater vary together, which increases the variance of the sum.
+
+`tam.fit()` accepts a user-defined `FitMatrix`, which removes the first
+problem. One indicator matrix per rater gives a statistic that does not depend
+on the order:
+
+```{r}
+#| label: fitmatrix
+K  <- tam_rsm$maxK
+FM <- array(0, c(length(cell_rater), K, 6),
+            dimnames = list(colnames(tam_rsm$resp), NULL, raters))
+for (r in raters) {
+  FM[cell_rater == r, , r] <- rep(0:(K - 1), each = sum(cell_rater == r))
+}
+own_fit <- tam.mml.fit(tam_rsm, FitMatrix = FM, fit.facets = FALSE,
+                       progress = FALSE, seed = 1)$itemfit
+setNames(round(own_fit$Infit, 2), raters)
+```
+
+```{r}
+#| label: cor-halo
+#| include: false
+r_halo <- cor(own_fit$Infit, sd_free)
+```
+
+These values follow the halo SDs per rater from the halo section (correlation
+`r f2(r_halo)` over six raters). This version therefore describes a rater's
+halo, not the consistency of single ratings. For rater infit, use
+`msq.itemfit()` with `fitindices`.
+
+### What TAM does not have
+
+TAM has no counterpart to `item_restscore_statistic()` or to
+`plot_calibration()` by rater.
+
+## Rater × criterion bias
+
+TAM estimates the bias as interaction parameters in a refitted model, which
+can be tested as a group with a likelihood ratio test:
+
+```{r}
+#| label: bias-test
+anova(tam_rsm, tam_bias)
+```
+
+```{r}
+#| label: fig-bias
+#| echo: false
+#| fig-width: 5.5
+#| fig-height: 4.6
+#| fig-cap: "Rater × criterion bias in logits for the 24 cells, models without a halo term. Positive values mean more severe. The dashed line is equality."
+bt <- tam_xsi(tam_bias, "item:rater") %>%
+  separate(element, c("item", "rater"), sep = ":rater")
+bb <- left_join(bt, mutate(erb$stats$bias_rsm, across(c(item, rater), as.character)),
+                by = c("item", "rater"))
+stopifnot(nrow(bb) == 24, !anyNA(bb$estimate))
+ggplot(bb, aes(est, estimate)) +
+  geom_abline(linetype = 2, colour = "grey50") +
+  geom_point(size = 2.4, colour = pal[1]) +
+  coord_equal() +
+  labs(x = "TAM, item:rater parameter", y = "easyRaschBayes")
+z_flags <- sum(abs(bb$est / bb$se) > 1.96)
+z_holm  <- sum(p.adjust(2 * pnorm(-abs(bb$est / bb$se)), "holm") < .05)
+e_flags <- sum(grepl("detected|likely", bb$flag))
+```
+
+The test gives no support for bias, and none was built into the data. The
+estimates correlate `r f2(cor(bb$est, bb$estimate))` (@fig-bias), and the largest
+difference is `r f2(max(abs(bb$est - bb$estimate)))` logits. They are not
+expected to be equal, because TAM's parameters sum to zero within raters and
+criteria, and `interaction_statistic()` anchors with medians.
+
+The conclusions per cell can differ. Dividing TAM's estimates by their
+standard errors gives `r z_flags` of 24 cells with |z| > 1.96, or `r z_holm`
+after Holm adjustment. These standard errors have the same property as those of
+the raters: the last criterion and the last rater have larger values than the
+others. `interaction_statistic()` flags `r e_flags` cells with its simultaneous
+intervals, and classifies `r sum(bb$flag == "Negligible")` as negligible and
+`r sum(bb$flag == "Inconclusive")` as inconclusive.
+
+## Q3 for the halo
+
+`tam.modelfit()` computes Q3 for all pairs of cells. `aQ3` is Q3 minus the
+mean of all pairs. TAM does not classify the pairs, so the pair type has to be
+added:
+
+```{r}
+#| label: q3-tam
+tam_q3 <- function(m) {
+  s  <- tam.modelfit(m, progress = FALSE)$stat.itempair
+  r1 <- sub(".*-rater", "", s$item1); r2 <- sub(".*-rater", "", s$item2)
+  i1 <- sub("-rater.*", "", s$item1); i2 <- sub("-rater.*", "", s$item2)
+  s$pair_type <- ifelse(r1 == r2, "same rater",
+                        ifelse(i1 == i2, "same item", "neither"))
+  s$pair <- mapply(function(a, b) paste(sort(c(a, b)), collapse = " "),
+                   paste0(i1, ":", r1), paste0(i2, ":", r2))
+  s
+}
+q_rsm  <- tam_q3(tam_rsm)
+q_halo <- tam_q3(tam_halo)
+```
+
+```{r}
+#| label: fig-q3
+#| echo: false
+#| fig-height: 4
+#| fig-cap: "Mean Q3 by pair type. For easyRaschBayes the mean in replicated data is also shown, which is the value expected under the model."
+eq <- function(x, h) x %>% group_by(pair_type) %>%
+  summarise(`easyRaschBayes, observed` = mean(q3_obs),
+            `easyRaschBayes, replicated` = mean(q3_rep), .groups = "drop") %>%
+  pivot_longer(-pair_type, names_to = "src", values_to = "q3") %>% mutate(halo = h)
+tq <- function(x, h) x %>% group_by(pair_type) %>%
+  summarise(q3 = mean(Q3), .groups = "drop") %>% mutate(src = "TAM", halo = h)
+q3m <- bind_rows(eq(erb$stats$q3_rsm, "No halo term"), tq(q_rsm, "No halo term"),
+                 eq(erb$stats$q3_halo, "Halo term"), tq(q_halo, "Halo term"))
+q3m$halo <- factor(q3m$halo, c("No halo term", "Halo term"))
+ggplot(q3m, aes(q3, pair_type, colour = src, shape = src)) +
+  geom_point(size = 3, position = position_dodge(width = .5)) +
+  facet_wrap(~ halo) +
+  scale_colour_manual(values = pal[c(1, 4, 2)]) +
+  labs(x = "Mean Q3", y = NULL, colour = NULL, shape = NULL) +
+  theme(legend.position = "bottom")
+pull_q <- function(s, h, p = "same rater") filter(q3m, src == s, halo == h, pair_type == p)$q3
+key <- function(x) mapply(function(a, b) paste(sort(c(a, b)), collapse = " "),
+                          as.character(x$item_1), as.character(x$item_2))
+qe <- erb$stats$q3_rsm; qe$pair <- key(qe)
+qj <- inner_join(q_rsm, qe, by = "pair")
+stopifnot(nrow(qj) == 276)
+correct_p <- 2 * pnorm(-abs(atanh(q_rsm$aQ3)) * sqrt(q_rsm$N_itempair - 3))
+```
+
+Without the halo term, same-rater pairs have a higher mean Q3 than the other
+pairs in both packages (@fig-q3). The mean for those pairs is `r f3(pull_q("TAM", "No halo term"))` in
+TAM and `r f3(pull_q("easyRaschBayes, observed", "No halo term"))` in
+easyRaschBayes, and the 276 single values correlate
+`r f2(cor(qj$Q3, qj$q3_obs))`.
+
+With the halo term, the same-rater mean in TAM is
+`r f3(pull_q("TAM", "Halo term"))`, lower than for the other pairs. TAM's residuals use
+each person's estimated halo, and those estimates were obtained from the same
+ratings. A negative value is therefore not evidence that the halo is
+overcorrected, but TAM gives no expected value to compare it with. In
+easyRaschBayes the replicated data give that value
+(`r f3(pull_q("easyRaschBayes, replicated", "Halo term"))`, observed
+`r f3(pull_q("easyRaschBayes, observed", "Halo term"))`).
+
+### The p-values of TAM's Q3
+
+TAM's test uses a Fisher z transformation of `aQ3` with the standard error
+$1/\sqrt{N - 3}$, where $N$ is the number of rows of the response matrix, here
+all 150 persons. The pairs share only 25, 50 or 75 persons. The table shows the
+pair with the smallest p-value:
+
+```{r}
+#| label: q3-n
+q_rsm %>%
+  slice_min(p, n = 1) %>%
+  transmute(item1, item2, shared = N_itempair, aQ3,
+            p_TAM = format(p, digits = 2),
+            p_150 = format(2 * pnorm(-abs(atanh(aQ3)) * sqrt(150 - 3)), digits = 2),
+            p_shared = format(2 * pnorm(-abs(atanh(aQ3)) * sqrt(shared - 3)), digits = 2))
+```
+
+In the model without a halo, `r sum(q_rsm$p.holm < .05)` of 276 pairs have a
+Holm-adjusted p-value below .05. With the number of shared persons in the same
+formula, the count is `r sum(p.adjust(correct_p, "holm") < .05)`. In easyRaschBayes,
+`r sum(erb$stats$q3_rsm$q3_p_adj < .05)` pairs have `q3_p_adj` below .05. In
+designs where not all persons have all cells, TAM's Q3 p-values should not be
+used.
+
+TAM has no residual PCA. The residuals are available in
+`tam.modelfit()$residuals`, but without a reference distribution.
+
+## Person locations
+
+```{r}
+#| label: persons
+eap_tam <- tam_halo$person
+wle_tam <- tam.wle(tam_rsm, progress = FALSE)
+```
+
+```{r}
+#| label: persons-numbers
+#| include: false
+pe <- function(f) erb$persons[[f]][order(as.integer(erb$persons[[f]]$id)), ]
+pd <- data.frame(tam = eap_tam$EAP.Dim1, tam_sd = eap_tam$SD.EAP.Dim1,
+                 erb = pe("halo_fixed")$eap, erb_sd = pe("halo_fixed")$sd)
+stopifnot(all(eap_tam$pid == as.integer(pe("halo_fixed")$id)))
+```
+
+The EAP estimates from the halo models correlate
+`r formatC(cor(pd$tam, pd$erb), format = "f", digits = 4)`, with a largest
+difference of `r f2(max(abs(pd$tam - pd$erb)))` logits. The mean posterior SD
+is `r f3(mean(pd$tam_sd))` in TAM and `r f3(mean(pd$erb_sd))` in easyRaschBayes.
+TAM treats the item and rater parameters as known here, and the posterior in
+brms includes their uncertainty.
+
+TAM also gives WLE estimates for the facet model with `tam.wle()`, which
+`person_parameters()` does not do when a person has several ratings on the same
+criterion.
+
+## Dichotomous ratings
+
+For the pass/fail version the `step` term is dropped. The halo model is built
+in the same way.
+
+```{r}
+#| label: dich
+wide_pass <- d %>%
+  select(id, rater, item, pass) %>%
+  pivot_wider(names_from = item, values_from = pass) %>%
+  as.data.frame()
+tam_rm      <- fit_mfr(~ item + rater, wide_pass[, names(resp)],
+                       data.frame(rater = as.character(wide_pass$rater)))
+tam_rm_halo <- fit_halo(tam_rm)
+```
+
+```{r}
+#| label: dich-numbers
+#| include: false
+stopifnot(identical(as.character(wide_pass$id), as.character(wide$id)))
+rm_sev <- local({x <- tam_rm_halo$xsi$xsi[grep("^rater", rownames(tam_rm_halo$xsi))]
+  c(x, -sum(x))})
+rm_msq <- msq_rater(tam_rm_halo)
+rm_erb <- erb$facets$rm_halo$summary
+rm_inf <- erb$stats$infit_rater_rm
+```
+
+```{r}
+#| label: tbl-dich
+#| echo: false
+#| tbl-cap: "Dichotomous ratings, models with a halo term. The rater effect is random in easyRaschBayes and fixed in TAM."
+data.frame(Rater = raters, `Severity, easyRaschBayes` = rm_erb$location,
+           `Severity, TAM` = rm_sev, `Infit, easyRaschBayes` = rm_inf$infit_obs,
+           `Infit, TAM` = rm_msq$Infit, check.names = FALSE) %>%
+  round_df() %>% knitr::kable()
+```
+
+The severities are again closer to zero with the random effect
+(@tbl-dich). `R6` underfits in both packages (`infit_ppp`
+`r f3(rm_inf$infit_ppp[6])`, TAM `r fp(rm_msq$Infit_p[6])`). The halo SD is
+`r f2(erb$sds$rm_halo[["rater:id"]][1])` in easyRaschBayes and
+`r f2(sqrt(diag(tam_rm_halo$variance))[2])` in TAM.
+
+## Second dataset: `data.ex10`
+
+The standard errors and the Q3 p-values were checked on `data.ex10`, which the
+TAM help page for `tam.mml.mfr()` uses in its rater example. It has 398 persons,
+three raters and five dichotomous items. Most persons were not rated by
+all three raters. The model is the Rasch model with fixed rater effects and no
+halo term in both packages.
+
+```{r}
+#| label: ex10-models
+data(data.ex10, package = "TAM")
+ex <- data.ex10
+fit_ex <- function(labels) {
+  tam.mml.mfr(ex[, 3:7], facets = data.frame(rater = labels), pid = ex$pid,
+              formulaA = ~ item + rater, verbose = FALSE,
+              control = list(maxiter = 2000))
+}
+tam_ex     <- fit_ex(paste0("R", ex$rater))
+tam_ex_rev <- fit_ex(paste0("x", 4 - ex$rater))      # opposite order
+
+est_ex  <- c(tam_ex$xsi$xsi, log(sqrt(tam_ex$variance[1])))
+info_ex <- optimHess(est_ex, nll, m = tam_ex)
+r2 <- grep("^rater", rownames(tam_ex$xsi))           # R1 and R2 are free
+C2 <- rbind(diag(2), -1)
+se_full_ex <- sqrt(diag(C2 %*% solve(info_ex)[r2, r2] %*% t(C2)))
+```
+
+```{r}
+#| label: ex10-numbers
+#| include: false
+ex_erb <- readRDS(file.path(if (dir.exists("results")) "results" else "dev/results",
+                            "mfrm_tam_compare_ex10.rds"))
+ex_sev <- tam_xsi(tam_ex, "rater")
+ex_rev <- tam_xsi(tam_ex_rev, "rater")
+stopifnot(abs(2 * nll(est_ex, tam_ex) - tam_ex$ic$deviance) < 0.5,
+          max(abs(rev(ex_rev$est) - ex_sev$est)) < 0.001)
+ex_q  <- tam_q3(tam_ex)
+ex_q$p_shared <- 2 * pnorm(-abs(atanh(ex_q$aQ3)) * sqrt(ex_q$N_itempair - 3))
+N_ex  <- nrow(tam_ex$resp)
+nul   <- ex_erb$q3_null
+nul$pair <- key(nul)
+nul   <- inner_join(nul, select(ex_q, pair, N_itempair), by = "pair")
+stopifnot(nrow(nul) == nrow(ex_q))
+```
+
+```{r}
+#| label: tbl-ex10-se
+#| echo: false
+#| tbl-cap: "Rater severity in data.ex10 from TAM and easyRaschBayes (eRB), with TAM standard errors in both label orders (SE TAM, SE reversed), standard errors from the full information matrix (SE full) and the posterior SD (SD eRB)."
+data.frame(Rater = ex_sev$element, `TAM` = f2(ex_sev$est),
+           `eRB` = f2(ex_erb$severity$location),
+           `SE TAM` = f3(ex_sev$se), `SE reversed` = f3(rev(ex_rev$se)),
+           `SE full` = f3(se_full_ex),
+           `SD eRB` = f3(ex_erb$severity$se), check.names = FALSE) %>%
+  knitr::kable()
+```
+
+**Standard errors.** The severities agree and the pattern is the same
+(@tbl-ex10-se). TAM's standard errors for the first two raters are on average
+`r round(100 * (1 - mean(ex_sev$se[1:2] / se_full_ex[1:2])))`% smaller than those from
+the full information matrix. The value of the last rater is
+`r round(100 * (ex_sev$se[3] / se_full_ex[3] - 1))`% larger, against
+`r round(100 * (tam_se[6] / se_full[6] - 1))`% in the first dataset. It is the
+square root of a sum over the other raters, so it increases with the number of
+raters. When the labels are reversed, the larger value moves to `R1`.
+
+**Q3 p-values.** The pairs share `r min(ex_q$N_itempair)` to
+`r max(ex_q$N_itempair)` of the `r N_ex` persons. With TAM's p-values,
+`r sum(ex_q$p < .05)` of `r nrow(ex_q)` pairs are below .05 without adjustment
+and `r sum(ex_q$p.holm < .05)` with Holm adjustment. With the number of shared
+persons in the same formula, the counts are `r sum(ex_q$p_shared < .05)` and
+`r sum(p.adjust(ex_q$p_shared, "holm") < .05)`. About
+`r round(.05 * nrow(ex_q))` unadjusted p-values below .05 are expected by
+chance. In easyRaschBayes the smallest `q3_p_adj` is
+`r f2(min(ex_erb$q3$q3_p_adj))`.
+
+The replicated data in `q3_statistic()` give a check that does not depend on
+the formula. The SD of a pair's Q3 over 1,000 replicated datasets is its spread
+when the model is true. It follows the number of shared persons and not the
+total number (@fig-ex10-q3). TAM's test assumes an SD of
+`r f3(1 / sqrt(N_ex - 3))` for every pair, and the replicated SDs are
+`r f3(min(nul$sd_rep))` to `r f3(max(nul$sd_rep))`.
+
+```{r}
+#| label: fig-ex10-q3
+#| echo: false
+#| fig-height: 4.2
+#| fig-cap: "SD of Q3 in replicated data for the 105 pairs of cells in data.ex10, by the number of persons the pair shares. The lines are the standard errors with the number of shared persons and with the total number, as in TAM."
+ln <- expand_grid(n = seq(90, 245, 5), src = c("Shared persons", "All persons (TAM)")) %>%
+  mutate(se = ifelse(src == "Shared persons", 1 / sqrt(n - 3), 1 / sqrt(N_ex - 3)))
+ggplot(nul, aes(N_itempair, sd_rep)) +
+  geom_line(data = ln, aes(n, se, linetype = src, colour = src)) +
+  geom_point(shape = 1, size = 2, colour = pal[4]) +
+  scale_colour_manual(values = pal[c(2, 1)]) +
+  expand_limits(y = 0) +
+  labs(x = "Persons shared by the pair", y = "SD of Q3 in replicated data",
+       colour = "Standard error with", linetype = "Standard error with") +
+  theme(legend.position = "bottom")
+```
+
+## Overview
+
+| Step | easyRaschBayes | TAM |
+|:---|:---|:---|
+| Describe the design | `facet_descriptives()`, `plot_facet_design()` | none |
+| Severity | `facet_parameters()`, fixed or random | `xsi.facets`, fixed only |
+| Uncertainty of severity | posterior intervals | standard errors ignore covariances |
+| Fair average | `facet_parameters()` | by hand |
+| Halo | `(1 | rater:id)` | multidimensional model by hand |
+| Rater-specific scales | `thres(gr = rater)` | `rater * step` |
+| Rater infit | `infit_statistic(by = "facet")` | `msq.itemfit(fitindices = )` |
+| Item-restscore, calibration | yes | none |
+| Rater × criterion bias | `interaction_statistic()`, no refit | `item * rater`, refit |
+| Q3 | by pair type, replicated reference | p-values wrong in incomplete designs |
+| Model comparison | `loo()` | likelihood ratio test, AIC, BIC |
+| Person estimates | EAP | EAP, WLE, plausible values |
+| Facet map | `plot_facet_map()` | `IRT.WrightMap()`, needs `WrightMap` (not run) |
+
+: The steps of the vignette in the two packages. {tbl-colwidths="[24,36,40]"}
+
+TAM is much faster. The one-dimensional models take less than a second and the
+halo models a few seconds each, against about 15 seconds of sampling per model for
+the two brms fits of the first dataset made for this document. TAM is therefore useful as a quick
+check of a brms model, in particular for the severities and variance components. For
+standard errors, `tam.fit()` and the Q3 p-values, the limitations above apply.
+@robitzsch_item_2018 describe further models for ratings in TAM and other R
+packages.
+
+## Appendix: tables
+
+```{r}
+#| label: tbl-severity
+#| echo: false
+#| tbl-cap: "Rater severity (SE or posterior SD), models without a halo term."
+sev %>% mutate(v = paste0(f2(est), " (", f3(se), ")")) %>%
+  select(Rater = element, model, v) %>%
+  pivot_wider(names_from = model, values_from = v) %>%
+  mutate(`Generating value` = f2(true_sev[Rater])) %>% knitr::kable()
+```
+
+```{r}
+#| label: tbl-items
+#| echo: false
+#| tbl-cap: "Criterion locations, centred, models without a halo term."
+it <- tam_xsi(tam_rsm, "item")
+data.frame(Criterion = items, TAM = it$est - mean(it$est),
+           `easyRaschBayes, fixed rater` = erb$items$rsm_fixed$location,
+           `Generating value` = unname(erb$truth$item_loc - mean(erb$truth$item_loc)),
+           check.names = FALSE) %>% round_df() %>% knitr::kable()
+```
+
+```{r}
+#| label: tbl-infit
+#| echo: false
+#| tbl-cap: "Infit by rater, with the infit_ppp of easyRaschBayes and the p-value of TAM, models with a halo term."
+data.frame(Rater = raters, `Infit, easyRaschBayes` = f2(ih$infit_obs),
+           infit_ppp = f3(ih$infit_ppp), `Infit, TAM` = f2(mh$Infit),
+           `p, TAM` = ifelse(mh$Infit_p < .001, "< .001", f3(mh$Infit_p)), check.names = FALSE) %>% knitr::kable()
+```
+
+```{r}
+#| label: tbl-spread
+#| echo: false
+#| tbl-cap: "Distance between the first and third threshold by rater (logits)."
+spread %>% rename(Rater = rater) %>% round_df() %>% knitr::kable()
+```
+
+```{r}
+#| label: tbl-models
+#| echo: false
+#| tbl-cap: "Fit of the TAM models for the polytomous ratings."
+ms <- list(`Rating scale` = tam_rsm, `Halo, equal SD` = tam_halo,
+           `Halo, SD per rater` = tam_halo_free, `Rater scales` = tam_scales,
+           `Rater scales, halo` = h2, `Rater × criterion` = tam_bias)
+bind_rows(lapply(ms, function(m) data.frame(Deviance = m$ic$deviance,
+  Parameters = m$ic$Npars, AIC = m$ic$AIC, BIC = m$ic$BIC)), .id = "Model") %>%
+  round_df(1) %>% knitr::kable()
+```
+
+## Versions
+
+easyRaschBayes `r unname(erb$settings$version)` and brms `r erb$settings$brms`
+(results computed `r format(erb$settings$date)` with
+`r erb$settings$ndraws_use` draws for the fit statistics), TAM
+`r as.character(packageVersion("TAM"))`.
+
+## References

@@ -439,8 +439,9 @@
 #'     \item{item}{The item, named after \code{item_var}.}
 #'     \item{facet}{(Only with \code{facet_var}) The facet element, named
 #'       after \code{facet_var}.}
-#'     \item{event}{The event, for example \code{"response ≥ 3"}
-#'       (response 3 or higher).}
+#'     \item{event}{The event as text: the name of the response variable,
+#'       a "greater than or equal to" sign and the category. For example,
+#'       the event for category 3 is a response of 3 or higher.}
 #'     \item{.row}{Row of the response in \code{model$data}.}
 #'     \item{p}{Predicted probability of the event (posterior mean, or
 #'       LOO).}
@@ -817,8 +818,8 @@ plot_calibration <- function(model,
 #'   items together.
 #'
 #' @return As \code{\link{plot_calibration}}. Events are labelled with the
-#'   response scores of the model data, starting from 0, for example
-#'   \code{"response ≥ 1"}.
+#'   response scores of the model data, starting from 0, so the first event
+#'   is a response of 1 or higher.
 #'
 #' @details See \code{\link{plot_calibration}} for how the curve and the
 #'   band are computed and how to read them. With \code{loo = TRUE}, the

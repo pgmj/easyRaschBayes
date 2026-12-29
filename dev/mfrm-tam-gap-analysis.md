@@ -10,8 +10,10 @@ exports in the container. Our side is easyRaschBayes 0.4.0.9003.
   random effect. TAM has fixed facets only, so no pooling.
 - Rater-specific thresholds via `thres(gr = rater)`. This matches TAM's
   `rater:step`.
-- Halo term `(1 | rater:id)`. TAM cannot fit it. It handles repeated `pid`
-  with pseudo-facets instead.
+- Halo term `(1 | rater:id)`. `tam.mml.mfr()` has no such term, but TAM can
+  fit the model as a multidimensional model with one extra dimension per
+  rater and covariances fixed to zero (corrected 2026-12-29, code in
+  `dev/mfrm-tam-compare.qmd`).
 - Element measures and fair averages with intervals (`facet_parameters()`).
   RMU for a facet via `RMUreliability()` on the facet draws.
 - Infit by cell, item or facet. Restscore per cell. Q3 with pair types

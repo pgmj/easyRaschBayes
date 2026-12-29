@@ -299,6 +299,10 @@ few raters, or raters of interest in themselves, the rater can instead be
 a fixed effect, `rating ~ 1 + item + rater + (1 | id)`, which is not
 pooled. `facet_parameters()` handles both.
 
+The same models can be fitted with the TAM package. A
+[book chapter](https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-tam.html)
+shows the code and compares the results.
+
 ### Sum-to-zero coding for the items
 
 The four criteria are fixed effects. With an intercept, `brms` codes them

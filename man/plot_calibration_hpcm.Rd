@@ -83,8 +83,8 @@ by event grid.}
 }
 \value{
 As \code{\link{plot_calibration}}. Events are labelled with the
-response scores of the model data, starting from 0, for example
-\code{"response ≥ 1"}.
+response scores of the model data, starting from 0, so the first event
+is a response of 1 or higher.
 }
 \description{
 The calibration check of \code{\link{plot_calibration}} for a model

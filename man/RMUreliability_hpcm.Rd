@@ -130,7 +130,7 @@ rel <- RMUreliability_hpcm(pp)
 \references{
 Bignardi, G., Kievit, R., & Bürkner, P.-C. (2026). A general
 method for estimating reliability using Bayesian Measurement
-Uncertainty. \emph{PsyArXiv}. \url{https://osf.io/preprints/psyarxiv/h54k8}
+Uncertainty. \emph{PsyArXiv}. \url{https://www.psyarxiv.org/h54k8}
 
 Magnus, B. E. & Garnier-Villarreal, M. (2022). A multidimensional
 zero-inflated graded response model for ordinal symptom data.
