@@ -102,7 +102,4 @@ Internal Medicine*, 16(9), 606–613.
 ``` r
 data(phq9_nhanes)
 table(rowSums(phq9_nhanes[, 1:9]) == 0)
-#> 
-#> FALSE  TRUE 
-#>   784   216 
 ```

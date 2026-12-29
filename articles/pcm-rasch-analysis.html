@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,6 +35,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/pcm-rasch-analysis.html">Rasch Partial Credit Model</a></li>
     <li><a class="dropdown-item" href="../articles/hpcm-rasch-analysis.html">Hurdle Partial Credit Model</a></li>
+    <li><a class="dropdown-item" href="../articles/mfrm-rasch-analysis.html">Many-Facet Rasch Models</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -119,7 +120,8 @@ item responses are independent of each other.</li>
 variable increases the probability of higher categories.</li>
 <li>
 <strong>Invariance (no differential item functioning)</strong> —
-item parameters are the same across relevant groups, here gender.</li>
+item parameters are the same across relevant groups and variables, here
+gender and age.</li>
 </ol>
 <p>They are followed by descriptors that are usually reported alongside
 the four requirements:</p>
@@ -310,6 +312,331 @@ shifted by its coefficient:</p>
 <p>The functions in this package accept this model in the same way.
 <code><a href="https://mc-stan.org/loo/reference/loo_compare.html" class="external-link">loo_compare()</a></code> can then be used to compare it with the
 partial credit model.</p>
+<div class="section level3">
+<h3 id="a-faster-backend-optional">A faster backend (optional)<a class="anchor" aria-label="anchor" href="#a-faster-backend-optional"></a>
+</h3>
+<p><code>brms</code> 2.24.0 added <code>backend = "stanli"</code>, which
+samples without compiling the Stan model and needs no C++ toolchain.
+stanli is not on CRAN. Install it once:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"stanli"</span>, repos <span class="op">=</span> <span class="st">"https://seantalts.r-universe.dev"</span><span class="op">)</span></span>
+<span><span class="fu">stanli</span><span class="fu">::</span><span class="fu">stanli_install</span><span class="op">(</span><span class="op">)</span>  <span class="co"># downloads the prebuilt Stan runtime</span></span></code></pre></div>
+<p>Then add <code>backend = "stanli"</code> to any <code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm()</a></code>
+call:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_pcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span>
+<span>  <span class="va">response</span> <span class="op">|</span> <span class="fu">thres</span><span class="op">(</span>gr <span class="op">=</span> <span class="va">item</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">df_pcm</span>, family <span class="op">=</span> <span class="va">acat</span>, prior <span class="op">=</span> <span class="va">prior_pcm</span>,</span>
+<span>  chains <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">4</span>, iter <span class="op">=</span> <span class="fl">2000</span>,</span>
+<span>  backend <span class="op">=</span> <span class="st">"stanli"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The functions in this package work the same with either backend. The
+draws differ between backends even with the same <code>seed</code>, so
+results agree only up to Monte Carlo error. stanli may print
+informational messages from Stan during warmup.
+<code>show_messages = FALSE</code> in <code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm()</a></code> hides them, and
+the <code>brms</code> warnings about divergences, Rhat and ESS still
+appear.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="priors-and-convergence">Priors and convergence<a class="anchor" aria-label="anchor" href="#priors-and-convergence"></a>
+</h2>
+<p>Before the results are interpreted, we check that the sampler has
+converged and that the priors are reasonable for the scale. <span class="citation">Winter et al. (<a href="#ref-winter_tutorial_2025">2025</a>)</span> describe these steps
+as parts of a Bayesian workflow for item response models.</p>
+<div class="section level3">
+<h3 id="convergence">Convergence<a class="anchor" aria-label="anchor" href="#convergence"></a>
+</h3>
+<p>The table shows the five item thresholds with the lowest effective
+sample size, and the standard deviation (SD) of the person
+locations.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"^b_Intercept"</span>, <span class="fu"><a href="https://mc-stan.org/posterior/reference/variables.html" class="external-link">variables</a></span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>          <span class="st">"sd_id__Intercept"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">estimates</span> <span class="op">&lt;-</span> <span class="fu">posterior</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_summary.html" class="external-link">summarise_draws</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_df.html" class="external-link">as_draws_df</a></span><span class="op">(</span><span class="va">fit_pcm</span>, variable <span class="op">=</span> <span class="va">pars</span><span class="op">)</span>,</span>
+<span>  <span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"mcse_mean"</span>, <span class="st">"rhat"</span>, <span class="st">"ess_bulk"</span>, <span class="st">"ess_tail"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">estimates</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">variable</span> <span class="op">!=</span> <span class="st">"sd_id__Intercept"</span>, <span class="va">ess_bulk</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="27%">
+<col width="10%">
+<col width="9%">
+<col width="15%">
+<col width="9%">
+<col width="13%">
+<col width="13%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">variable</th>
+<th align="right">mean</th>
+<th align="right">sd</th>
+<th align="right">mcse_mean</th>
+<th align="right">rhat</th>
+<th align="right">ess_bulk</th>
+<th align="right">ess_tail</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">sd_id__Intercept</td>
+<td align="right">1.315</td>
+<td align="right">0.054</td>
+<td align="right">0.002</td>
+<td align="right">1.000</td>
+<td align="right">1054.510</td>
+<td align="right">1970.254</td>
+</tr>
+<tr class="even">
+<td align="left">b_Intercept[q3,3]</td>
+<td align="right">-0.222</td>
+<td align="right">0.124</td>
+<td align="right">0.004</td>
+<td align="right">1.002</td>
+<td align="right">1146.514</td>
+<td align="right">1924.168</td>
+</tr>
+<tr class="odd">
+<td align="left">b_Intercept[q1,2]</td>
+<td align="right">0.181</td>
+<td align="right">0.129</td>
+<td align="right">0.004</td>
+<td align="right">1.002</td>
+<td align="right">1177.535</td>
+<td align="right">2615.504</td>
+</tr>
+<tr class="even">
+<td align="left">b_Intercept[q8,1]</td>
+<td align="right">0.462</td>
+<td align="right">0.123</td>
+<td align="right">0.004</td>
+<td align="right">1.002</td>
+<td align="right">1205.962</td>
+<td align="right">1760.605</td>
+</tr>
+<tr class="odd">
+<td align="left">b_Intercept[q9,1]</td>
+<td align="right">0.302</td>
+<td align="right">0.123</td>
+<td align="right">0.004</td>
+<td align="right">1.001</td>
+<td align="right">1222.544</td>
+<td align="right">2747.571</td>
+</tr>
+<tr class="even">
+<td align="left">b_Intercept[q7,3]</td>
+<td align="right">0.094</td>
+<td align="right">0.125</td>
+<td align="right">0.004</td>
+<td align="right">1.001</td>
+<td align="right">1262.031</td>
+<td align="right">2814.136</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="co"># Largest Rhat of all parameters, including the person locations</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/rhat.html" class="external-link">rhat</a></span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1.005907</span></span>
+<span></span>
+<span><span class="co"># Number of divergent transitions</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="https://mc-stan.org/bayesplot/reference/bayesplot-extractors.html" class="external-link">nuts_params</a></span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span>, <span class="va">Parameter</span> <span class="op">==</span> <span class="st">"divergent__"</span><span class="op">)</span><span class="op">$</span><span class="va">Value</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+<ul>
+<li>
+<code>rhat</code> compares the chains with each other, and is close
+to 1 when they agree <span class="citation">(<a href="#ref-vehtari_rank_2021">Vehtari et al. 2021</a>)</span>.</li>
+<li>
+<code>ess_bulk</code> and <code>ess_tail</code> are the effective
+numbers of independent draws for the center and the tails of the
+posterior distribution.</li>
+<li>
+<code>mcse_mean</code> is the Monte Carlo standard error of the
+posterior mean, in logits. It should be small compared with
+<code>sd</code>, the posterior standard deviation. More iterations
+reduce it.</li>
+<li>Divergent transitions mean that the sampler had problems with parts
+of the posterior distribution, and the estimates may then be
+biased.</li>
+</ul>
+<p>Here all Rhat values are close to 1, there are no divergent
+transitions, and the Monte Carlo errors are below 0.004 logits, much
+smaller than the posterior standard deviations. <code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm()</a></code> gives
+a warning when it finds problems of this kind.
+<code>plot(fit_pcm)</code> shows the chains.</p>
+</div>
+<div class="section level3">
+<h3 id="prior-sensitivity">Prior sensitivity<a class="anchor" aria-label="anchor" href="#prior-sensitivity"></a>
+</h3>
+<p>The next question is whether the priors affect the estimates. The
+<code>priorsense</code> package <span class="citation">(<a href="#ref-kallioinen_priorsense_2026">Kallioinen et al.
+2026</a>)</span> answers it without refitting the model. It makes the
+prior slightly stronger or weaker and calculates how the posterior
+distribution changes, by reweighting the existing draws <span class="citation">(<a href="#ref-kallioinen_detecting_2024">Kallioinen et
+al. 2024</a>)</span>. The same is done for the likelihood. Install it
+with <code>install.packages("priorsense")</code>.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sensitivity</span> <span class="op">&lt;-</span> <span class="fu">priorsense</span><span class="fu">::</span><span class="fu">powerscale_sensitivity</span><span class="op">(</span><span class="va">fit_pcm</span>, variable <span class="op">=</span> <span class="va">pars</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">sensitivity</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">prior</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">variable</th>
+<th align="right">prior</th>
+<th align="right">likelihood</th>
+<th align="left">diagnosis</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">b_Intercept[q4,1]</td>
+<td align="right">0.018</td>
+<td align="right">0.355</td>
+<td align="left">-</td>
+</tr>
+<tr class="even">
+<td align="left">b_Intercept[q1,1]</td>
+<td align="right">0.014</td>
+<td align="right">0.316</td>
+<td align="left">-</td>
+</tr>
+<tr class="odd">
+<td align="left">b_Intercept[q2,1]</td>
+<td align="right">0.013</td>
+<td align="right">0.328</td>
+<td align="left">-</td>
+</tr>
+<tr class="even">
+<td align="left">sd_id__Intercept</td>
+<td align="right">0.012</td>
+<td align="right">0.885</td>
+<td align="left">-</td>
+</tr>
+<tr class="odd">
+<td align="left">b_Intercept[q6,1]</td>
+<td align="right">0.011</td>
+<td align="right">0.330</td>
+<td align="left">-</td>
+</tr>
+<tr class="even">
+<td align="left">b_Intercept[q7,1]</td>
+<td align="right">0.011</td>
+<td align="right">0.338</td>
+<td align="left">-</td>
+</tr>
+</tbody>
+</table>
+<p>The table shows the six parameters that are most sensitive to the
+prior. A high value for <code>prior</code> means that the estimate
+depends on the prior. If <code>likelihood</code> is high as well, the
+prior and the data may disagree. If <code>prior</code> is high and
+<code>likelihood</code> is low, the data say little about the parameter,
+which can happen when few respondents use a category.
+<code>diagnosis</code> flags values above 0.05, which the authors
+describe as a guide and not a strict limit.</p>
+<p>It is easier to judge the size of the effect in logits. Here the
+prior is made half as strong and twice as strong. For a normal prior
+this is the same as changing its standard deviation, from 3 to about 4.2
+and 2.1.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">scaled_mean</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">alpha</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">scaled</span> <span class="op">&lt;-</span> <span class="fu">priorsense</span><span class="fu">::</span><span class="fu">powerscale</span><span class="op">(</span><span class="va">fit_pcm</span>, component <span class="op">=</span> <span class="st">"prior"</span>,</span>
+<span>                                   alpha <span class="op">=</span> <span class="va">alpha</span>, variable <span class="op">=</span> <span class="va">pars</span><span class="op">)</span></span>
+<span>  <span class="fu">posterior</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_summary.html" class="external-link">summarise_draws</a></span><span class="op">(</span><span class="va">scaled</span>, <span class="st">"mean"</span><span class="op">)</span><span class="op">$</span><span class="va">mean</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">estimates</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">variable</span>, <span class="va">mean</span>, <span class="va">sd</span>,</span>
+<span>            change_weaker   <span class="op">=</span> <span class="fu">scaled_mean</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span> <span class="op">-</span> <span class="va">mean</span>,</span>
+<span>            change_stronger <span class="op">=</span> <span class="fu">scaled_mean</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">-</span> <span class="va">mean</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">change_stronger</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">6</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">variable</th>
+<th align="right">mean</th>
+<th align="right">sd</th>
+<th align="right">change_weaker</th>
+<th align="right">change_stronger</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">b_Intercept[q4,1]</td>
+<td align="right">-2.902</td>
+<td align="right">0.250</td>
+<td align="right">-0.014</td>
+<td align="right">0.028</td>
+</tr>
+<tr class="even">
+<td align="left">b_Intercept[q1,1]</td>
+<td align="right">-2.392</td>
+<td align="right">0.174</td>
+<td align="right">-0.008</td>
+<td align="right">0.015</td>
+</tr>
+<tr class="odd">
+<td align="left">b_Intercept[q2,1]</td>
+<td align="right">-2.224</td>
+<td align="right">0.175</td>
+<td align="right">-0.007</td>
+<td align="right">0.014</td>
+</tr>
+<tr class="even">
+<td align="left">b_Intercept[q3,1]</td>
+<td align="right">-1.892</td>
+<td align="right">0.175</td>
+<td align="right">-0.007</td>
+<td align="right">0.013</td>
+</tr>
+<tr class="odd">
+<td align="left">b_Intercept[q7,1]</td>
+<td align="right">-1.717</td>
+<td align="right">0.167</td>
+<td align="right">-0.006</td>
+<td align="right">0.013</td>
+</tr>
+<tr class="even">
+<td align="left">b_Intercept[q6,1]</td>
+<td align="right">-1.712</td>
+<td align="right">0.166</td>
+<td align="right">-0.006</td>
+<td align="right">0.012</td>
+</tr>
+</tbody>
+</table>
+<p>No parameter is flagged, and the largest change is 0.03 logits, for
+the first threshold of <code>q4</code>. That is small compared with its
+posterior standard deviation of 0.25. This threshold is the one furthest
+from 0, where the prior is centered, and few respondents chose the
+lowest category. The priors have little influence on these results.</p>
+<p>Three things to know when using this check:</p>
+<ul>
+<li>Only the priors set in <code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm()</a></code> are changed. The normal
+distribution of person locations is part of the model and is not
+changed, so the check does not show how much the EAP person locations
+are shrunk towards the mean.</li>
+<li>The prior becomes wider or narrower but keeps its center. To see the
+effect of a prior with another center or shape, refit the model with
+that prior.</li>
+<li>The check should not be used to adjust the priors until nothing is
+flagged. A prior that is based on earlier knowledge is meant to affect
+the results.</li>
+</ul>
+<p>With small samples or rarely used response categories the priors
+matter more. Report the priors and the result of this check together
+with the estimates.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="unidimensionality">1. Unidimensionality<a class="anchor" aria-label="anchor" href="#unidimensionality"></a>
@@ -326,7 +653,7 @@ data replicated from the model, also conditional on the total score.</p>
 <p>The <code>ndraws_use</code> argument limits the number of posterior
 draws used, which makes exploration faster. For final results, use all
 draws (<code>ndraws_use = NULL</code>, the default).</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infit_statistic.html">infit_statistic</a></span><span class="op">(</span><span class="va">fit_pcm</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">infit_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/infit_post.html">infit_post</a></span><span class="op">(</span><span class="va">fit_stats</span><span class="op">)</span></span>
@@ -357,23 +684,24 @@ which can come with local dependence. <code>infit_ppp</code> is the
 proportion of posterior draws where the observed infit exceeds the
 replicated one. Values near 0.5 indicate good fit, values near 1
 underfit, and values near 0 overfit.</p>
-<p>The ppp is conservative, because the item parameters are estimated
-from the same data. In simulations under a fitting model it rarely came
-close to 0 or 1, so misfit can go undetected. We therefore also use the
-item-restscore association below, whose ppp was close to uniform in the
-same simulations. The ppp is not a measure of the size of misfit.</p>
+<p>The ppp flags misfit less often than its nominal level, because the
+item parameters are estimated from the same data. In simulations under a
+fitting model it rarely came close to 0 or 1, so misfit can go
+undetected. We therefore also use the item-restscore association below,
+whose ppp was close to uniform in the same simulations (<a href="https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html" class="external-link">simulation
+study</a>). The ppp is not a measure of the size of misfit.</p>
 <p>Three items underfit: <code>q9</code> (thoughts of self-harm, infit
 about 1.33), <code>q8</code> (moving slowly or restless, 1.27) and
 <code>q3</code> (sleep, 1.24), all with <code>infit_ppp</code> near 1.
 Two overfit: <code>q2</code> (feeling down, 0.78) and <code>q4</code>
-(feeling tired, 0.83). Given how conservative the ppp is, values this
-close to 0 or 1 are clear signals, but they should not be read item by
-item. Infit is relative to the other items. An item in a strongly
-dependent pair usually overfits, and that makes the remaining items look
-more underfit than they would otherwise. <code>q2</code> is part of the
-strongest dependent pair (see local dependence below), so fit should be
-checked again after the dependence is dealt with, for example by
-removing one item of the pair.</p>
+(feeling tired, 0.83). Since the ppp flags misfit less often than its
+nominal level, values this close to 0 or 1 are clear signals, but they
+should not be read item by item. Infit is relative to the other items.
+An item in a strongly dependent pair usually overfits, and that makes
+the remaining items look more underfit than they would otherwise.
+<code>q2</code> is part of the strongest dependent pair (see local
+dependence below), so fit should be checked again after the dependence
+is dealt with, for example by removing one item of the pair.</p>
 </div>
 <div class="section level3">
 <h3 id="item-restscore-association">Item-restscore association<a class="anchor" aria-label="anchor" href="#item-restscore-association"></a>
@@ -390,7 +718,7 @@ conditional on each person’s total score. Values near 1 mean a stronger
 association than expected, and near 0 a weaker one. <code>p_adj</code>
 is two-sided and adjusted for the number of items, so small values flag
 a departure in either direction.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rest_stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/item_restscore_statistic.html">item_restscore_statistic</a></span><span class="op">(</span><span class="va">fit_pcm</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">rest_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/item_restscore_post.html">item_restscore_post</a></span><span class="op">(</span><span class="va">rest_stats</span><span class="op">)</span></span>
@@ -436,7 +764,7 @@ are equal-width groups (<code>"width"</code>), one group per total score
 with <code>score_breaks</code>). Tied total scores can give fewer
 quantile groups than requested, and the caption states the grouping that
 was used.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_icc.html">plot_icc</a></span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/pcm-icc-1.png" alt="**Figure 4.** *Conditional item characteristic curves*" width="100%"><p class="caption">
@@ -457,7 +785,7 @@ than the curve.</p>
 of the person-item residuals and plots the loadings on the first
 residual contrast against the item locations, with the uncertainty of
 both.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pca</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_residual_pca.html">plot_residual_pca</a></span><span class="op">(</span><span class="va">fit_pcm</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span><span class="va">pca</span><span class="op">$</span><span class="va">eigenvalue</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 6</span></span>
@@ -502,7 +830,7 @@ about <span class="math inline">-1/(k-1)</span>, here <span class="math inline">
 read. <code>q3_ppp</code> near 1 flags a pair, and <code>q3_p_adj</code>
 adjusts for the 36 pairs, with small values flagging a pair. The dashed
 line in the plot is the mean replicated Q3.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q3_stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/q3_statistic.html">q3_statistic</a></span><span class="op">(</span><span class="va">fit_pcm</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">q3_results</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/q3_post.html">q3_post</a></span><span class="op">(</span><span class="va">q3_stats</span><span class="op">)</span></span>
@@ -564,7 +892,7 @@ category across the latent variable, with the uncertainty as a shaded
 band. Where two adjacent curves cross is the threshold between them. A
 category whose curve is never the highest is never the most likely
 response at any location.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_ipf.html">plot_ipf</a></span><span class="op">(</span><span class="va">fit_pcm</span>, theta_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
 <img src="figures/pcm-ipf-1.png" alt="**Figure 7.** *Item category probability functions*" width="100%"><p class="caption">
@@ -573,7 +901,7 @@ response at any location.</p>
 </div>
 <p><code><a href="../reference/item_parameters.html">item_parameters()</a></code> reports the thresholds, and whether
 they are in order:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ipar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/item_parameters.html">item_parameters</a></span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">ipar</span><span class="op">$</span><span class="va">locations_wide</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -650,7 +978,7 @@ they are in order:</p>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ipar</span><span class="op">$</span><span class="va">threshold_order</span></span>
 <span><span class="co">#&gt; # A tibble: 9 × 4</span></span>
 <span><span class="co">#&gt;   item  n_thresholds ordered prob_disordered</span></span>
@@ -669,19 +997,81 @@ where the posterior probability that they are disordered is 0.88.
 Thresholds 2 and 3 of <code>q9</code> are disordered, so “More than half
 the days” is never the most likely response to that item. Together with
 <code>q8</code>, it is the item fewest people endorse at all.</p>
+<div class="section level3">
+<h3 id="calibration-of-the-response-categories">Calibration of the response categories<a class="anchor" aria-label="anchor" href="#calibration-of-the-response-categories"></a>
+</h3>
+<p>Threshold order describes the estimates, not the responses.
+<code><a href="../reference/plot_calibration.html">plot_calibration()</a></code> checks the predicted probabilities of
+the events “response in category k or higher”, one panel per item and
+event <span class="citation">(<a href="#ref-sailynoja_recommendations_2025">Säilynoja et al.
+2025</a>)</span>. The observed 0/1 events are smoothed against the
+predicted probabilities with isotonic regression (PAV), which gives the
+conditional event probability. A calibrated item gives a curve close to
+the diagonal. The grey band shows where the curves of data simulated
+from the model fall. The bars at the bottom of each panel show how the
+predicted probabilities are distributed. Where they are low or missing,
+the curve rests on few responses.</p>
+<p>By default the predictions are leave-one-out (LOO) predictions.
+In-sample predictions use each response in the estimate of its own
+person’s location, and in simulations they made correct models look
+miscalibrated (curves steeper than the diagonal), while an item with low
+discrimination looked best. With LOO the curves of correct models were
+close to the diagonal. See <code><a href="../reference/plot_calibration.html">?plot_calibration</a></code> for the
+numbers, and the <a href="https://pgmj.github.io/rasch_book/chapters/bayes-pav-calibration.html" class="external-link">simulation
+study</a>.</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_calibration.html">plot_calibration</a></span><span class="op">(</span><span class="va">fit_pcm</span>, ndraws_use <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<span><span class="co">#&gt; 32 of 5400 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/pcm-calibration-1.png" alt="**Figure 8.** *PAV-adjusted calibration of the response category events, LOO predictions*" width="100%"><p class="caption">
+<strong>Figure 8.</strong> <em>PAV-adjusted calibration of the response
+category events, LOO predictions</em>
+</p>
+</div>
+<p>A curve flatter than the diagonal means that the model’s predictions
+are too extreme for that event, as for an item that discriminates less
+than the model assumes. A curve steeper than the diagonal means the
+opposite. The curves of <code>q8</code> and <code>q9</code> are below
+the diagonal at high predictions for the two upper events, so persons
+with high locations use the top categories of these items less often
+than predicted. <code>q3</code> is above the diagonal at low predictions
+for the lowest event. These three items are the ones that underfit by
+infit. The curves of <code>q2</code> and <code>q4</code> are steeper
+than the diagonal for the lowest event, which agrees with their overfit.
+As with infit, misfit is relative: items that discriminate less make the
+others look steeper. An item can depart because of its categories or
+because it discriminates less than the others, so read this plot
+together with item fit.</p>
+<p><code>by = "pooled"</code> gives one panel per event with all items
+together, and <code>output = "data"</code> returns the curves, the band
+and the share of responses outside it. The band is pointwise, so some
+points of a correct model fall outside it. Read the shape of the curve
+rather than single points.</p>
+<p>The message about Pareto k concerns the LOO predictions. With 500
+draws, fewer than 1% of the responses have k above the cutoff. About
+half of them are responses to <code>q8</code> and <code>q9</code>, at
+most 2% of either item’s responses. Leaving them out changes those two
+curves by about 0.01 on average.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="invariance-differential-item-functioning">4. Invariance: differential item functioning<a class="anchor" aria-label="anchor" href="#invariance-differential-item-functioning"></a>
 </h2>
+<div class="section level3">
+<h3 id="dif-by-gender">DIF by gender<a class="anchor" aria-label="anchor" href="#dif-by-gender"></a>
+</h3>
 <p><code><a href="../reference/dif_statistic.html">dif_statistic()</a></code> refits the model with item-specific
 differences between two groups, here women and men, and summarises the
 posterior of each item’s DIF. A difference in the latent means of the
-groups (impact) is estimated separately. DIF is defined relative to the
-average item, so it sums to about zero across items, and positive DIF
-means the item is easier for the second group (here <code>"Male"</code>)
-at the same latent level. The 31 respondents without gender are left
-out.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+groups (impact) is estimated separately. DIF and impact can only be
+separated relative to an anchor. By default this is the single item
+chosen with the Gini criterion <span class="citation">(<a href="#ref-strobl_anchor_2021">Strobl et al. 2021</a>)</span>, the point
+where most items’ DIF overlaps, so DIF is relative to that item.
+Positive DIF means that the second group (here <code>"Male"</code>)
+gives higher responses to the item than the first group at the same
+level of depression, that is, reports the symptom more often or as more
+frequent. The 31 respondents without gender are left out.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">df_dif</span> <span class="op">&lt;-</span> <span class="va">df_pcm</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">gender</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">dif</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dif_statistic.html">dif_statistic</a></span><span class="op">(</span><span class="va">fit_pcm</span>, group_var <span class="op">=</span> <span class="va">gender</span>, data <span class="op">=</span> <span class="va">df_dif</span>, rope <span class="op">=</span> <span class="fl">0</span>,</span>
@@ -689,33 +1079,87 @@ out.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">dif</span>, <span class="st">"fits/dif_gender_phq9.rds"</span><span class="op">)</span></span></code></pre></div>
 <p>The DIF model takes a few minutes to fit, so as for the main model,
 the saved result is loaded here.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dif</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"fits/dif_gender_phq9.rds"</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dif</span><span class="op">$</span><span class="va">impact</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
 <span><span class="co">#&gt;   estimate    sd  lower upper</span></span>
 <span><span class="co">#&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1   0.0816 0.174 -0.260 0.418</span></span>
+<span><span class="co">#&gt; 1  -0.0505 0.176 -0.401 0.283</span></span>
 <span><span class="va">dif</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="co">#&gt; # A tibble: 9 × 8</span></span>
-<span><span class="co">#&gt;   item  dif_estimate dif_sd dif_lower dif_upper    pd rope_percentage flag      </span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;        &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt; &lt;dbl&gt;           &lt;dbl&gt; &lt;chr&gt;     </span></span>
-<span><span class="co">#&gt; 1 q1          0.142   0.152   -0.144    0.453   0.835              NA Inconclus…</span></span>
-<span><span class="co">#&gt; 2 q2          0.312   0.161    0.0204   0.664   0.982              NA DIF likely</span></span>
-<span><span class="co">#&gt; 3 q3          0.0297  0.150   -0.262    0.328   0.567              NA Inconclus…</span></span>
-<span><span class="co">#&gt; 4 q4         -0.210   0.156   -0.533    0.0792  0.926              NA Inconclus…</span></span>
-<span><span class="co">#&gt; 5 q5         -0.280   0.157   -0.603    0.00590 0.971              NA Inconclus…</span></span>
-<span><span class="co">#&gt; 6 q6         -0.104   0.147   -0.385    0.183   0.776              NA Inconclus…</span></span>
-<span><span class="co">#&gt; 7 q7         -0.103   0.150   -0.407    0.185   0.762              NA Inconclus…</span></span>
-<span><span class="co">#&gt; 8 q8         -0.0456  0.154   -0.349    0.259   0.625              NA Inconclus…</span></span>
-<span><span class="co">#&gt; 9 q9          0.265   0.157   -0.0219   0.589   0.965              NA Inconclus…</span></span>
+<span><span class="co">#&gt; # A tibble: 9 × 9</span></span>
+<span><span class="co">#&gt;   item  dif_estimate dif_sd dif_lower dif_upper     pd rope_percentage flag     </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;        &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;  &lt;dbl&gt;           &lt;dbl&gt; &lt;chr&gt;    </span></span>
+<span><span class="co">#&gt; 1 q1         0.318    0.188   -0.0541     0.682  0.955              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 2 q2         0.534    0.183    0.189      0.903  0.998              NA DIF like…</span></span>
+<span><span class="co">#&gt; 3 q3         0.174    0.181   -0.191      0.537  0.836              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 4 q4        -0.139    0.192   -0.508      0.242  0.767              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 5 q5        -0.219    0.179   -0.580      0.131  0.886              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 6 q6         0        0        0          0     NA                  NA Anchor   </span></span>
+<span><span class="co">#&gt; 7 q7         0.00919  0.183   -0.350      0.385  0.511              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 8 q8         0.0802   0.189   -0.293      0.446  0.664              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 9 q9         0.470    0.183    0.107      0.835  0.995              NA DIF like…</span></span>
+<span><span class="co">#&gt; # ℹ 1 more variable: anchor &lt;lgl&gt;</span></span>
 <span><span class="va">dif</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/pcm-dif-1.png" alt="**Figure 8.** *DIF by gender*" width="100%"><p class="caption">
-<strong>Figure 8.</strong> <em>DIF by gender</em>
+<img src="figures/pcm-dif-1.png" alt="**Figure 9.** *DIF by gender*" width="100%"><p class="caption">
+<strong>Figure 9.</strong> <em>DIF by gender</em>
 </p>
 </div>
+<p>The anchor criterion shows which items the groups could be aligned
+at. Each peak is an item, and the highest is the anchor. Several peaks
+of similar height would mean that different sets of items agree with
+each other.</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dif</span><span class="op">$</span><span class="va">anchor_criterion</span></span>
+<span><span class="co">#&gt; # A tibble: 9 × 4</span></span>
+<span><span class="co">#&gt;   item      dif  gini gini_pick_percentage</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;   &lt;dbl&gt; &lt;dbl&gt;                &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 q1     0.182  0.329                 9.57</span></span>
+<span><span class="co">#&gt; 2 q2     0.397  0.351                 4.78</span></span>
+<span><span class="co">#&gt; 3 q3     0.0378 0.325                10.4 </span></span>
+<span><span class="co">#&gt; 4 q4    -0.275  0.428                12.2 </span></span>
+<span><span class="co">#&gt; 5 q5    -0.356  0.392                 9.15</span></span>
+<span><span class="co">#&gt; 6 q6    -0.136  0.466                17.0 </span></span>
+<span><span class="co">#&gt; 7 q7    -0.127  0.465                16.6 </span></span>
+<span><span class="co">#&gt; 8 q8    -0.0563 0.404                14.0 </span></span>
+<span><span class="co">#&gt; 9 q9     0.334  0.369                 6.18</span></span>
+<span><span class="va">dif</span><span class="op">$</span><span class="va">anchor_plot</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/pcm-dif-anchor-1.png" alt="**Figure 10.** *Gini anchor criterion*" width="100%"><p class="caption">
+<strong>Figure 10.</strong> <em>Gini anchor criterion</em>
+</p>
+</div>
+<p>Here the criterion is highest at <code>q6</code> and almost as high
+at <code>q7</code> (0.466 and 0.465), and the two items have almost the
+same DIF relative to the mean of all items (-0.14 and -0.13). No item
+has the highest criterion in more than 17% of the posterior draws, so
+the anchor point is not sharply determined. <code><a href="../reference/dif_reanchor.html">dif_reanchor()</a></code>
+applies another anchor to the same posterior draws without refitting the
+model. How the choice of anchor affects the results is described in a <a href="https://pgmj.github.io/rasch_book/chapters/bayes-dif.html" class="external-link">simulation
+study</a>. Here both items are used:</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dif_q67</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dif_reanchor.html">dif_reanchor</a></span><span class="op">(</span><span class="va">dif</span>, anchor_items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"q6"</span>, <span class="st">"q7"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">dif_q67</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="co">#&gt; # A tibble: 9 × 9</span></span>
+<span><span class="co">#&gt;   item  dif_estimate dif_sd dif_lower dif_upper    pd rope_percentage flag      </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;        &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt; &lt;dbl&gt;           &lt;dbl&gt; &lt;chr&gt;     </span></span>
+<span><span class="co">#&gt; 1 q1         0.313   0.164    -0.0106    0.637  0.972              NA Inconclus…</span></span>
+<span><span class="co">#&gt; 2 q2         0.529   0.159     0.225     0.851  1.000              NA DIF likely</span></span>
+<span><span class="co">#&gt; 3 q3         0.170   0.157    -0.148     0.472  0.864              NA Inconclus…</span></span>
+<span><span class="co">#&gt; 4 q4        -0.143   0.170    -0.478     0.196  0.805              NA Inconclus…</span></span>
+<span><span class="co">#&gt; 5 q5        -0.224   0.156    -0.531     0.0792 0.921              NA Inconclus…</span></span>
+<span><span class="co">#&gt; 6 q6        -0.00459 0.0914   -0.192     0.175  0.511              NA Inconclus…</span></span>
+<span><span class="co">#&gt; 7 q7         0.00459 0.0914   -0.175     0.192  0.511              NA Inconclus…</span></span>
+<span><span class="co">#&gt; 8 q8         0.0756  0.163    -0.240     0.393  0.683              NA Inconclus…</span></span>
+<span><span class="co">#&gt; 9 q9         0.466   0.159     0.158     0.776  0.998              NA DIF likely</span></span>
+<span><span class="co">#&gt; # ℹ 1 more variable: anchor &lt;lgl&gt;</span></span>
+<span><span class="va">dif_q67</span><span class="op">$</span><span class="va">impact</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
+<span><span class="co">#&gt;   estimate    sd  lower upper</span></span>
+<span><span class="co">#&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1  -0.0459 0.152 -0.351 0.250</span></span></code></pre></div>
 <p><code>rope = 0</code> reports the posteriors without a region of
 practical equivalence. Whether a DIF of a given size matters depends on
 how the scores are used, for example through its effect on person
@@ -723,26 +1167,166 @@ locations, so there is no general cut-off.</p>
 <p>The conditional item characteristic curves can be split by group,
 with the partial gamma for each item, which measures the association
 between item response and group within total-score strata:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_icc.html">plot_icc</a></span><span class="op">(</span><span class="va">fit_pcm</span>, dif_var <span class="op">=</span> <span class="va">gender</span>, dif_data <span class="op">=</span> <span class="va">df_pcm</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/pcm-dif-icc-1.png" alt="**Figure 9.** *Conditional ICCs by gender*" width="100%"><p class="caption">
-<strong>Figure 9.</strong> <em>Conditional ICCs by gender</em>
+<img src="figures/pcm-dif-icc-1.png" alt="**Figure 11.** *Conditional ICCs by gender*" width="100%"><p class="caption">
+<strong>Figure 11.</strong> <em>Conditional ICCs by gender</em>
 </p>
 </div>
 <p>The difference in latent means between men and women (impact) is
-small and uncertain, about 0.08 logits with an interval from -0.26 to
-0.42. The largest DIF is for <code>q2</code> (feeling down), about 0.3
-logits easier for men: at the same overall level of depression, men
-report feeling down more often than women. <code>q5</code> (appetite) is
-harder for men by about the same amount, and <code>q9</code> easier by a
-little less. For these three items the probability of direction is about
-0.97, so the sign is fairly certain, while the size is not: the
-intervals are about 0.6 logits wide. The partial gamma in the curves
-points the same way (0.41 for <code>q2</code>, -0.29 for
-<code>q5</code>). Whether differences of this size matter can be judged
-by their effect on the person locations, for example by comparing the
-persons’ locations with and without the items.</p>
+small and uncertain, about -0.05 logits with an interval from -0.40 to
+0.28. Relative to the anchor, men report <code>q2</code> (feeling down)
+more often than women with the same level of depression, a difference of
+about 0.53 logits. The same holds for <code>q9</code> (thoughts of being
+better off dead or of self-harm), by about 0.47 logits. For both items
+the interval excludes zero and the probability of direction is above
+0.99, so the sign is clear, while the size is not: the intervals are
+about 0.7 logits wide. Men also tend to report <code>q1</code> (little
+interest) more often and <code>q5</code> (appetite) less often than
+women with the same level of depression, by about 0.3 and 0.2 logits,
+but with intervals that include zero. With <code>q6</code> and
+<code>q7</code> together as anchor, the estimates move by less than 0.01
+logits and the intervals get somewhat narrower, so the conclusions do
+not depend on which of the two is the anchor. The partial gamma in the
+curves points the same way for <code>q2</code> (0.41) and
+<code>q5</code> (-0.29). Whether differences of this size matter can be
+judged by their effect on the person locations, for example by comparing
+the persons’ locations with and without the items.</p>
+</div>
+<div class="section level3">
+<h3 id="dif-by-age">DIF by age<a class="anchor" aria-label="anchor" href="#dif-by-age"></a>
+</h3>
+<p>For a numeric variable such as age, <code>covariate_var</code>
+replaces <code>group_var</code>, and age does not have to be cut into
+groups. DIF and impact are assumed to change linearly with age. Both are
+reported as the difference in logits between persons at two ages, set
+with <code>covariate_values</code>. Here these are 25 and 55 years,
+which are close to the default, the 10th and 90th percentiles (21 and 54
+years). Values further apart give larger estimates from the same data,
+so choose them for their meaning and before seeing the results. Positive
+DIF means that persons aged 55 give higher responses to the item than
+persons aged 25 at the same level of depression.</p>
+<p><code>df_pcm</code> does not include age, so the data are prepared
+again with it. All respondents have a value for age.</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">df_age</span> <span class="op">&lt;-</span> <span class="va">phq9</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html" class="external-link">rownames_to_column</a></span><span class="op">(</span><span class="st">"id"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">age</span>, <span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"q"</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"q"</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"item"</span>,</span>
+<span>               values_to <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>response <span class="op">=</span> <span class="va">response</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dif_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dif_statistic.html">dif_statistic</a></span><span class="op">(</span><span class="va">fit_pcm</span>, covariate_var <span class="op">=</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">df_age</span>,</span>
+<span>                         covariate_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">55</span><span class="op">)</span>, rope <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>                         cores <span class="op">=</span> <span class="fl">4</span>, refresh <span class="op">=</span> <span class="fl">0</span>, seed <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">dif_age</span>, <span class="st">"fits/dif_age_phq9.rds"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dif_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"fits/dif_age_phq9.rds"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dif_age</span><span class="op">$</span><span class="va">impact</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
+<span><span class="co">#&gt;   estimate    sd  lower upper</span></span>
+<span><span class="co">#&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1   -0.102 0.182 -0.452 0.252</span></span>
+<span><span class="va">dif_age</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="co">#&gt; # A tibble: 9 × 9</span></span>
+<span><span class="co">#&gt;   item  dif_estimate dif_sd dif_lower dif_upper     pd rope_percentage flag     </span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;        &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;  &lt;dbl&gt;           &lt;dbl&gt; &lt;chr&gt;    </span></span>
+<span><span class="co">#&gt; 1 q1          0.0305  0.188    -0.340   0.401    0.565              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 2 q2         -0.189   0.176    -0.539   0.161    0.855              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 3 q3         -0.201   0.183    -0.560   0.156    0.864              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 4 q4         -0.368   0.187    -0.739  -0.00936  0.978              NA DIF like…</span></span>
+<span><span class="co">#&gt; 5 q5         -0.168   0.180    -0.513   0.177    0.822              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 6 q6         -0.461   0.185    -0.829  -0.0921   0.994              NA DIF like…</span></span>
+<span><span class="co">#&gt; 7 q7          0       0         0       0       NA                  NA Anchor   </span></span>
+<span><span class="co">#&gt; 8 q8         -0.0459  0.191    -0.415   0.319    0.591              NA Inconclu…</span></span>
+<span><span class="co">#&gt; 9 q9         -0.452   0.184    -0.817  -0.0998   0.994              NA DIF like…</span></span>
+<span><span class="co">#&gt; # ℹ 1 more variable: anchor &lt;lgl&gt;</span></span>
+<span><span class="va">dif_age</span><span class="op">$</span><span class="va">anchor_criterion</span></span>
+<span><span class="co">#&gt; # A tibble: 9 × 4</span></span>
+<span><span class="co">#&gt;   item       dif  gini gini_pick_percentage</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;    &lt;dbl&gt; &lt;dbl&gt;                &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 q1     0.237   0.418                11.0 </span></span>
+<span><span class="co">#&gt; 2 q2     0.0172  0.391                12.9 </span></span>
+<span><span class="co">#&gt; 3 q3     0.00470 0.372                13.0 </span></span>
+<span><span class="co">#&gt; 4 q4    -0.162   0.360                11.2 </span></span>
+<span><span class="co">#&gt; 5 q5     0.0384  0.399                13.2 </span></span>
+<span><span class="co">#&gt; 6 q6    -0.255   0.387                 6.9 </span></span>
+<span><span class="co">#&gt; 7 q7     0.206   0.439                11.2 </span></span>
+<span><span class="co">#&gt; 8 q8     0.160   0.431                12.4 </span></span>
+<span><span class="co">#&gt; 9 q9    -0.246   0.392                 8.35</span></span>
+<span><span class="va">dif_age</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/pcm-dif-age-1.png" alt="**Figure 12.** *DIF by age*" width="100%"><p class="caption">
+<strong>Figure 12.</strong> <em>DIF by age</em>
+</p>
+</div>
+<p>The output has the same parts as for gender, so
+<code>dif_age$anchor_plot</code> and <code><a href="../reference/dif_reanchor.html">dif_reanchor()</a></code> can be
+used in the same way.</p>
+<p>The difference in latent means between the two ages is small and
+uncertain, about -0.10 logits with an interval from -0.45 to 0.25.
+Relative to the anchor <code>q7</code>, persons aged 55 report
+<code>q6</code> and <code>q9</code> less often than persons aged 25 with
+the same level of depression, by about 0.46 and 0.45 logits, and
+<code>q4</code> by about 0.37 logits. The intervals of the three items
+exclude zero, but only just for <code>q4</code>. This is weak evidence
+of DIF, for two reasons:</p>
+<ul>
+<li>
+<strong>The number of items.</strong> The intervals are not adjusted
+for testing several items. In a simulation with 400 persons and 8 items,
+3 to 4% of the items without DIF had an interval that excluded zero (see
+<code><a href="../reference/dif_statistic.html">?dif_statistic</a></code>). When no item had DIF, this happened for at
+least one item in about one dataset of five (<a href="https://pgmj.github.io/rasch_book/chapters/bayes-dif.html" class="external-link">simulation
+study</a>).</li>
+<li>
+<strong>The anchor.</strong> No item has the highest Gini criterion
+in more than 14% of the posterior draws, so the anchor is uncertain. The
+DIF of <code>q7</code> is above the mean of all items, which makes the
+estimates of <code>q4</code>, <code>q6</code> and <code>q9</code> larger
+than they are relative to that mean (-0.16, -0.26 and -0.25, column
+<code>dif</code> in <code>anchor_criterion</code>).</li>
+</ul>
+<p>The result is a reason to look at <code>q6</code> and <code>q9</code>
+in other data, not to change the scale.</p>
+<p>DIF that rises and then falls with age can be missed, since the model
+is linear. <code><a href="../reference/plot_residual_covariate.html">plot_residual_covariate()</a></code> checks this. It shows
+the observed minus the expected item scores, smoothed over age. Applied
+to the DIF model, the curves should be close to 0. A remaining bend in
+an item’s curve means that a linear change with age does not describe
+its DIF well.</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_residual_covariate.html">plot_residual_covariate</a></span><span class="op">(</span><span class="va">dif_age</span><span class="op">$</span><span class="va">dif_model</span>, <span class="va">age</span>, data <span class="op">=</span> <span class="va">df_age</span><span class="op">)</span></span>
+<span><span class="co">#&gt; 14 of 5400 responses have Pareto k above 0.67, so their LOO predictions are unreliable.</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/pcm-dif-age-residuals-1.png" alt="**Figure 13.** *Item residuals by age, from the model with linear DIF by age*" width="100%"><p class="caption">
+<strong>Figure 13.</strong> <em>Item residuals by age, from the model
+with linear DIF by age</em>
+</p>
+</div>
+<p>The band covers one item at a time: without DIF, the whole curve of
+an item stays inside its band in about 95% of datasets. With nine items,
+some curve can therefore leave its band without DIF. In the same
+simulation, with no DIF in any item, this happened for at least one of
+the 8 items in about one dataset of three. When one item had DIF that
+rose and then fell, by 0.8 logits, the linear estimate found it in 2% of
+the datasets and the curve in 82% (see
+<code><a href="../reference/plot_residual_covariate.html">?plot_residual_covariate</a></code>). Read the shape and size of a
+departure, not only whether the band is crossed.</p>
+<p>Here the curve of <code>q3</code> leaves the band between about 19
+and 24 years, where the observed scores are higher than expected, and
+slightly around age 33, where they are lower. The curve rises again
+after that, so the DIF of <code>q3</code> may not be linear in age. The
+largest residual is about 0.2 score points, at age 18. The curve of
+<code>q9</code> is at the edge of its band in the early 50s, and the
+other curves stay inside. One or two curves outside can occur without
+DIF, so this is weak evidence, and a reason to look at <code>q3</code>
+in other data.</p>
+<p>The same plot for <code>fit_pcm</code>, the model without DIF, shows
+where along the age range an item departs from the Rasch model.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="targeting">Targeting<a class="anchor" aria-label="anchor" href="#targeting"></a>
@@ -756,11 +1340,11 @@ the threshold credible intervals below. A category that is never the
 most likely response, or disordered thresholds, are marked in red with
 the posterior probability of that. <code>panel = "thresholds"</code>
 gives a simpler threshold plot.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_targeting.html">plot_targeting</a></span><span class="op">(</span><span class="va">fit_pcm</span>, category_labels <span class="op">=</span> <span class="va">resp_labels</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/pcm-targeting-1.png" alt="**Figure 10.** *Person-item targeting*" width="100%"><p class="caption">
-<strong>Figure 10.</strong> <em>Person-item targeting</em>
+<img src="figures/pcm-targeting-1.png" alt="**Figure 14.** *Person-item targeting*" width="100%"><p class="caption">
+<strong>Figure 14.</strong> <em>Person-item targeting</em>
 </p>
 </div>
 <p>The person locations (mean 0.45, SD 1.23) overlap the thresholds
@@ -780,7 +1364,7 @@ based on relative measurement uncertainty <span class="citation">(RMU,
 It takes a matrix of person location draws, persons by draws, and
 returns the posterior mean with a 95% highest density continuous
 interval.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">person_draws</span> <span class="op">&lt;-</span> <span class="va">fit_pcm</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_df.html" class="external-link">as_draws_df</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
@@ -788,15 +1372,62 @@ interval.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/RMUreliability.html">RMUreliability</a></span><span class="op">(</span><span class="va">person_draws</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   rmu_estimate hdci_lowerbound hdci_upperbound .width .point .interval</span></span>
-<span><span class="co">#&gt; 1    0.8807332       0.8666336       0.8954398   0.95   mean      hdci</span></span></code></pre></div>
+<span><span class="co">#&gt; 1    0.8806776       0.8660591       0.8950511   0.95   mean      hdci</span></span></code></pre></div>
 <p>RMU ranges from 0 to 1, with higher values meaning more reliable
 person locations, and can be read like other reliability coefficients.
 Here it is 0.88, with an interval from 0.87 to 0.90.</p>
+<div class="section level3">
+<h3 id="precision-across-the-scale">Precision across the scale<a class="anchor" aria-label="anchor" href="#precision-across-the-scale"></a>
+</h3>
+<p>RMU is one value for the whole sample, but a scale does not measure
+equally well everywhere. <code><a href="../reference/plot_information.html">plot_information()</a></code> shows the test
+information at each location. Higher information means more precise
+measurement.</p>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_information.html">plot_information</a></span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span></span></code></pre></div>
+<div class="figure">
+<img src="figures/pcm-information-1.png" alt="**Figure 15.** *Test information across the latent scale*" width="100%"><p class="caption">
+<strong>Figure 15.</strong> <em>Test information across the latent
+scale</em>
+</p>
+</div>
+<p>The information is highest, about 6.3, close to 0 on the scale, where
+many of the respondents are located. It is lower towards both ends, for
+example 2.7 at -2 and 3.3 at 2, so respondents with few or with severe
+symptoms are measured with less precision. The band shows the
+uncertainty of the curve itself, which comes from the estimated item
+parameters, and is narrow here.</p>
+<p>The standard error of measurement (SEM) in logits is <span class="math inline">1 / \sqrt{\text{information}}</span>, which is about
+0.40 at 0, 0.61 at -2 and 0.55 at 2. <code>statistic = "sem"</code>
+shows it across the scale, and <code>statistic = "reliability"</code>
+shows the conditional reliability.</p>
+<p>Three things to keep in mind when reading these curves:</p>
+<ul>
+<li>
+<strong>Short scales.</strong> The SEM is an approximation that
+improves with the number of items. With few items, and for locations far
+from the item thresholds, it can be clearly wrong. Bayesian estimation
+does not change this. The credible band shows the uncertainty of the
+item parameters, not the error of the approximation.</li>
+<li>
+<strong>Reliability.</strong> Information is sometimes converted to
+one reliability coefficient as 1 - mean(SEM²) / variance of the person
+locations. With few items or a homogeneous sample, this coefficient can
+be negative <span class="citation">(<a href="#ref-milanzi_reliability_2015">Milanzi et al. 2015</a>)</span>.
+<code>statistic = "reliability"</code> uses another formula, which is
+always between 0 and 1. For one value for the sample, use
+<code><a href="../reference/RMUreliability.html">RMUreliability()</a></code>, which does not use the test
+information.</li>
+<li>
+<strong>Local dependence</strong>, as found above, makes the
+information look higher than it is.</li>
+</ul>
+</div>
 </div>
 <div class="section level2">
 <h2 id="item-and-person-parameters">Item and person parameters<a class="anchor" aria-label="anchor" href="#item-and-person-parameters"></a>
 </h2>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">ipar</span><span class="op">$</span><span class="va">summary</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr class="header">
@@ -1057,7 +1688,7 @@ Here it is 0.88, with an interval from 0.87 to 0.90.</p>
 <p><code><a href="../reference/person_parameters.html">person_parameters()</a></code> returns EAP and WLE estimates for
 each person. <code>score_table</code> maps each total score to a WLE,
 for persons who answered every item.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ppar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/person_parameters.html">person_parameters</a></span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">ppar</span><span class="op">$</span><span class="va">score_table</span>, digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -1296,12 +1927,12 @@ for persons who answered every item.</p>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">ppar</span><span class="op">$</span><span class="va">person_estimates</span><span class="op">$</span><span class="va">eap</span>, col <span class="op">=</span> <span class="st">"lightblue"</span>, main <span class="op">=</span> <span class="st">""</span>,</span>
 <span>     xlab <span class="op">=</span> <span class="st">"Person location (EAP)"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="figures/pcm-ppar-1.png" alt="**Figure 11.** *Distribution of person locations (EAP)*" width="100%"><p class="caption">
-<strong>Figure 11.</strong> <em>Distribution of person locations
+<img src="figures/pcm-ppar-1.png" alt="**Figure 16.** *Distribution of person locations (EAP)*" width="100%"><p class="caption">
+<strong>Figure 16.</strong> <em>Distribution of person locations
 (EAP)</em>
 </p>
 </div>
@@ -1314,7 +1945,7 @@ for persons who answered every item.</p>
 Bignardi, Giacomo, Rogier Kievit, and Paul-Christian Bürkner. 2026.
 <em>A General Method for Estimating Reliability Using
 <span>Bayesian</span> <span>Measurement</span>
-<span>Uncertainty</span></em>. OSF. <a href="https://osf.io/preprints/psyarxiv/h54k8" class="external-link">https://osf.io/preprints/psyarxiv/h54k8</a>.
+<span>Uncertainty</span></em>. OSF. <a href="https://www.psyarxiv.org/h54k8" class="external-link">https://www.psyarxiv.org/h54k8</a>.
 </div>
 <div id="ref-burkner_bayesian_2021" class="csl-entry">
 Bürkner, Paul-Christian. 2021. <span>“Bayesian Item Response Modeling in
@@ -1338,6 +1969,17 @@ Christensen, Karl Bang, Guido Makransky, and Mike Horton. 2017.
 Local Dependence in the Rasch Model Using Residual Correlations.”</span>
 <em>Applied Psychological Measurement</em> 41 (3): 178–94. <a href="https://doi.org/10.1177/0146621616677520" class="external-link">https://doi.org/10.1177/0146621616677520</a>.
 </div>
+<div id="ref-kallioinen_detecting_2024" class="csl-entry">
+Kallioinen, Noa, Topi Paananen, Paul-Christian Bürkner, and Aki Vehtari.
+2024. <span>“Detecting and Diagnosing Prior and Likelihood Sensitivity
+with Power-Scaling.”</span> <em>Statistics and Computing</em> 34: 57. <a href="https://doi.org/10.1007/s11222-023-10366-5" class="external-link">https://doi.org/10.1007/s11222-023-10366-5</a>.
+</div>
+<div id="ref-kallioinen_priorsense_2026" class="csl-entry">
+Kallioinen, Noa, Topi Paananen, Paul-Christian Bürkner, and Aki Vehtari.
+2026. <span>“Priorsense: Efficient Prior and Likelihood Sensitivity
+Checks for <span>Bayesian</span> Models in <span>R</span>.”</span>
+<em>Journal of Open Source Software</em> 11 (123). <a href="https://doi.org/10.21105/joss.11036" class="external-link">https://doi.org/10.21105/joss.11036</a>.
+</div>
 <div id="ref-kreiner_note_2011" class="csl-entry">
 Kreiner, Svend. 2011. <span>“A <span>Note</span> on
 <span>Item</span>–<span>Restscore</span> <span>Association</span> in
@@ -1356,10 +1998,42 @@ Levy, Roy, Robert J. Mislevy, and Sandip Sinharay. 2009.
 Item Response Theory.”</span> <em>Applied Psychological Measurement</em>
 33 (7): 519–37. <a href="https://doi.org/10.1177/0146621608329504" class="external-link">https://doi.org/10.1177/0146621608329504</a>.
 </div>
+<div id="ref-milanzi_reliability_2015" class="csl-entry">
+Milanzi, Elasma, Geert Molenberghs, Ariel Alonso, Geert Verbeke, and
+Paul De Boeck. 2015. <span>“Reliability Measures in Item Response
+Theory: <span>Manifest</span> Versus Latent Correlation
+Functions.”</span> <em>British Journal of Mathematical and Statistical
+Psychology</em> 68 (1): 43–64. <a href="https://doi.org/10.1111/bmsp.12033" class="external-link">https://doi.org/10.1111/bmsp.12033</a>.
+</div>
 <div id="ref-muller_item_2020" class="csl-entry">
 Müller, Marianne. 2020. <span>“Item Fit Statistics for
 <span>Rasch</span> Analysis: Can We Trust Them?”</span> <em>Journal of
 Statistical Distributions and Applications</em> 7 (1): 5. <a href="https://doi.org/10.1186/s40488-020-00108-7" class="external-link">https://doi.org/10.1186/s40488-020-00108-7</a>.
+</div>
+<div id="ref-sailynoja_recommendations_2025" class="csl-entry">
+Säilynoja, Teemu, Andrew R. Johnson, Osvaldo A. Martin, and Aki Vehtari.
+2025. <em>Recommendations for Visual Predictive Checks in
+<span>Bayesian</span> Workflow</em>. arXiv. <a href="https://doi.org/10.48550/arXiv.2503.01509" class="external-link">https://doi.org/10.48550/arXiv.2503.01509</a>.
+</div>
+<div id="ref-strobl_anchor_2021" class="csl-entry">
+Strobl, Carolin, Julia Kopf, Lucas Kohler, Timo von Oertzen, and Achim
+Zeileis. 2021. <span>“Anchor Point Selection: Scale Alignment Based on
+an Inequality Criterion.”</span> <em>Applied Psychological
+Measurement</em> 45 (3): 214–30. <a href="https://doi.org/10.1177/0146621621990743" class="external-link">https://doi.org/10.1177/0146621621990743</a>.
+</div>
+<div id="ref-vehtari_rank_2021" class="csl-entry">
+Vehtari, Aki, Andrew Gelman, Daniel Simpson, Bob Carpenter, and
+Paul-Christian Bürkner. 2021. <span>“Rank-Normalization, Folding, and
+Localization: An Improved <span><span class="math inline">\widehat{R}</span></span> for Assessing Convergence
+of <span>MCMC</span> (with Discussion).”</span> <em>Bayesian
+Analysis</em> 16 (2): 667–718. <a href="https://doi.org/10.1214/20-BA1221" class="external-link">https://doi.org/10.1214/20-BA1221</a>.
+</div>
+<div id="ref-winter_tutorial_2025" class="csl-entry">
+Winter, Sonja D., Colleen L. Eddy, Wenxi Yang, and Wes Bonifay. 2025.
+<span>“A Tutorial on <span>Bayesian</span> Item Response Theory: An
+Illustration Using the <span>Teacher Stress Inventory-Short
+Form</span>.”</span> <em>Journal of School Psychology</em> 109: 101427.
+<a href="https://doi.org/10.1016/j.jsp.2024.101427" class="external-link">https://doi.org/10.1016/j.jsp.2024.101427</a>.
 </div>
 <div id="ref-yen_scaling_1984" class="csl-entry">
 Yen, Wendy M. 1984. <span>“Effects of Local Item Dependence on the Fit

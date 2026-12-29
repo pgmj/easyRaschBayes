@@ -145,22 +145,16 @@ fit_pcm <- brm(
   family = acat,
   chains = 4, cores = 2, iter = 1000 # use more iter (and cores if you have)
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Extract posterior-informed priors (same link)
 new_priors <- posterior_to_prior(fit_pcm)
-#> Error: object 'fit_pcm' not found
 new_priors
-#> Error: object 'new_priors' not found
 
 # Narrow the prior's sd by a factor of 0.5
 wide_priors <- posterior_to_prior(fit_pcm, mult = 0.5)
-#> Error: object 'fit_pcm' not found
 
 # Extract priors for use with a probit model
 probit_priors <- posterior_to_prior(fit_pcm, target_link = "probit")
-#> Error: object 'fit_pcm' not found
 
 # --- Dichotomous 1PL (fixed item effects) ---
 
@@ -176,16 +170,11 @@ fit_1pl <- brm(
   family = bernoulli(),
   chains = 4, cores = 2, iter = 1000 # use more iter (and cores if you have)
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 priors_1pl <- posterior_to_prior(fit_1pl)
-#> Error: object 'fit_1pl' not found
 priors_1pl
-#> Error: object 'priors_1pl' not found
 
 # Transfer logit priors to a probit refit
 priors_probit <- posterior_to_prior(fit_1pl, target_link = "probit")
-#> Error: object 'fit_1pl' not found
 # }
 ```

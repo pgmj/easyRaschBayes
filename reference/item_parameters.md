@@ -78,7 +78,8 @@ A list with the following elements:
   A [`tibble`](https://tibble.tidyverse.org/reference/tibble.html) in
   long format with one row per item (dichotomous) or per item-threshold
   (polytomous), containing `item`, `threshold` (integer, always 1 for
-  dichotomous), and `location` (posterior mean on the logit scale).
+  dichotomous), and `location` (posterior mean on the scale of the
+  model's link function, normally logits).
 
 - locations_wide:
 
@@ -106,7 +107,8 @@ A list with the following elements:
   (Fisher information at the item's own location), and `max_info`
   (maximum Fisher information across theta). For Rasch dichotomous
   items, both are 0.25. For polytomous items, information depends on the
-  number and spacing of thresholds.
+  number and spacing of thresholds. `NULL` for models other than
+  `bernoulli` and `acat` with the logit link and equal discrimination.
 
 - threshold_order:
 
@@ -158,6 +160,12 @@ using the standard Rasch/PCM information formulae:
   \\I_i(\theta) = \sum_c (c - E_i)^2 P\_{ic}(\theta)\\ where \\E_i =
   \sum_c c \cdot P\_{ic}\\ is the expected score for item \\i\\.
 
+These formulae hold for `bernoulli` and `acat` models with the logit
+link and equal discrimination only. For other links, such as cloglog or
+cauchit, for the `cumulative`, `sratio` and `cratio` families, and for
+models with a discrimination parameter (`disc`), `item_information` is
+`NULL`, with a message.
+
 **Threshold ordering**: In the partial credit model, disordered
 thresholds (\\\tau\_{k+1} \le \tau_k\\) indicate that the probability of
 responding in the intermediate category never exceeds both adjacent
@@ -207,41 +215,30 @@ fit_pcm <- brm(
   family = acat,
   chains = 4, cores = 2, iter = 1000 # use more iter and cores
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 ip <- item_parameters(fit_pcm)
-#> Error: object 'fit_pcm' not found
 
 # Long format: one row per threshold
 ip$locations
-#> Error: object 'ip' not found
 
 # Wide format: one row per item, easy to scan
 ip$locations_wide
-#> Error: object 'ip' not found
 
 # Full summary with SE and HDCI
 ip$summary
-#> Error: object 'ip' not found
 
 # Item information
 ip$item_information
-#> Error: object 'ip' not found
 
 # Threshold ordering diagnostic
 ip$threshold_order
-#> Error: object 'ip' not found
 
 # Person SD
 ip$person_sd
-#> Error: object 'ip' not found
 
 # With full posterior draws
 ip_draws <- item_parameters(fit_pcm, draws = TRUE)
-#> Error: object 'fit_pcm' not found
 dim(ip_draws$draws_matrix)
-#> Error: object 'ip_draws' not found
 
 # --- Dichotomous Rasch ---
 
@@ -257,17 +254,11 @@ fit_rm <- brm(
   family = bernoulli(),
   chains = 4, cores = 2, iter = 1000 # use more iter and cores
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 ip_rm <- item_parameters(fit_rm)
-#> Error: object 'fit_rm' not found
 # Wide and long are equivalent for dichotomous:
 ip_rm$locations
-#> Error: object 'ip_rm' not found
 ip_rm$locations_wide
-#> Error: object 'ip_rm' not found
 ip_rm$summary
-#> Error: object 'ip_rm' not found
 # }
 ```

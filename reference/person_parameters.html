@@ -15,7 +15,7 @@ sum scores to both scales."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,6 +28,7 @@ sum scores to both scales."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pcm-rasch-analysis.html">Rasch Partial Credit Model</a></li>
     <li><a class="dropdown-item" href="../articles/hpcm-rasch-analysis.html">Hurdle Partial Credit Model</a></li>
+    <li><a class="dropdown-item" href="../articles/mfrm-rasch-analysis.html">Many-Facet Rasch Models</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -136,7 +137,10 @@ scores, each scored from 0),
 <code>eap</code> (posterior mean of person random effect),
 <code>eap_se</code> (posterior SD), <code>wle</code> (Warm's weighted
 likelihood estimate), and <code>wle_se</code> (asymptotic SE
-of the WLE). Rows are ordered to match the original person
+of the WLE). <code>wle</code> and <code>wle_se</code> are <code>NA</code> for
+models other than <code>bernoulli</code> and <code>acat</code> with the logit
+link, and when persons have several responses to the same item
+(see Details). Rows are ordered to match the original person
 order in the model data (i.e., the order of first appearance
 of each person ID).</p></dd>
 
@@ -145,7 +149,9 @@ of each person ID).</p></dd>
 sum score observed among persons who answered every item to
 the number of such persons, their mean EAP and mean EAP SE,
 and the WLE and WLE SE for that score on the complete item
-set.</p></dd>
+set. <code>NULL</code> for models other than <code>bernoulli</code> and
+<code>acat</code> with the logit link and equal discrimination, and
+when persons have several responses to the same item.</p></dd>
 
 <dt>draws_matrix</dt>
 <dd><p>(Only if <code>draws = TRUE</code>) A numeric
@@ -178,6 +184,28 @@ minimum and maximum scores. The standard error is
 Persons with missing responses therefore get the WLE for their sum
 score on the items they answered, computed separately for each set
 of answered items.</p>
+<p>The sum score is sufficient for the person location only in
+<code>bernoulli</code> and <code>acat</code> models with the logit link and equal
+discrimination. For other links, such as cloglog or cauchit, for the
+<code>cumulative</code>, <code>sratio</code> and <code>cratio</code> families, and for
+models with a discrimination parameter (<code>disc</code>), the
+WLE and its standard error are therefore <code>NA</code> and
+<code>score_table</code> is <code>NULL</code>, with a message. Persons with the
+same sum score can then have different EAP estimates, so no table can
+convert sum scores to locations.
+The EAP estimates come from the fitted model and are
+returned for all of these models.</p>
+<p>The WLE is also <code>NA</code>, and <code>score_table</code> <code>NULL</code>, when a
+person has more than one response to the same item, as in many-facet
+models where several raters rate each person. The sum score is then a
+sum over raters, and its WLE would depend on which raters rated the
+person. Use the EAP estimates, which take the rater effects in the
+model into account.
+When each person was rated by a single rater, the
+WLE is returned, but it ignores the severity of that rater, so use the
+EAP estimates here too. In models with a person x rater (halo) term the
+sum score is not sufficient, and only the EAP can be used (Robitzsch &amp;
+Steinfeld, 2018).</p>
 <p>When <code>center = TRUE</code> (the default), item difficulty
 parameters are shifted so their mean is zero, and EAP person
 parameters are shifted by the same constant. WLE is computed
@@ -199,6 +227,10 @@ with brms and Stan. <em>Journal of Statistical Software</em>,
 <em>100</em>, 1–54. <a href="https://doi.org/10.18637/jss.v100.i05" class="external-link">doi:10.18637/jss.v100.i05</a></p>
 <p>Christensen, K. B., Kreiner, S. &amp; Mesbah, M. (Eds.) (2013).
 <em>Rasch Models in Health</em>. Iste and Wiley, pp. 63–70.</p>
+<p>Robitzsch, A. &amp; Steinfeld, J. (2018). Item response models for human
+ratings: Overview, estimation methods, and implementation in R.
+<em>Psychological Test and Assessment Modeling</em>, <em>60</em>(1),
+101–139.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -208,66 +240,54 @@ with brms and Stan. <em>Journal of Statistical Software</em>,
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/paul-buerkner/brms" class="external-link">brms</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tibble.tidyverse.org/" class="external-link">tibble</a></span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># --- Dichotomous Rasch Model (random items) ---</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># PHQ-9 items dichotomised (any symptom vs none), for illustration only</span></span></span>
-<span class="r-in"><span><span class="va">df_rm</span> <span class="op">&lt;-</span> <span class="va">phq9</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">]</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything</a></span><span class="op">(</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">.x</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html" class="external-link">rownames_to_column</a></span><span class="op">(</span><span class="st">"id"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">!</span><span class="va">id</span>, names_to <span class="op">=</span> <span class="st">"item"</span>, values_to <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">fit_rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">response</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">item</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  data   <span class="op">=</span> <span class="va">df_rm</span>,</span></span>
-<span class="r-in"><span>  family <span class="op">=</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">bernoulli</a></span><span class="op">(</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  chains <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">2</span>, iter <span class="op">=</span> <span class="fl">1000</span> <span class="co"># use more iter and cores</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Compiling Stan program...</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .fun(model_code = .x1):</span> Boost not found; call install.packages('BH')</span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Basic usage — rows match original person order</span></span></span>
-<span class="r-in"><span><span class="va">pp</span> <span class="op">&lt;-</span> <span class="fu">person_parameters</span><span class="op">(</span><span class="va">fit_rm</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'fit_rm' not found</span>
-<span class="r-in"><span><span class="va">pp</span><span class="op">$</span><span class="va">person_estimates</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'pp' not found</span>
-<span class="r-in"><span><span class="va">pp</span><span class="op">$</span><span class="va">score_table</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'pp' not found</span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># With full posterior draws (e.g., for RMUreliability)</span></span></span>
-<span class="r-in"><span><span class="va">pp_draws</span> <span class="op">&lt;-</span> <span class="fu">person_parameters</span><span class="op">(</span><span class="va">fit_rm</span>, draws <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'fit_rm' not found</span>
-<span class="r-in"><span><span class="fu"><a href="RMUreliability.html">RMUreliability</a></span><span class="op">(</span><span class="va">pp_draws</span><span class="op">$</span><span class="va">draws_matrix</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'pp_draws' not found</span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># --- Polytomous PCM (acat) ---</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">df_pcm</span> <span class="op">&lt;-</span> <span class="va">phq9</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">]</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything</a></span><span class="op">(</span><span class="op">)</span>, <span class="op">~</span> <span class="va">.x</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html" class="external-link">rownames_to_column</a></span><span class="op">(</span><span class="st">"id"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">!</span><span class="va">id</span>, names_to <span class="op">=</span> <span class="st">"item"</span>, values_to <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">fit_pcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">response</span> <span class="op">|</span> <span class="fu">thres</span><span class="op">(</span>gr <span class="op">=</span> <span class="va">item</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  data   <span class="op">=</span> <span class="va">df_pcm</span>,</span></span>
-<span class="r-in"><span>  family <span class="op">=</span> <span class="va">acat</span>,</span></span>
-<span class="r-in"><span>  chains <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">2</span>, iter <span class="op">=</span> <span class="fl">1000</span> <span class="co"># use more iter and cores</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Compiling Stan program...</span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in .fun(model_code = .x1):</span> Boost not found; call install.packages('BH')</span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">pp_pcm</span> <span class="op">&lt;-</span> <span class="fu">person_parameters</span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'fit_pcm' not found</span>
-<span class="r-in"><span><span class="va">pp_pcm</span><span class="op">$</span><span class="va">score_table</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'pp_pcm' not found</span>
-<span class="r-in"><span><span class="co"># }</span></span></span>
-<span class="r-in"><span></span></span>
-</code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># \donttest{</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/paul-buerkner/brms" class="external-link">brms</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tibble.tidyverse.org/" class="external-link">tibble</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># --- Dichotomous Rasch Model (random items) ---</span></span>
+<span></span>
+<span><span class="co"># PHQ-9 items dichotomised (any symptom vs none), for illustration only</span></span>
+<span><span class="va">df_rm</span> <span class="op">&lt;-</span> <span class="va">phq9</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">]</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything</a></span><span class="op">(</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">.x</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html" class="external-link">rownames_to_column</a></span><span class="op">(</span><span class="st">"id"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">!</span><span class="va">id</span>, names_to <span class="op">=</span> <span class="st">"item"</span>, values_to <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit_rm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span>
+<span>  <span class="va">response</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">item</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  data   <span class="op">=</span> <span class="va">df_rm</span>,</span>
+<span>  family <span class="op">=</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">bernoulli</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  chains <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">2</span>, iter <span class="op">=</span> <span class="fl">1000</span> <span class="co"># use more iter and cores</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Basic usage — rows match original person order</span></span>
+<span><span class="va">pp</span> <span class="op">&lt;-</span> <span class="fu">person_parameters</span><span class="op">(</span><span class="va">fit_rm</span><span class="op">)</span></span>
+<span><span class="va">pp</span><span class="op">$</span><span class="va">person_estimates</span></span>
+<span><span class="va">pp</span><span class="op">$</span><span class="va">score_table</span></span>
+<span></span>
+<span><span class="co"># With full posterior draws (e.g., for RMUreliability)</span></span>
+<span><span class="va">pp_draws</span> <span class="op">&lt;-</span> <span class="fu">person_parameters</span><span class="op">(</span><span class="va">fit_rm</span>, draws <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="RMUreliability.html">RMUreliability</a></span><span class="op">(</span><span class="va">pp_draws</span><span class="op">$</span><span class="va">draws_matrix</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># --- Polytomous PCM (acat) ---</span></span>
+<span></span>
+<span><span class="va">df_pcm</span> <span class="op">&lt;-</span> <span class="va">phq9</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">]</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything</a></span><span class="op">(</span><span class="op">)</span>, <span class="op">~</span> <span class="va">.x</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html" class="external-link">rownames_to_column</a></span><span class="op">(</span><span class="st">"id"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">!</span><span class="va">id</span>, names_to <span class="op">=</span> <span class="st">"item"</span>, values_to <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit_pcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span>
+<span>  <span class="va">response</span> <span class="op">|</span> <span class="fu">thres</span><span class="op">(</span>gr <span class="op">=</span> <span class="va">item</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>  data   <span class="op">=</span> <span class="va">df_pcm</span>,</span>
+<span>  family <span class="op">=</span> <span class="va">acat</span>,</span>
+<span>  chains <span class="op">=</span> <span class="fl">4</span>, cores <span class="op">=</span> <span class="fl">2</span>, iter <span class="op">=</span> <span class="fl">1000</span> <span class="co"># use more iter and cores</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">pp_pcm</span> <span class="op">&lt;-</span> <span class="fu">person_parameters</span><span class="op">(</span><span class="va">fit_pcm</span><span class="op">)</span></span>
+<span><span class="va">pp_pcm</span><span class="op">$</span><span class="va">score_table</span></span>
+<span><span class="co"># }</span></span>
+<span></span></code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

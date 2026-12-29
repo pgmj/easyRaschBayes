@@ -12,6 +12,8 @@
   : Summarize and Plot Item-Restscore Associations
 - [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/reference/plot_icc.md)
   : Item Characteristic Curves with Class Intervals
+- [`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration.md)
+  : PAV-Adjusted Calibration Plot of Response Category Events
 - [`fit_statistic_pcm()`](https://pgmj.github.io/easyRaschBayes/reference/fit_statistic_pcm.md)
   : Posterior Predictive Item Fit Statistic for Bayesian IRT Models
 - [`fit_statistic_rm()`](https://pgmj.github.io/easyRaschBayes/reference/fit_statistic_rm.md)
@@ -31,10 +33,19 @@
 - [`plot_residual_pca()`](https://pgmj.github.io/easyRaschBayes/reference/plot_residual_pca.md)
   : Residual PCA Contrast Plot for Bayesian IRT Models
 
+## Person Distribution
+
+- [`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/reference/plot_sumscore.md)
+  : Sum Score Predictive Check
+
 ## Differential Item Functioning
 
 - [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md)
   : Differential Item Functioning (DIF) Analysis for Bayesian IRT Models
+- [`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/reference/dif_reanchor.md)
+  : Re-anchor a DIF result without refitting
+- [`plot_residual_covariate()`](https://pgmj.github.io/easyRaschBayes/reference/plot_residual_covariate.md)
+  : Item Residuals Along a Continuous Covariate
 - [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/reference/plot_icc.md)
   : Item Characteristic Curves with Class Intervals
 
@@ -60,6 +71,8 @@
 - [`RMUreliability()`](https://pgmj.github.io/easyRaschBayes/reference/RMUreliability.md)
   : Estimate reliability (Relative Measurement Uncertainty) from
   Bayesian measurement models
+- [`plot_information()`](https://pgmj.github.io/easyRaschBayes/reference/plot_information.md)
+  : Test Information Curve with Credible Band
 
 ## Other
 
@@ -69,6 +82,29 @@
   : Extract Person Parameters from a Bayesian Rasch Model
 - [`posterior_to_prior()`](https://pgmj.github.io/easyRaschBayes/reference/posterior_to_prior.md)
   : Extract Informative Priors from a Fitted Bayesian IRT Model
+
+## Many-Facet Models
+
+Use `facet_var` in infit_statistic(), item_restscore_statistic(),
+q3_statistic(), plot_residual_pca() and plot_calibration() for fit with
+raters.
+
+- [`facet_descriptives()`](https://pgmj.github.io/easyRaschBayes/reference/facet_descriptives.md)
+  : Descriptives for Many-Facet Data
+- [`plot_facet_design()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_design.md)
+  : Plot the Rating Design of Many-Facet Data
+- [`plot_facet_categories()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_categories.md)
+  : Plot Category Use by Rater
+- [`plot_facet_profile()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_profile.md)
+  : Plot Item Profiles by Rater
+- [`facet_parameters()`](https://pgmj.github.io/easyRaschBayes/reference/facet_parameters.md)
+  : Facet Parameters from a Many-Facet Rasch Model
+- [`interaction_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/interaction_statistic.md)
+  : Rater interaction (bias) analysis for many-facet Rasch models
+- [`plot_facet_map()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_map.md)
+  : Facet Map (Wright Map) for a Many-Facet Rasch Model
+- [`contr_sum_zero()`](https://pgmj.github.io/easyRaschBayes/reference/contr_sum_zero.md)
+  : Orthonormal sum-to-zero contrasts
 
 ## Data
 
@@ -94,5 +130,9 @@
   : Relative Measurement Uncertainty Reliability for the Hurdle PCM
 - [`plot_icc_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_icc_hpcm.md)
   : Item Characteristic Curves with Class Intervals for Hurdle PCM
+- [`plot_calibration_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration_hpcm.md)
+  : PAV-Adjusted Calibration Plot for the Hurdle Partial Credit Model
 - [`plot_targeting_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_targeting_hpcm.md)
   : Person-Item Targeting Plot for the Hurdle Partial Credit Model
+- [`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/reference/plot_sumscore.md)
+  : Sum Score Predictive Check

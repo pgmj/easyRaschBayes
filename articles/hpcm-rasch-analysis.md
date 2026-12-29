@@ -57,17 +57,12 @@ The model is fitted with the custom `brms` ([Bürkner
 contributed by Kristoffer Magnusson. The functions with the suffix
 `_hpcm` analyse the fitted model.
 
-**brms version.** On CRAN `brms` (2.23), custom ordinal families with
-grouped thresholds produce invalid Stan code. Until a fixed version is
-on CRAN, install the patched branch to run the code in this vignette:
-
-``` r
-
-remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
-```
-
-The output shown here was computed beforehand with that version. For the
-standard Rasch workflow, see the [partial credit model
+**brms version.** The hurdle PCM needs `brms` 2.24.0 or later. Earlier
+versions produce invalid Stan code for custom ordinal families with
+grouped thresholds. easyRaschBayes requires `brms` 2.24.0, so an
+up-to-date installation from CRAN is enough. The model in this vignette
+was fitted beforehand. For the standard Rasch workflow, see the [partial
+credit model
 vignette](https://pgmj.github.io/easyRaschBayes/articles/pcm-rasch-analysis.md).
 
 ``` r
@@ -272,6 +267,46 @@ saveRDS(fit_hpcm, "fits/fit_hpcm.rds")
 fit_hpcm <- readRDS("fits/fit_hpcm.rds")
 ```
 
+**A faster backend (optional).** `brms` 2.24.0 added
+`backend = "stanli"`, which samples without compiling the Stan model and
+needs no C++ toolchain. It also works with the custom
+[`hurdle_acat()`](https://pgmj.github.io/easyRaschBayes/reference/hurdle_acat.md)
+family and its stanvars. stanli is not on CRAN. Install it once:
+
+``` r
+
+install.packages("stanli", repos = "https://seantalts.r-universe.dev")
+stanli::stanli_install()  # downloads the prebuilt Stan runtime
+```
+
+Then add `backend = "stanli"` to the call above:
+
+``` r
+
+fit_hpcm <- brm(
+  bf(
+    response | thres(gr = item) ~ 1 + (1 |g| id),
+    hu ~ 0 + factor(item) + (1 |g| id)
+  ),
+  data     = df_hpcm,
+  family   = hurdle_acat(),
+  stanvars = hurdle_acat_stanvars(),
+  prior    = prior_hpcm,
+  chains   = 4, cores = 4, iter = 2000,
+  backend  = "stanli"
+)
+```
+
+On a laptop (Apple M4 Max) this model took about 6 minutes with the
+default backend, including about 1 minute of compilation, and about 1
+minute with `backend = "stanli"`, with the same estimates. Timings vary
+between computers and runs. The draws differ between backends even with
+the same `seed`, so results agree only up to Monte Carlo error. stanli
+may print informational messages from Stan during warmup.
+`show_messages = FALSE` in
+[`brm()`](https://paulbuerkner.com/brms/reference/brm.html) hides them,
+and the `brms` warnings about divergences, Rhat and ESS still appear.
+
 **Sign convention.** In `brms`, the person effect in the `hu` formula is
 on the logit of P(response = 0), so a higher value means more zeros. The
 `_hpcm` functions flip the sign of the person locations and the
@@ -468,9 +503,9 @@ for Rasch models, these expected values use the person locations in each
 posterior draw, not the total score. The total score is not sufficient
 for the person locations in the hurdle model, so the conditional method
 does not apply. Since the person locations are estimated from the same
-data, the posterior predictive p-values are conservative: values near 0
-or 1 occur less often than they should when an item misfits. For the
-same reason,
+data, the posterior predictive p-values flag misfit less often than
+their nominal level: values near 0 or 1 occur less often than they
+should when an item misfits. For the same reason,
 [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/item_restscore_statistic.md)
 is not available for the hurdle model.
 
@@ -609,7 +644,7 @@ such response have only one or two. Its statistics are much less
 certain, and with this sample it has little power to flag misfit or
 dependence. A severity part without flagged items is therefore weak
 evidence that it fits. The posterior predictive p-values in both parts
-are also conservative.
+also flag misfit less often than their nominal level.
 
 Why would the two parts differ? Watts et al.
 ([2026](#ref-watts_covariation_2026)) found that broad dimensions of
@@ -742,11 +777,112 @@ Pareto k values are above 0.7, so the approximation is reliable. The
 gain holds for every item, and is largest for `q1` and smallest for
 `q9`, the item most people do not report at all.
 
+PAV-adjusted calibration plots ([Säilynoja et al.
+2025](#ref-sailynoja_recommendations_2025)) show where the predictions
+differ. Both models predict the same events, “response in category k or
+higher”, so their curves can be compared directly. The PCM’s events are
+labelled from 2, since its response is coded from 1. `by = "pooled"`
+puts all items in one panel per event. The predictions are leave-one-out
+(LOO) predictions, the default.
+
+``` r
+
+plot_calibration(fit_pcm, by = "pooled", ndraws_use = 500, ncol = 3)
+#> 66 of 9000 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".
+```
+
+![\*\*Figure 11.\*\* \*PAV-adjusted calibration, partial credit model,
+all items pooled\*](figures/hpcm-calibration-pcm-1.png)
+
+**Figure 11.** *PAV-adjusted calibration, partial credit model, all
+items pooled*
+
+``` r
+
+plot_calibration_hpcm(fit_hpcm, by = "pooled", ndraws_use = 500, ncol = 3)
+#> 100 of 9000 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".
+```
+
+![\*\*Figure 12.\*\* \*PAV-adjusted calibration, hurdle partial credit
+model, all items pooled\*](figures/hpcm-calibration-hpcm-1.png)
+
+**Figure 12.** *PAV-adjusted calibration, hurdle partial credit model,
+all items pooled*
+
+With `ndraws_use = 500`, the two calls report 66 (PCM) and 100 (hurdle
+PCM) of the 9000 responses with Pareto k above 0.63, the cutoff for 500
+draws. With all 4000 draws, as in
+[`loo()`](https://mc-stan.org/loo/reference/loo.html) above, fewer than
+0.5% are above 0.7 for either model. The extra flags come from
+estimating k from fewer draws, and so few responses cannot visibly move
+the pooled curves.
+
+The PCM’s curve for the highest event is below the diagonal at high
+predictions: the PCM predicts the highest category too often for persons
+it places high. Its curve for the lowest event, any symptom reported, is
+above the diagonal in the middle. The hurdle model’s curves are close to
+the diagonal and mostly inside the band, and the highest event is only
+slightly below it. The first event checks the hurdle submodel, and the
+higher events check the two submodels together. `by = "item"` (the
+default) gives the same check for each item.
+
+With in-sample predictions (`loo = FALSE`), both models’ curves were
+steeper than the diagonal and many points were outside the band.
+In-sample predictions use each response to estimate its own person’s
+location. With 9 responses per person, and two locations per person in
+the hurdle model, this makes both models look miscalibrated.
+
+The checks so far are conditional on the persons in the data.
+[`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/reference/plot_sumscore.md)
+checks the whole model, including the person distribution. It draws new
+persons from the estimated distribution, simulates their responses, and
+compares the number of persons at each sum score with the data. The
+vertical axis has a square root scale, so that the small counts at high
+scores can be read ([Säilynoja et al.
+2025](#ref-sailynoja_recommendations_2025)).
+
+``` r
+
+plot_sumscore(fit_pcm)
+```
+
+![\*\*Figure 13.\*\* \*Observed and predicted sum scores, partial credit
+model\*](figures/hpcm-sumscore-pcm-1.png)
+
+**Figure 13.** *Observed and predicted sum scores, partial credit model*
+
+``` r
+
+plot_sumscore(fit_hpcm)
+```
+
+![\*\*Figure 14.\*\* \*Observed and predicted sum scores, hurdle partial
+credit model\*](figures/hpcm-sumscore-hpcm-1.png)
+
+**Figure 14.** *Observed and predicted sum scores, hurdle partial credit
+model*
+
+In the data, 216 persons have a sum score of 0. The PCM predicts about
+175, and too many persons with a score of 1 or 2. A single normal
+distribution of person locations cannot place enough persons at zero and
+still describe the rest of the sample. The hurdle PCM predicts about 210
+persons at zero, and its intervals cover the observed counts across the
+scale. The intervals are pointwise, so a single score outside its
+interval is not a concern. Several neighbouring scores that depart, as
+at 0, 1 and 2 for the PCM, are.
+
+The mean and spread of the sum scores agree with the data for both
+models. That is expected, since the thresholds and the person
+distribution are estimated from the same responses. The shape is what
+this plot checks. `score = "count"` shows the number of symptoms
+reported at all, which in the hurdle PCM depends on the hurdle submodel
+only.
+
 ## References
 
 Bignardi, Giacomo, Rogier Kievit, and Paul-Christian Bürkner. 2026. *A
 General Method for Estimating Reliability Using Bayesian Measurement
-Uncertainty*. OSF. <https://osf.io/preprints/psyarxiv/h54k8>.
+Uncertainty*. OSF. <https://www.psyarxiv.org/h54k8>.
 
 Bürkner, Paul-Christian. 2021. “Bayesian Item Response Modeling in R
 with Brms and Stan.” *Journal of Statistical Software* 100: 1–54.
@@ -767,6 +903,10 @@ Severity as Unique Indicators of Psychopathology: An Application of
 Multidimensional Zero-Inflated and Hurdle Graded Response Models.”
 *Educational and Psychological Measurement* 82 (5): 938–66.
 <https://doi.org/10.1177/00131644211061820>.
+
+Säilynoja, Teemu, Andrew R. Johnson, Osvaldo A. Martin, and Aki Vehtari.
+2025. *Recommendations for Visual Predictive Checks in Bayesian
+Workflow*. arXiv. <https://doi.org/10.48550/arXiv.2503.01509>.
 
 Watts, Ashley L., Adon F. G. Rosen, Ashley L. Greene, et al. 2026.
 “Covariation Among Higher-Order Psychopathology Dimensions Is Driven by

@@ -42,7 +42,8 @@ et al. 2013](#ref-christensen_rasch_2013); [Christensen et al.
 3.  **Ordered response categories** — moving up the latent variable
     increases the probability of higher categories.
 4.  **Invariance (no differential item functioning)** — item parameters
-    are the same across relevant groups, here gender.
+    are the same across relevant groups and variables, here gender and
+    age.
 
 They are followed by descriptors that are usually reported alongside the
 four requirements:
@@ -218,6 +219,198 @@ The functions in this package accept this model in the same way.
 [`loo_compare()`](https://mc-stan.org/loo/reference/loo_compare.html)
 can then be used to compare it with the partial credit model.
 
+### A faster backend (optional)
+
+`brms` 2.24.0 added `backend = "stanli"`, which samples without
+compiling the Stan model and needs no C++ toolchain. stanli is not on
+CRAN. Install it once:
+
+``` r
+
+install.packages("stanli", repos = "https://seantalts.r-universe.dev")
+stanli::stanli_install()  # downloads the prebuilt Stan runtime
+```
+
+Then add `backend = "stanli"` to any
+[`brm()`](https://paulbuerkner.com/brms/reference/brm.html) call:
+
+``` r
+
+fit_pcm <- brm(
+  response | thres(gr = item) ~ 1 + (1 | id),
+  data = df_pcm, family = acat, prior = prior_pcm,
+  chains = 4, cores = 4, iter = 2000,
+  backend = "stanli"
+)
+```
+
+The functions in this package work the same with either backend. The
+draws differ between backends even with the same `seed`, so results
+agree only up to Monte Carlo error. stanli may print informational
+messages from Stan during warmup. `show_messages = FALSE` in
+[`brm()`](https://paulbuerkner.com/brms/reference/brm.html) hides them,
+and the `brms` warnings about divergences, Rhat and ESS still appear.
+
+## Priors and convergence
+
+Before the results are interpreted, we check that the sampler has
+converged and that the priors are reasonable for the scale. Winter et
+al. ([2025](#ref-winter_tutorial_2025)) describe these steps as parts of
+a Bayesian workflow for item response models.
+
+### Convergence
+
+The table shows the five item thresholds with the lowest effective
+sample size, and the standard deviation (SD) of the person locations.
+
+``` r
+
+pars <- c(grep("^b_Intercept", variables(fit_pcm), value = TRUE),
+          "sd_id__Intercept")
+
+estimates <- posterior::summarise_draws(
+  as_draws_df(fit_pcm, variable = pars),
+  "mean", "sd", "mcse_mean", "rhat", "ess_bulk", "ess_tail"
+)
+
+estimates %>%
+  arrange(variable != "sd_id__Intercept", ess_bulk) %>%
+  head(6) %>%
+  knitr::kable(digits = 3)
+```
+
+| variable            |   mean |    sd | mcse_mean |  rhat | ess_bulk | ess_tail |
+|:--------------------|-------:|------:|----------:|------:|---------:|---------:|
+| sd_id\_\_Intercept  |  1.315 | 0.054 |     0.002 | 1.000 | 1054.510 | 1970.254 |
+| b_Intercept\[q3,3\] | -0.222 | 0.124 |     0.004 | 1.002 | 1146.514 | 1924.168 |
+| b_Intercept\[q1,2\] |  0.181 | 0.129 |     0.004 | 1.002 | 1177.535 | 2615.504 |
+| b_Intercept\[q8,1\] |  0.462 | 0.123 |     0.004 | 1.002 | 1205.962 | 1760.605 |
+| b_Intercept\[q9,1\] |  0.302 | 0.123 |     0.004 | 1.001 | 1222.544 | 2747.571 |
+| b_Intercept\[q7,3\] |  0.094 | 0.125 |     0.004 | 1.001 | 1262.031 | 2814.136 |
+
+``` r
+
+
+# Largest Rhat of all parameters, including the person locations
+max(rhat(fit_pcm), na.rm = TRUE)
+#> [1] 1.005907
+
+# Number of divergent transitions
+sum(subset(nuts_params(fit_pcm), Parameter == "divergent__")$Value)
+#> [1] 0
+```
+
+- `rhat` compares the chains with each other, and is close to 1 when
+  they agree ([Vehtari et al. 2021](#ref-vehtari_rank_2021)).
+- `ess_bulk` and `ess_tail` are the effective numbers of independent
+  draws for the center and the tails of the posterior distribution.
+- `mcse_mean` is the Monte Carlo standard error of the posterior mean,
+  in logits. It should be small compared with `sd`, the posterior
+  standard deviation. More iterations reduce it.
+- Divergent transitions mean that the sampler had problems with parts of
+  the posterior distribution, and the estimates may then be biased.
+
+Here all Rhat values are close to 1, there are no divergent transitions,
+and the Monte Carlo errors are below 0.004 logits, much smaller than the
+posterior standard deviations.
+[`brm()`](https://paulbuerkner.com/brms/reference/brm.html) gives a
+warning when it finds problems of this kind. `plot(fit_pcm)` shows the
+chains.
+
+### Prior sensitivity
+
+The next question is whether the priors affect the estimates. The
+`priorsense` package ([Kallioinen et al.
+2026](#ref-kallioinen_priorsense_2026)) answers it without refitting the
+model. It makes the prior slightly stronger or weaker and calculates how
+the posterior distribution changes, by reweighting the existing draws
+([Kallioinen et al. 2024](#ref-kallioinen_detecting_2024)). The same is
+done for the likelihood. Install it with
+`install.packages("priorsense")`.
+
+``` r
+
+sensitivity <- priorsense::powerscale_sensitivity(fit_pcm, variable = pars)
+
+sensitivity %>%
+  as.data.frame() %>%
+  arrange(desc(prior)) %>%
+  head(6) %>%
+  knitr::kable(digits = 3)
+```
+
+| variable            | prior | likelihood | diagnosis |
+|:--------------------|------:|-----------:|:----------|
+| b_Intercept\[q4,1\] | 0.018 |      0.355 | \-        |
+| b_Intercept\[q1,1\] | 0.014 |      0.316 | \-        |
+| b_Intercept\[q2,1\] | 0.013 |      0.328 | \-        |
+| sd_id\_\_Intercept  | 0.012 |      0.885 | \-        |
+| b_Intercept\[q6,1\] | 0.011 |      0.330 | \-        |
+| b_Intercept\[q7,1\] | 0.011 |      0.338 | \-        |
+
+The table shows the six parameters that are most sensitive to the prior.
+A high value for `prior` means that the estimate depends on the prior.
+If `likelihood` is high as well, the prior and the data may disagree. If
+`prior` is high and `likelihood` is low, the data say little about the
+parameter, which can happen when few respondents use a category.
+`diagnosis` flags values above 0.05, which the authors describe as a
+guide and not a strict limit.
+
+It is easier to judge the size of the effect in logits. Here the prior
+is made half as strong and twice as strong. For a normal prior this is
+the same as changing its standard deviation, from 3 to about 4.2 and
+2.1.
+
+``` r
+
+scaled_mean <- function(alpha) {
+  scaled <- priorsense::powerscale(fit_pcm, component = "prior",
+                                   alpha = alpha, variable = pars)
+  posterior::summarise_draws(scaled, "mean")$mean
+}
+
+estimates %>%
+  transmute(variable, mean, sd,
+            change_weaker   = scaled_mean(0.5) - mean,
+            change_stronger = scaled_mean(2) - mean) %>%
+  arrange(desc(abs(change_stronger))) %>%
+  head(6) %>%
+  knitr::kable(digits = 3)
+```
+
+| variable            |   mean |    sd | change_weaker | change_stronger |
+|:--------------------|-------:|------:|--------------:|----------------:|
+| b_Intercept\[q4,1\] | -2.902 | 0.250 |        -0.014 |           0.028 |
+| b_Intercept\[q1,1\] | -2.392 | 0.174 |        -0.008 |           0.015 |
+| b_Intercept\[q2,1\] | -2.224 | 0.175 |        -0.007 |           0.014 |
+| b_Intercept\[q3,1\] | -1.892 | 0.175 |        -0.007 |           0.013 |
+| b_Intercept\[q7,1\] | -1.717 | 0.167 |        -0.006 |           0.013 |
+| b_Intercept\[q6,1\] | -1.712 | 0.166 |        -0.006 |           0.012 |
+
+No parameter is flagged, and the largest change is 0.03 logits, for the
+first threshold of `q4`. That is small compared with its posterior
+standard deviation of 0.25. This threshold is the one furthest from 0,
+where the prior is centered, and few respondents chose the lowest
+category. The priors have little influence on these results.
+
+Three things to know when using this check:
+
+- Only the priors set in
+  [`brm()`](https://paulbuerkner.com/brms/reference/brm.html) are
+  changed. The normal distribution of person locations is part of the
+  model and is not changed, so the check does not show how much the EAP
+  person locations are shrunk towards the mean.
+- The prior becomes wider or narrower but keeps its center. To see the
+  effect of a prior with another center or shape, refit the model with
+  that prior.
+- The check should not be used to adjust the priors until nothing is
+  flagged. A prior that is based on earlier knowledge is meant to affect
+  the results.
+
+With small samples or rarely used response categories the priors matter
+more. Report the priors and the result of this check together with the
+estimates.
+
 ## 1. Unidimensionality
 
 ### Item fit: conditional infit
@@ -269,23 +462,25 @@ with local dependence. `infit_ppp` is the proportion of posterior draws
 where the observed infit exceeds the replicated one. Values near 0.5
 indicate good fit, values near 1 underfit, and values near 0 overfit.
 
-The ppp is conservative, because the item parameters are estimated from
-the same data. In simulations under a fitting model it rarely came close
-to 0 or 1, so misfit can go undetected. We therefore also use the
-item-restscore association below, whose ppp was close to uniform in the
-same simulations. The ppp is not a measure of the size of misfit.
+The ppp flags misfit less often than its nominal level, because the item
+parameters are estimated from the same data. In simulations under a
+fitting model it rarely came close to 0 or 1, so misfit can go
+undetected. We therefore also use the item-restscore association below,
+whose ppp was close to uniform in the same simulations ([simulation
+study](https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html)).
+The ppp is not a measure of the size of misfit.
 
 Three items underfit: `q9` (thoughts of self-harm, infit about 1.33),
 `q8` (moving slowly or restless, 1.27) and `q3` (sleep, 1.24), all with
 `infit_ppp` near 1. Two overfit: `q2` (feeling down, 0.78) and `q4`
-(feeling tired, 0.83). Given how conservative the ppp is, values this
-close to 0 or 1 are clear signals, but they should not be read item by
-item. Infit is relative to the other items. An item in a strongly
-dependent pair usually overfits, and that makes the remaining items look
-more underfit than they would otherwise. `q2` is part of the strongest
-dependent pair (see local dependence below), so fit should be checked
-again after the dependence is dealt with, for example by removing one
-item of the pair.
+(feeling tired, 0.83). Since the ppp flags misfit less often than its
+nominal level, values this close to 0 or 1 are clear signals, but they
+should not be read item by item. Infit is relative to the other items.
+An item in a strongly dependent pair usually overfits, and that makes
+the remaining items look more underfit than they would otherwise. `q2`
+is part of the strongest dependent pair (see local dependence below), so
+fit should be checked again after the dependence is dealt with, for
+example by removing one item of the pair.
 
 ### Item-restscore association
 
@@ -534,16 +729,84 @@ posterior probability that they are disordered is 0.88. Thresholds 2 and
 likely response to that item. Together with `q8`, it is the item fewest
 people endorse at all.
 
+### Calibration of the response categories
+
+Threshold order describes the estimates, not the responses.
+[`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration.md)
+checks the predicted probabilities of the events “response in category k
+or higher”, one panel per item and event ([Säilynoja et al.
+2025](#ref-sailynoja_recommendations_2025)). The observed 0/1 events are
+smoothed against the predicted probabilities with isotonic regression
+(PAV), which gives the conditional event probability. A calibrated item
+gives a curve close to the diagonal. The grey band shows where the
+curves of data simulated from the model fall. The bars at the bottom of
+each panel show how the predicted probabilities are distributed. Where
+they are low or missing, the curve rests on few responses.
+
+By default the predictions are leave-one-out (LOO) predictions.
+In-sample predictions use each response in the estimate of its own
+person’s location, and in simulations they made correct models look
+miscalibrated (curves steeper than the diagonal), while an item with low
+discrimination looked best. With LOO the curves of correct models were
+close to the diagonal. See
+[`?plot_calibration`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration.md)
+for the numbers, and the [simulation
+study](https://pgmj.github.io/rasch_book/chapters/bayes-pav-calibration.html).
+
+``` r
+
+plot_calibration(fit_pcm, ndraws_use = 500)
+#> 32 of 5400 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".
+```
+
+![\*\*Figure 8.\*\* \*PAV-adjusted calibration of the response category
+events, LOO predictions\*](figures/pcm-calibration-1.png)
+
+**Figure 8.** *PAV-adjusted calibration of the response category events,
+LOO predictions*
+
+A curve flatter than the diagonal means that the model’s predictions are
+too extreme for that event, as for an item that discriminates less than
+the model assumes. A curve steeper than the diagonal means the opposite.
+The curves of `q8` and `q9` are below the diagonal at high predictions
+for the two upper events, so persons with high locations use the top
+categories of these items less often than predicted. `q3` is above the
+diagonal at low predictions for the lowest event. These three items are
+the ones that underfit by infit. The curves of `q2` and `q4` are steeper
+than the diagonal for the lowest event, which agrees with their overfit.
+As with infit, misfit is relative: items that discriminate less make the
+others look steeper. An item can depart because of its categories or
+because it discriminates less than the others, so read this plot
+together with item fit.
+
+`by = "pooled"` gives one panel per event with all items together, and
+`output = "data"` returns the curves, the band and the share of
+responses outside it. The band is pointwise, so some points of a correct
+model fall outside it. Read the shape of the curve rather than single
+points.
+
+The message about Pareto k concerns the LOO predictions. With 500 draws,
+fewer than 1% of the responses have k above the cutoff. About half of
+them are responses to `q8` and `q9`, at most 2% of either item’s
+responses. Leaving them out changes those two curves by about 0.01 on
+average.
+
 ## 4. Invariance: differential item functioning
+
+### DIF by gender
 
 [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md)
 refits the model with item-specific differences between two groups, here
 women and men, and summarises the posterior of each item’s DIF. A
 difference in the latent means of the groups (impact) is estimated
-separately. DIF is defined relative to the average item, so it sums to
-about zero across items, and positive DIF means the item is easier for
-the second group (here `"Male"`) at the same latent level. The 31
-respondents without gender are left out.
+separately. DIF and impact can only be separated relative to an anchor.
+By default this is the single item chosen with the Gini criterion
+([Strobl et al. 2021](#ref-strobl_anchor_2021)), the point where most
+items’ DIF overlaps, so DIF is relative to that item. Positive DIF means
+that the second group (here `"Male"`) gives higher responses to the item
+than the first group at the same level of depression, that is, reports
+the symptom more often or as more frequent. The 31 respondents without
+gender are left out.
 
 ``` r
 
@@ -568,26 +831,91 @@ dif$impact
 #> # A tibble: 1 × 4
 #>   estimate    sd  lower upper
 #>      <dbl> <dbl>  <dbl> <dbl>
-#> 1   0.0816 0.174 -0.260 0.418
+#> 1  -0.0505 0.176 -0.401 0.283
 dif$summary
-#> # A tibble: 9 × 8
-#>   item  dif_estimate dif_sd dif_lower dif_upper    pd rope_percentage flag      
-#>   <chr>        <dbl>  <dbl>     <dbl>     <dbl> <dbl>           <dbl> <chr>     
-#> 1 q1          0.142   0.152   -0.144    0.453   0.835              NA Inconclus…
-#> 2 q2          0.312   0.161    0.0204   0.664   0.982              NA DIF likely
-#> 3 q3          0.0297  0.150   -0.262    0.328   0.567              NA Inconclus…
-#> 4 q4         -0.210   0.156   -0.533    0.0792  0.926              NA Inconclus…
-#> 5 q5         -0.280   0.157   -0.603    0.00590 0.971              NA Inconclus…
-#> 6 q6         -0.104   0.147   -0.385    0.183   0.776              NA Inconclus…
-#> 7 q7         -0.103   0.150   -0.407    0.185   0.762              NA Inconclus…
-#> 8 q8         -0.0456  0.154   -0.349    0.259   0.625              NA Inconclus…
-#> 9 q9          0.265   0.157   -0.0219   0.589   0.965              NA Inconclus…
+#> # A tibble: 9 × 9
+#>   item  dif_estimate dif_sd dif_lower dif_upper     pd rope_percentage flag     
+#>   <chr>        <dbl>  <dbl>     <dbl>     <dbl>  <dbl>           <dbl> <chr>    
+#> 1 q1         0.318    0.188   -0.0541     0.682  0.955              NA Inconclu…
+#> 2 q2         0.534    0.183    0.189      0.903  0.998              NA DIF like…
+#> 3 q3         0.174    0.181   -0.191      0.537  0.836              NA Inconclu…
+#> 4 q4        -0.139    0.192   -0.508      0.242  0.767              NA Inconclu…
+#> 5 q5        -0.219    0.179   -0.580      0.131  0.886              NA Inconclu…
+#> 6 q6         0        0        0          0     NA                  NA Anchor   
+#> 7 q7         0.00919  0.183   -0.350      0.385  0.511              NA Inconclu…
+#> 8 q8         0.0802   0.189   -0.293      0.446  0.664              NA Inconclu…
+#> 9 q9         0.470    0.183    0.107      0.835  0.995              NA DIF like…
+#> # ℹ 1 more variable: anchor <lgl>
 dif$plot
 ```
 
-![\*\*Figure 8.\*\* \*DIF by gender\*](figures/pcm-dif-1.png)
+![\*\*Figure 9.\*\* \*DIF by gender\*](figures/pcm-dif-1.png)
 
-**Figure 8.** *DIF by gender*
+**Figure 9.** *DIF by gender*
+
+The anchor criterion shows which items the groups could be aligned at.
+Each peak is an item, and the highest is the anchor. Several peaks of
+similar height would mean that different sets of items agree with each
+other.
+
+``` r
+
+dif$anchor_criterion
+#> # A tibble: 9 × 4
+#>   item      dif  gini gini_pick_percentage
+#>   <chr>   <dbl> <dbl>                <dbl>
+#> 1 q1     0.182  0.329                 9.57
+#> 2 q2     0.397  0.351                 4.78
+#> 3 q3     0.0378 0.325                10.4 
+#> 4 q4    -0.275  0.428                12.2 
+#> 5 q5    -0.356  0.392                 9.15
+#> 6 q6    -0.136  0.466                17.0 
+#> 7 q7    -0.127  0.465                16.6 
+#> 8 q8    -0.0563 0.404                14.0 
+#> 9 q9     0.334  0.369                 6.18
+dif$anchor_plot
+```
+
+![\*\*Figure 10.\*\* \*Gini anchor
+criterion\*](figures/pcm-dif-anchor-1.png)
+
+**Figure 10.** *Gini anchor criterion*
+
+Here the criterion is highest at `q6` and almost as high at `q7` (0.466
+and 0.465), and the two items have almost the same DIF relative to the
+mean of all items (-0.14 and -0.13). No item has the highest criterion
+in more than 17% of the posterior draws, so the anchor point is not
+sharply determined.
+[`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/reference/dif_reanchor.md)
+applies another anchor to the same posterior draws without refitting the
+model. How the choice of anchor affects the results is described in a
+[simulation
+study](https://pgmj.github.io/rasch_book/chapters/bayes-dif.html). Here
+both items are used:
+
+``` r
+
+dif_q67 <- dif_reanchor(dif, anchor_items = c("q6", "q7"))
+dif_q67$summary
+#> # A tibble: 9 × 9
+#>   item  dif_estimate dif_sd dif_lower dif_upper    pd rope_percentage flag      
+#>   <chr>        <dbl>  <dbl>     <dbl>     <dbl> <dbl>           <dbl> <chr>     
+#> 1 q1         0.313   0.164    -0.0106    0.637  0.972              NA Inconclus…
+#> 2 q2         0.529   0.159     0.225     0.851  1.000              NA DIF likely
+#> 3 q3         0.170   0.157    -0.148     0.472  0.864              NA Inconclus…
+#> 4 q4        -0.143   0.170    -0.478     0.196  0.805              NA Inconclus…
+#> 5 q5        -0.224   0.156    -0.531     0.0792 0.921              NA Inconclus…
+#> 6 q6        -0.00459 0.0914   -0.192     0.175  0.511              NA Inconclus…
+#> 7 q7         0.00459 0.0914   -0.175     0.192  0.511              NA Inconclus…
+#> 8 q8         0.0756  0.163    -0.240     0.393  0.683              NA Inconclus…
+#> 9 q9         0.466   0.159     0.158     0.776  0.998              NA DIF likely
+#> # ℹ 1 more variable: anchor <lgl>
+dif_q67$impact
+#> # A tibble: 1 × 4
+#>   estimate    sd  lower upper
+#>      <dbl> <dbl>  <dbl> <dbl>
+#> 1  -0.0459 0.152 -0.351 0.250
+```
 
 `rope = 0` reports the posteriors without a region of practical
 equivalence. Whether a DIF of a given size matters depends on how the
@@ -603,23 +931,181 @@ item response and group within total-score strata:
 plot_icc(fit_pcm, dif_var = gender, dif_data = df_pcm)
 ```
 
-![\*\*Figure 9.\*\* \*Conditional ICCs by
+![\*\*Figure 11.\*\* \*Conditional ICCs by
 gender\*](figures/pcm-dif-icc-1.png)
 
-**Figure 9.** *Conditional ICCs by gender*
+**Figure 11.** *Conditional ICCs by gender*
 
 The difference in latent means between men and women (impact) is small
-and uncertain, about 0.08 logits with an interval from -0.26 to 0.42.
-The largest DIF is for `q2` (feeling down), about 0.3 logits easier for
-men: at the same overall level of depression, men report feeling down
-more often than women. `q5` (appetite) is harder for men by about the
-same amount, and `q9` easier by a little less. For these three items the
-probability of direction is about 0.97, so the sign is fairly certain,
-while the size is not: the intervals are about 0.6 logits wide. The
-partial gamma in the curves points the same way (0.41 for `q2`, -0.29
-for `q5`). Whether differences of this size matter can be judged by
-their effect on the person locations, for example by comparing the
-persons’ locations with and without the items.
+and uncertain, about -0.05 logits with an interval from -0.40 to 0.28.
+Relative to the anchor, men report `q2` (feeling down) more often than
+women with the same level of depression, a difference of about 0.53
+logits. The same holds for `q9` (thoughts of being better off dead or of
+self-harm), by about 0.47 logits. For both items the interval excludes
+zero and the probability of direction is above 0.99, so the sign is
+clear, while the size is not: the intervals are about 0.7 logits wide.
+Men also tend to report `q1` (little interest) more often and `q5`
+(appetite) less often than women with the same level of depression, by
+about 0.3 and 0.2 logits, but with intervals that include zero. With
+`q6` and `q7` together as anchor, the estimates move by less than 0.01
+logits and the intervals get somewhat narrower, so the conclusions do
+not depend on which of the two is the anchor. The partial gamma in the
+curves points the same way for `q2` (0.41) and `q5` (-0.29). Whether
+differences of this size matter can be judged by their effect on the
+person locations, for example by comparing the persons’ locations with
+and without the items.
+
+### DIF by age
+
+For a numeric variable such as age, `covariate_var` replaces
+`group_var`, and age does not have to be cut into groups. DIF and impact
+are assumed to change linearly with age. Both are reported as the
+difference in logits between persons at two ages, set with
+`covariate_values`. Here these are 25 and 55 years, which are close to
+the default, the 10th and 90th percentiles (21 and 54 years). Values
+further apart give larger estimates from the same data, so choose them
+for their meaning and before seeing the results. Positive DIF means that
+persons aged 55 give higher responses to the item than persons aged 25
+at the same level of depression.
+
+`df_pcm` does not include age, so the data are prepared again with it.
+All respondents have a value for age.
+
+``` r
+
+df_age <- phq9 %>%
+  rownames_to_column("id") %>%
+  select(id, age, starts_with("q")) %>%
+  pivot_longer(starts_with("q"), names_to = "item",
+               values_to = "response") %>%
+  mutate(response = response + 1)
+```
+
+``` r
+
+dif_age <- dif_statistic(fit_pcm, covariate_var = age, data = df_age,
+                         covariate_values = c(25, 55), rope = 0,
+                         cores = 4, refresh = 0, seed = 2024)
+saveRDS(dif_age, "fits/dif_age_phq9.rds")
+```
+
+``` r
+
+dif_age <- readRDS("fits/dif_age_phq9.rds")
+```
+
+``` r
+
+dif_age$impact
+#> # A tibble: 1 × 4
+#>   estimate    sd  lower upper
+#>      <dbl> <dbl>  <dbl> <dbl>
+#> 1   -0.102 0.182 -0.452 0.252
+dif_age$summary
+#> # A tibble: 9 × 9
+#>   item  dif_estimate dif_sd dif_lower dif_upper     pd rope_percentage flag     
+#>   <chr>        <dbl>  <dbl>     <dbl>     <dbl>  <dbl>           <dbl> <chr>    
+#> 1 q1          0.0305  0.188    -0.340   0.401    0.565              NA Inconclu…
+#> 2 q2         -0.189   0.176    -0.539   0.161    0.855              NA Inconclu…
+#> 3 q3         -0.201   0.183    -0.560   0.156    0.864              NA Inconclu…
+#> 4 q4         -0.368   0.187    -0.739  -0.00936  0.978              NA DIF like…
+#> 5 q5         -0.168   0.180    -0.513   0.177    0.822              NA Inconclu…
+#> 6 q6         -0.461   0.185    -0.829  -0.0921   0.994              NA DIF like…
+#> 7 q7          0       0         0       0       NA                  NA Anchor   
+#> 8 q8         -0.0459  0.191    -0.415   0.319    0.591              NA Inconclu…
+#> 9 q9         -0.452   0.184    -0.817  -0.0998   0.994              NA DIF like…
+#> # ℹ 1 more variable: anchor <lgl>
+dif_age$anchor_criterion
+#> # A tibble: 9 × 4
+#>   item       dif  gini gini_pick_percentage
+#>   <chr>    <dbl> <dbl>                <dbl>
+#> 1 q1     0.237   0.418                11.0 
+#> 2 q2     0.0172  0.391                12.9 
+#> 3 q3     0.00470 0.372                13.0 
+#> 4 q4    -0.162   0.360                11.2 
+#> 5 q5     0.0384  0.399                13.2 
+#> 6 q6    -0.255   0.387                 6.9 
+#> 7 q7     0.206   0.439                11.2 
+#> 8 q8     0.160   0.431                12.4 
+#> 9 q9    -0.246   0.392                 8.35
+dif_age$plot
+```
+
+![\*\*Figure 12.\*\* \*DIF by age\*](figures/pcm-dif-age-1.png)
+
+**Figure 12.** *DIF by age*
+
+The output has the same parts as for gender, so `dif_age$anchor_plot`
+and
+[`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/reference/dif_reanchor.md)
+can be used in the same way.
+
+The difference in latent means between the two ages is small and
+uncertain, about -0.10 logits with an interval from -0.45 to 0.25.
+Relative to the anchor `q7`, persons aged 55 report `q6` and `q9` less
+often than persons aged 25 with the same level of depression, by about
+0.46 and 0.45 logits, and `q4` by about 0.37 logits. The intervals of
+the three items exclude zero, but only just for `q4`. This is weak
+evidence of DIF, for two reasons:
+
+- **The number of items.** The intervals are not adjusted for testing
+  several items. In a simulation with 400 persons and 8 items, 3 to 4%
+  of the items without DIF had an interval that excluded zero (see
+  [`?dif_statistic`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md)).
+  When no item had DIF, this happened for at least one item in about one
+  dataset of five ([simulation
+  study](https://pgmj.github.io/rasch_book/chapters/bayes-dif.html)).
+- **The anchor.** No item has the highest Gini criterion in more than
+  14% of the posterior draws, so the anchor is uncertain. The DIF of
+  `q7` is above the mean of all items, which makes the estimates of
+  `q4`, `q6` and `q9` larger than they are relative to that mean (-0.16,
+  -0.26 and -0.25, column `dif` in `anchor_criterion`).
+
+The result is a reason to look at `q6` and `q9` in other data, not to
+change the scale.
+
+DIF that rises and then falls with age can be missed, since the model is
+linear.
+[`plot_residual_covariate()`](https://pgmj.github.io/easyRaschBayes/reference/plot_residual_covariate.md)
+checks this. It shows the observed minus the expected item scores,
+smoothed over age. Applied to the DIF model, the curves should be close
+to 0. A remaining bend in an item’s curve means that a linear change
+with age does not describe its DIF well.
+
+``` r
+
+plot_residual_covariate(dif_age$dif_model, age, data = df_age)
+#> 14 of 5400 responses have Pareto k above 0.67, so their LOO predictions are unreliable.
+```
+
+![\*\*Figure 13.\*\* \*Item residuals by age, from the model with linear
+DIF by age\*](figures/pcm-dif-age-residuals-1.png)
+
+**Figure 13.** *Item residuals by age, from the model with linear DIF by
+age*
+
+The band covers one item at a time: without DIF, the whole curve of an
+item stays inside its band in about 95% of datasets. With nine items,
+some curve can therefore leave its band without DIF. In the same
+simulation, with no DIF in any item, this happened for at least one of
+the 8 items in about one dataset of three. When one item had DIF that
+rose and then fell, by 0.8 logits, the linear estimate found it in 2% of
+the datasets and the curve in 82% (see
+[`?plot_residual_covariate`](https://pgmj.github.io/easyRaschBayes/reference/plot_residual_covariate.md)).
+Read the shape and size of a departure, not only whether the band is
+crossed.
+
+Here the curve of `q3` leaves the band between about 19 and 24 years,
+where the observed scores are higher than expected, and slightly around
+age 33, where they are lower. The curve rises again after that, so the
+DIF of `q3` may not be linear in age. The largest residual is about 0.2
+score points, at age 18. The curve of `q9` is at the edge of its band in
+the early 50s, and the other curves stay inside. One or two curves
+outside can occur without DIF, so this is weak evidence, and a reason to
+look at `q3` in other data.
+
+The same plot for `fit_pcm`, the model without DIF, shows where along
+the age range an item departs from the Rasch model.
 
 ## Targeting
 
@@ -638,10 +1124,10 @@ thresholds, are marked in red with the posterior probability of that.
 plot_targeting(fit_pcm, category_labels = resp_labels)
 ```
 
-![\*\*Figure 10.\*\* \*Person-item
+![\*\*Figure 14.\*\* \*Person-item
 targeting\*](figures/pcm-targeting-1.png)
 
-**Figure 10.** *Person-item targeting*
+**Figure 14.** *Person-item targeting*
 
 The person locations (mean 0.45, SD 1.23) overlap the thresholds well.
 This sample was selected to have few respondents without symptoms, see
@@ -669,12 +1155,60 @@ person_draws <- fit_pcm %>%
   t()
 RMUreliability(person_draws)
 #>   rmu_estimate hdci_lowerbound hdci_upperbound .width .point .interval
-#> 1    0.8807332       0.8666336       0.8954398   0.95   mean      hdci
+#> 1    0.8806776       0.8660591       0.8950511   0.95   mean      hdci
 ```
 
 RMU ranges from 0 to 1, with higher values meaning more reliable person
 locations, and can be read like other reliability coefficients. Here it
 is 0.88, with an interval from 0.87 to 0.90.
+
+### Precision across the scale
+
+RMU is one value for the whole sample, but a scale does not measure
+equally well everywhere.
+[`plot_information()`](https://pgmj.github.io/easyRaschBayes/reference/plot_information.md)
+shows the test information at each location. Higher information means
+more precise measurement.
+
+``` r
+
+plot_information(fit_pcm)
+```
+
+![\*\*Figure 15.\*\* \*Test information across the latent
+scale\*](figures/pcm-information-1.png)
+
+**Figure 15.** *Test information across the latent scale*
+
+The information is highest, about 6.3, close to 0 on the scale, where
+many of the respondents are located. It is lower towards both ends, for
+example 2.7 at -2 and 3.3 at 2, so respondents with few or with severe
+symptoms are measured with less precision. The band shows the
+uncertainty of the curve itself, which comes from the estimated item
+parameters, and is narrow here.
+
+The standard error of measurement (SEM) in logits is 1 /
+\sqrt{\text{information}}, which is about 0.40 at 0, 0.61 at -2 and 0.55
+at 2. `statistic = "sem"` shows it across the scale, and
+`statistic = "reliability"` shows the conditional reliability.
+
+Three things to keep in mind when reading these curves:
+
+- **Short scales.** The SEM is an approximation that improves with the
+  number of items. With few items, and for locations far from the item
+  thresholds, it can be clearly wrong. Bayesian estimation does not
+  change this. The credible band shows the uncertainty of the item
+  parameters, not the error of the approximation.
+- **Reliability.** Information is sometimes converted to one reliability
+  coefficient as 1 - mean(SEM²) / variance of the person locations. With
+  few items or a homogeneous sample, this coefficient can be negative
+  ([Milanzi et al. 2015](#ref-milanzi_reliability_2015)).
+  `statistic = "reliability"` uses another formula, which is always
+  between 0 and 1. For one value for the sample, use
+  [`RMUreliability()`](https://pgmj.github.io/easyRaschBayes/reference/RMUreliability.md),
+  which does not use the test information.
+- **Local dependence**, as found above, makes the information look
+  higher than it is.
 
 ## Item and person parameters
 
@@ -760,16 +1294,16 @@ hist(ppar$person_estimates$eap, col = "lightblue", main = "",
      xlab = "Person location (EAP)")
 ```
 
-![\*\*Figure 11.\*\* \*Distribution of person locations
+![\*\*Figure 16.\*\* \*Distribution of person locations
 (EAP)\*](figures/pcm-ppar-1.png)
 
-**Figure 11.** *Distribution of person locations (EAP)*
+**Figure 16.** *Distribution of person locations (EAP)*
 
 ## References
 
 Bignardi, Giacomo, Rogier Kievit, and Paul-Christian Bürkner. 2026. *A
 General Method for Estimating Reliability Using Bayesian Measurement
-Uncertainty*. OSF. <https://osf.io/preprints/psyarxiv/h54k8>.
+Uncertainty*. OSF. <https://www.psyarxiv.org/h54k8>.
 
 Bürkner, Paul-Christian. 2021. “Bayesian Item Response Modeling in R
 with Brms and Stan.” *Journal of Statistical Software* 100: 1–54.
@@ -789,6 +1323,16 @@ Christensen, Karl Bang, Guido Makransky, and Mike Horton. 2017.
 Rasch Model Using Residual Correlations.” *Applied Psychological
 Measurement* 41 (3): 178–94. <https://doi.org/10.1177/0146621616677520>.
 
+Kallioinen, Noa, Topi Paananen, Paul-Christian Bürkner, and Aki Vehtari.
+2024. “Detecting and Diagnosing Prior and Likelihood Sensitivity with
+Power-Scaling.” *Statistics and Computing* 34: 57.
+<https://doi.org/10.1007/s11222-023-10366-5>.
+
+Kallioinen, Noa, Topi Paananen, Paul-Christian Bürkner, and Aki Vehtari.
+2026. “Priorsense: Efficient Prior and Likelihood Sensitivity Checks for
+Bayesian Models in R.” *Journal of Open Source Software* 11 (123).
+<https://doi.org/10.21105/joss.11036>.
+
 Kreiner, Svend. 2011. “A Note on Item–Restscore Association in Rasch
 Models.” *Applied Psychological Measurement* 35 (7): 557–61.
 <https://doi.org/10.1177/0146621611410227>.
@@ -803,9 +1347,35 @@ Predictive Model Checking for Multidimensionality in Item Response
 Theory.” *Applied Psychological Measurement* 33 (7): 519–37.
 <https://doi.org/10.1177/0146621608329504>.
 
+Milanzi, Elasma, Geert Molenberghs, Ariel Alonso, Geert Verbeke, and
+Paul De Boeck. 2015. “Reliability Measures in Item Response Theory:
+Manifest Versus Latent Correlation Functions.” *British Journal of
+Mathematical and Statistical Psychology* 68 (1): 43–64.
+<https://doi.org/10.1111/bmsp.12033>.
+
 Müller, Marianne. 2020. “Item Fit Statistics for Rasch Analysis: Can We
 Trust Them?” *Journal of Statistical Distributions and Applications* 7
 (1): 5. <https://doi.org/10.1186/s40488-020-00108-7>.
+
+Säilynoja, Teemu, Andrew R. Johnson, Osvaldo A. Martin, and Aki Vehtari.
+2025. *Recommendations for Visual Predictive Checks in Bayesian
+Workflow*. arXiv. <https://doi.org/10.48550/arXiv.2503.01509>.
+
+Strobl, Carolin, Julia Kopf, Lucas Kohler, Timo von Oertzen, and Achim
+Zeileis. 2021. “Anchor Point Selection: Scale Alignment Based on an
+Inequality Criterion.” *Applied Psychological Measurement* 45 (3):
+214–30. <https://doi.org/10.1177/0146621621990743>.
+
+Vehtari, Aki, Andrew Gelman, Daniel Simpson, Bob Carpenter, and
+Paul-Christian Bürkner. 2021. “Rank-Normalization, Folding, and
+Localization: An Improved \widehat{R} for Assessing Convergence of MCMC
+(with Discussion).” *Bayesian Analysis* 16 (2): 667–718.
+<https://doi.org/10.1214/20-BA1221>.
+
+Winter, Sonja D., Colleen L. Eddy, Wenxi Yang, and Wes Bonifay. 2025. “A
+Tutorial on Bayesian Item Response Theory: An Illustration Using the
+Teacher Stress Inventory-Short Form.” *Journal of School Psychology*
+109: 101427. <https://doi.org/10.1016/j.jsp.2024.101427>.
 
 Yen, Wendy M. 1984. “Effects of Local Item Dependence on the Fit and
 Equating Performance of the Three-Parameter Logistic Model.” *Applied

@@ -16,7 +16,8 @@ item_restscore_statistic(
   model,
   item_var = item,
   person_var = id,
-  ndraws_use = NULL
+  ndraws_use = NULL,
+  facet_var = NULL
 )
 ```
 
@@ -47,6 +48,12 @@ item_restscore_statistic(
   Optional positive integer. If specified, a random subset of posterior
   draws of this size is used. If `NULL` (the default), all draws are
   used.
+
+- facet_var:
+
+  Optional unquoted variable name of a third facet in a many-facet Rasch
+  model, for example `rater`. Each item x facet combination (cell) is
+  then treated as an item. See the section on many-facet models.
 
 ## Value
 
@@ -150,8 +157,8 @@ Because replication conditions on the total scores, the reference
 distribution does not depend on the person locations. The data are still
 used to estimate the item parameters, but these are few relative to the
 number of persons. This removes the main reason why posterior predictive
-p-values based on person parameters drawn from the same data are
-conservative (Robins et al., 2000).
+p-values based on person parameters drawn from the same data flag misfit
+less often than their nominal level (Robins et al., 2000).
 
 The `gamma_diff` interval describes how far the observed sample departs
 from the model expectation, given the uncertainty in the item
@@ -166,9 +173,31 @@ deviation of its replicated gammas. Its reference is the largest
 absolute standardised deviation across items within each replicated
 dataset, so it accounts for testing all items at once.
 
+## Many-facet models
+
+With `facet_var`, for a model such as
+`rating ~ 1 + item + (1 | rater) + (1 | id)`, each item x facet
+combination (cell) is treated as an item. The rest score is the person's
+total over all their ratings minus the cell, and the total score is
+sufficient for the person location as long as every facet enters the
+model additively. Persons rated by different raters have different sets
+of cells, which is handled like missing responses. In both output tables
+the first columns are `cell` (labelled `"item:facet"`), the item
+variable and the facet variable. `p_adj` adjusts over all cells. Gamma
+does not pool over cells, so there is no `by` argument as in
+[`infit_statistic`](https://pgmj.github.io/easyRaschBayes/reference/infit_statistic.md).
+The facet variable must be in the model formula. A person x facet (halo)
+term is handled as described in
+[`infit_statistic`](https://pgmj.github.io/easyRaschBayes/reference/infit_statistic.md).
+
 With missing responses, the total and rest-scores are sums over the
 items a person answered, scored from 0. The conditional distribution is
 computed for each person's set of answered items.
+
+**Calibration.** In simulations under a fitting Rasch model, the
+p-values of the conditional method were close to uniform. The simulation
+study is reported at
+<https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html>.
 
 Replication uses random numbers, so call
 [`set.seed()`](https://rdrr.io/r/base/Random.html) first for
@@ -226,23 +255,17 @@ fit_pcm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000 
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Item-restscore association
 irs <- item_restscore_statistic(
   model      = fit_pcm,
   ndraws_use = 100 # use at least 500
 )
-#> Error: object 'fit_pcm' not found
 
 # Post-process draws
 irs_results <- item_restscore_post(irs)
-#> Error: object 'irs' not found
 irs_results$summary
-#> Error: object 'irs_results' not found
 irs_results$plot
-#> Error: object 'irs_results' not found
 
 # --- Dichotomous Rasch Model ---
 
@@ -260,21 +283,15 @@ fit_rm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000 
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 irs_rm <- item_restscore_statistic(
   model      = fit_rm,
   ndraws_use = 100 # use at least 500
 )
-#> Error: object 'fit_rm' not found
 
 # Post-process draws
 irs_results <- item_restscore_post(irs_rm)
-#> Error: object 'irs_rm' not found
 irs_results$summary
-#> Error: object 'irs_results' not found
 irs_results$plot
-#> Error: object 'irs_results' not found
 # }
 ```

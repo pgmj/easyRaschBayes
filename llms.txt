@@ -3,9 +3,10 @@
 `easyRaschBayes` provides Rasch measurement theory analysis workflows
 for Bayesian item response theory models fitted with
 [brms](https://paulbuerkner.com/brms/). It supports dichotomous Rasch
-models, partial credit and rating scale models, and a hurdle partial
-credit model for data with many zero responses. All output exposes the
-full posterior distribution.
+models, partial credit and rating scale models, many-facet Rasch models
+(for example items rated by raters), and a hurdle partial credit model
+for data with many zero responses. All output exposes the full posterior
+distribution.
 
 The frequentist counterpart is
 [`easyRasch2`](https://pgmj.github.io/easyRasch2/), which uses
@@ -14,6 +15,11 @@ Both packages include the same `phq9` example data, and their vignettes
 analyse it side by side. For broader Rasch-analysis tutorials, see the
 [vignette](https://pgmj.github.io/raschrvignette/RaschRvign.html) for
 the archived package [`easyRasch`](https://pgmj.github.io/easyRasch/).
+
+The simulation studies behind the methods are reported in the online
+book [Rasch Measurement
+Explorations](https://pgmj.github.io/rasch_book/), which has a part on
+Bayesian Rasch models.
 
 ## Statement of need
 
@@ -43,18 +49,20 @@ Or install the development version from GitHub:
 remotes::install_github("pgmj/easyRaschBayes")
 ```
 
-The development version changes several defaults and outputs, among them
-conditional item fit given the total score and a new targeting plot. See
-the [changelog](https://pgmj.github.io/easyRaschBayes/news/index.html).
+The development version adds many-facet Rasch models, DIF by a numeric
+variable, a new default anchor for DIF, calibration plots, test
+information and a sum score check. See the [dev
+changelog](https://pgmj.github.io/easyRaschBayes/dev/news/index.html).
 
-The hurdle partial credit model needs a patched version of `brms`, since
-CRAN `brms` 2.23 cannot fit custom ordinal families with item-specific
-thresholds:
+easyRaschBayes requires `brms` 2.24.0 or later, the first version that
+fits the hurdle partial credit model (custom ordinal families with
+item-specific thresholds).
 
-``` r
-
-remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
-```
+**Faster fitting (optional).** With `brms` 2.24.0 or later,
+`brm(..., backend = "stanli")` samples without compiling the model. See
+the [PCM
+vignette](https://pgmj.github.io/easyRaschBayes/articles/pcm-rasch-analysis.html)
+for setup.
 
 ## Key design principles
 
@@ -71,9 +79,12 @@ remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
   scores (Kreiner, 2011), and infit follows the conditional infit of
   Christensen et al. (2013). Replicated data are drawn conditional on
   each person’s total score. In null simulations the restscore and Q3
-  posterior predictive p-values were close to uniform, while infit stays
-  conservative, so infit and restscore are meant to be used together.
-  Posterior predictive p-values are not measures of the size of misfit.
+  posterior predictive p-values were close to uniform, while infit
+  flagged misfit less often than its nominal level ([simulation study of
+  item
+  fit](https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html)),
+  so infit and restscore are meant to be used together. Posterior
+  predictive p-values are not measures of the size of misfit.
 - **Output**: tibbles for tables and `ggplot2` figures. Infit,
   item-restscore and Q3 are computed per draw by `*_statistic()`
   functions and summarised and plotted by `*_post()` functions, so the
@@ -98,6 +109,9 @@ remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
 - [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/reference/plot_icc.md):
   conditional item characteristic curves in class intervals of the total
   score
+- [`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration.md):
+  calibration of the predicted response probabilities, by item or
+  pooled, with leave-one-out predictions
 - [`fit_statistic_pcm()`](https://pgmj.github.io/easyRaschBayes/reference/fit_statistic_pcm.md),
   [`fit_statistic_rm()`](https://pgmj.github.io/easyRaschBayes/reference/fit_statistic_rm.md):
   general posterior predictive item and person fit with user-supplied
@@ -122,7 +136,15 @@ remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
 - [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md):
   refits the model with item-specific group differences, estimates the
   difference in latent means (impact) separately, and summarises the
-  posterior of each item’s DIF
+  posterior of each item’s DIF. With `covariate_var`, DIF by a numeric
+  variable such as age, without cutting it into groups
+- [`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/reference/dif_reanchor.md):
+  applies another anchor to a
+  [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md)
+  result without refitting the model
+- [`plot_residual_covariate()`](https://pgmj.github.io/easyRaschBayes/reference/plot_residual_covariate.md):
+  observed minus expected item scores along a numeric variable such as
+  age
 - [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/reference/plot_icc.md)
   with `dif_var`: conditional item characteristic curves by group, with
   partial gamma
@@ -142,9 +164,15 @@ remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
   category is the most likely, threshold credible intervals, and the
   posterior probability of collapsed categories and disordered
   thresholds
+- [`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/reference/plot_sumscore.md):
+  observed sum scores against those the model predicts for new persons,
+  also for the hurdle partial credit model
 - [`RMUreliability()`](https://pgmj.github.io/easyRaschBayes/reference/RMUreliability.md):
   reliability from relative measurement uncertainty (Bignardi et al.,
   2026)
+- [`plot_information()`](https://pgmj.github.io/easyRaschBayes/reference/plot_information.md):
+  test information, SEM or conditional reliability across the latent
+  scale, with a credible band
 
 ### Item and person parameters
 
@@ -154,6 +182,38 @@ remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
   EAP and WLE person locations, and a sum score to WLE table
 - [`posterior_to_prior()`](https://pgmj.github.io/easyRaschBayes/reference/posterior_to_prior.md):
   informative priors from a fitted model, for use in a new model
+
+### Many-facet Rasch models
+
+- `facet_var` in
+  [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/infit_statistic.md),
+  [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/item_restscore_statistic.md),
+  [`q3_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/q3_statistic.md),
+  [`plot_residual_pca()`](https://pgmj.github.io/easyRaschBayes/reference/plot_residual_pca.md)
+  and
+  [`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration.md):
+  fit with raters (or another facet), each item x rater combination
+  treated as an item; Q3 pairs are labelled by `pair_type` (same rater,
+  same item, other)
+- [`facet_descriptives()`](https://pgmj.github.io/easyRaschBayes/reference/facet_descriptives.md):
+  tables of the rating design, the ratings of each rater and the
+  agreement of rater pairs, from the raw data
+- [`plot_facet_design()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_design.md),
+  [`plot_facet_categories()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_categories.md),
+  [`plot_facet_profile()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_profile.md):
+  persons shared by raters, category use by rater, and item profiles by
+  rater, from the raw data
+- [`facet_parameters()`](https://pgmj.github.io/easyRaschBayes/reference/facet_parameters.md):
+  rater severity with credible intervals, number of ratings, observed
+  and fair average rating
+- [`interaction_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/interaction_statistic.md):
+  rater x item bias and differential severity between two groups of
+  persons
+- [`plot_facet_map()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_map.md):
+  persons, raters, items and the rating scale on one logit scale
+- [`contr_sum_zero()`](https://pgmj.github.io/easyRaschBayes/reference/contr_sum_zero.md):
+  orthonormal sum-to-zero contrasts for a small fixed facet, so every
+  level gets the same prior variance
 
 ### Hurdle partial credit model
 
@@ -168,7 +228,8 @@ remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
   [`person_parameters_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/person_parameters_hpcm.md),
   [`RMUreliability_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/RMUreliability_hpcm.md),
   [`plot_icc_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_icc_hpcm.md),
-  [`plot_targeting_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_targeting_hpcm.md):
+  [`plot_targeting_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_targeting_hpcm.md),
+  [`plot_calibration_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration_hpcm.md):
   the diagnostics above for each part of the model
 
 ### Data visualization
@@ -196,6 +257,10 @@ remotes::install_github("rpsychologist/brms@fix-custom-ordinal-grouped-thres")
   model](https://pgmj.github.io/easyRaschBayes/articles/hpcm-rasch-analysis.html),
   `phq9_nhanes` analysed with an ordinary and a hurdle partial credit
   model
+- [Many-facet Rasch
+  models](https://pgmj.github.io/easyRaschBayes/articles/mfrm-rasch-analysis.html),
+  simulated ratings by raters, with rater severity, fit, bias and halo
+  (development version)
 
 There is also a [comparison with frequentist Rasch tools in
 R](https://pgmj.github.io/rasch_bayes_comp.html).
@@ -241,7 +306,7 @@ plot_targeting(fit)
 
 - Bignardi, G., Kievit, R., & Bürkner, P.-C. (2026). A general method
   for estimating reliability using Bayesian measurement uncertainty.
-  *OSF*. <https://osf.io/preprints/psyarxiv/h54k8>
+  *OSF*. <https://www.psyarxiv.org/h54k8>
 - Bürkner, P.-C. (2020). Analysing Standard Progressive Matrices
   (SPM-LS) with Bayesian item response models. *Journal of Intelligence,
   8*(1). <https://doi.org/10.3390/jintelligence8010005>
@@ -296,6 +361,8 @@ GPL (\>= 3)
   : Summarize and Plot Item-Restscore Associations
 - [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/reference/plot_icc.md)
   : Item Characteristic Curves with Class Intervals
+- [`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration.md)
+  : PAV-Adjusted Calibration Plot of Response Category Events
 - [`fit_statistic_pcm()`](https://pgmj.github.io/easyRaschBayes/reference/fit_statistic_pcm.md)
   : Posterior Predictive Item Fit Statistic for Bayesian IRT Models
 - [`fit_statistic_rm()`](https://pgmj.github.io/easyRaschBayes/reference/fit_statistic_rm.md)
@@ -315,10 +382,19 @@ GPL (\>= 3)
 - [`plot_residual_pca()`](https://pgmj.github.io/easyRaschBayes/reference/plot_residual_pca.md)
   : Residual PCA Contrast Plot for Bayesian IRT Models
 
+## Person Distribution
+
+- [`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/reference/plot_sumscore.md)
+  : Sum Score Predictive Check
+
 ## Differential Item Functioning
 
 - [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md)
   : Differential Item Functioning (DIF) Analysis for Bayesian IRT Models
+- [`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/reference/dif_reanchor.md)
+  : Re-anchor a DIF result without refitting
+- [`plot_residual_covariate()`](https://pgmj.github.io/easyRaschBayes/reference/plot_residual_covariate.md)
+  : Item Residuals Along a Continuous Covariate
 - [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/reference/plot_icc.md)
   : Item Characteristic Curves with Class Intervals
 
@@ -344,6 +420,8 @@ GPL (\>= 3)
 - [`RMUreliability()`](https://pgmj.github.io/easyRaschBayes/reference/RMUreliability.md)
   : Estimate reliability (Relative Measurement Uncertainty) from
   Bayesian measurement models
+- [`plot_information()`](https://pgmj.github.io/easyRaschBayes/reference/plot_information.md)
+  : Test Information Curve with Credible Band
 
 ## Other
 
@@ -353,6 +431,29 @@ GPL (\>= 3)
   : Extract Person Parameters from a Bayesian Rasch Model
 - [`posterior_to_prior()`](https://pgmj.github.io/easyRaschBayes/reference/posterior_to_prior.md)
   : Extract Informative Priors from a Fitted Bayesian IRT Model
+
+## Many-Facet Models
+
+Use `facet_var` in infit_statistic(), item_restscore_statistic(),
+q3_statistic(), plot_residual_pca() and plot_calibration() for fit with
+raters.
+
+- [`facet_descriptives()`](https://pgmj.github.io/easyRaschBayes/reference/facet_descriptives.md)
+  : Descriptives for Many-Facet Data
+- [`plot_facet_design()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_design.md)
+  : Plot the Rating Design of Many-Facet Data
+- [`plot_facet_categories()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_categories.md)
+  : Plot Category Use by Rater
+- [`plot_facet_profile()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_profile.md)
+  : Plot Item Profiles by Rater
+- [`facet_parameters()`](https://pgmj.github.io/easyRaschBayes/reference/facet_parameters.md)
+  : Facet Parameters from a Many-Facet Rasch Model
+- [`interaction_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/interaction_statistic.md)
+  : Rater interaction (bias) analysis for many-facet Rasch models
+- [`plot_facet_map()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_map.md)
+  : Facet Map (Wright Map) for a Many-Facet Rasch Model
+- [`contr_sum_zero()`](https://pgmj.github.io/easyRaschBayes/reference/contr_sum_zero.md)
+  : Orthonormal sum-to-zero contrasts
 
 ## Data
 
@@ -378,8 +479,12 @@ GPL (\>= 3)
   : Relative Measurement Uncertainty Reliability for the Hurdle PCM
 - [`plot_icc_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_icc_hpcm.md)
   : Item Characteristic Curves with Class Intervals for Hurdle PCM
+- [`plot_calibration_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration_hpcm.md)
+  : PAV-Adjusted Calibration Plot for the Hurdle Partial Credit Model
 - [`plot_targeting_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_targeting_hpcm.md)
   : Person-Item Targeting Plot for the Hurdle Partial Credit Model
+- [`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/reference/plot_sumscore.md)
+  : Sum Score Predictive Check
 
 # Articles
 
@@ -387,5 +492,7 @@ GPL (\>= 3)
 
 - [Hurdle Partial Credit Model with
   easyRaschBayes](https://pgmj.github.io/easyRaschBayes/articles/hpcm-rasch-analysis.md):
+- [Many-Facet Rasch Models with
+  easyRaschBayes](https://pgmj.github.io/easyRaschBayes/articles/mfrm-rasch-analysis.md):
 - [Rasch Partial Credit Model with
   easyRaschBayes](https://pgmj.github.io/easyRaschBayes/articles/pcm-rasch-analysis.md):

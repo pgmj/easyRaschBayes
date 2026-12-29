@@ -104,7 +104,9 @@ plot_targeting(
   Character. `"categories"` (the default) draws each item as a bar
   partitioned into response-category bands, with the threshold estimates
   and their credible intervals below it. `"thresholds"` draws a
-  dot-and-whisker plot of the thresholds.
+  dot-and-whisker plot of the thresholds, and is the only choice for the
+  `cumulative`, `sratio` and `cratio` families and for links without
+  category bands (see Details).
 
 - person_estimate:
 
@@ -213,6 +215,18 @@ below the bar mark each pair of disordered thresholds and give the
 distance between them in logits. The two outer bands fade towards the
 panel edge, since they are open-ended.
 
+For `acat` and `bernoulli` models with another link, the boundaries are
+computed for that link. With cloglog, a threshold is the location where
+the probability of the higher of two adjacent categories is 0.63, so the
+two are equally likely 0.37 units below the threshold. With symmetric
+links (probit, cauchit) the boundaries of ordered thresholds are the
+thresholds, as for the logit. Bands are not available for other links
+(for example log), or for the `cumulative`, `sratio` and `cratio`
+families, where a threshold is not the location at which two adjacent
+categories are equally likely. These models stop with
+`panel = "categories"`. With `panel = "thresholds"` they are plotted,
+and `categories` is `NULL` in the list output.
+
 **Posterior probabilities.** The same category structure is computed for
 every posterior draw. Each red tick is labelled with the posterior
 probability that its category is never the most likely response, and
@@ -225,7 +239,8 @@ of the person random effects, shifted by the same constant as the
 thresholds. `"wle"` uses the WLEs of
 [`person_parameters`](https://pgmj.github.io/easyRaschBayes/reference/person_parameters.md),
 which are finite at extreme scores and use the items each person
-answered.
+answered. They require `bernoulli` or `acat` with the logit link and
+equal discrimination, and at most one response per person and item.
 
 ## References
 
@@ -268,31 +283,23 @@ fit_pcm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 # Default: category bands, EAP person locations, items in data order
 plot_targeting(fit_pcm)
-#> Error: object 'fit_pcm' not found
 
 # WLE person locations, items sorted by location, labelled categories
 plot_targeting(fit_pcm, person_estimate = "wle", sort_items = "location",
                category_labels = c("Not at all", "Several days",
                                   "More than half the days",
                                   "Nearly every day"))
-#> Error: object 'fit_pcm' not found
 
 # Dot-and-whisker panel
 plot_targeting(fit_pcm, panel = "thresholds")
-#> Error: object 'fit_pcm' not found
 
 # Panels and posterior summaries of the category structure
 res <- plot_targeting(fit_pcm, output = "list")
-#> Error: object 'fit_pcm' not found
 res$categories
-#> Error: object 'res' not found
 res$disordered
-#> Error: object 'res' not found
 
 # --- Dichotomous Rasch Model ---
 
@@ -310,10 +317,7 @@ fit_rm <- brm(
   cores  = 1, # use more cores if you have
   iter   = 500 # use at least 2000
 )
-#> Compiling Stan program...
-#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 
 plot_targeting(fit_rm, sort_items = "location")
-#> Error: object 'fit_rm' not found
 # }
 ```

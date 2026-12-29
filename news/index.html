@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,6 +20,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/pcm-rasch-analysis.html">Rasch Partial Credit Model</a></li>
     <li><a class="dropdown-item" href="../articles/hpcm-rasch-analysis.html">Hurdle Partial Credit Model</a></li>
+    <li><a class="dropdown-item" href="../articles/mfrm-rasch-analysis.html">Many-Facet Rasch Models</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -38,7 +39,85 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.0" id="easyraschbayes-040">easyRaschBayes 0.4.0<a class="anchor" aria-label="anchor" href="#easyraschbayes-040"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.5.0" id="easyraschbayes-050">easyRaschBayes 0.5.0<a class="anchor" aria-label="anchor" href="#easyraschbayes-050"></a></h2>
+<p>Requires <code>brms</code> 2.24.0 or later. The hurdle PCM (<code><a href="../reference/hurdle_acat.html">hurdle_acat()</a></code>) now runs with <code>brms</code> from CRAN, without the patched branch.</p>
+<div class="section level3">
+<h3 id="changes-to-results-0-5-0">Changes to results<a class="anchor" aria-label="anchor" href="#changes-to-results-0-5-0"></a></h3>
+<ul><li>
+<code><a href="../reference/dif_statistic.html">dif_statistic()</a></code>: the default anchor is now the single item chosen with the Gini criterion (Strobl et al., 2021), instead of the mean of all items, which flagged items without DIF when several items had DIF in the same direction. <code>anchor = "mean"</code> anchors on the mean of all items, and is used automatically with fewer than three items. <strong>DIF estimates, impact and flags change for all DIF types.</strong>
+</li>
+<li>
+<code><a href="../reference/dif_statistic.html">dif_statistic()</a></code>: uniform and dichotomous DIF are now item x group effects with normal priors instead of item random slopes, which shrank DIF towards zero. A random item intercept, <code>(1 | item)</code>, is replaced by fixed item effects in the DIF model. <strong>Results change for both.</strong>
+</li>
+<li>
+<code><a href="../reference/dif_statistic.html">dif_statistic()</a></code> stops if the baseline model already contains <code>group_var</code> (uniform and dichotomous DIF).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-5-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-5-0"></a></h3>
+<div class="section level4">
+<h4 id="many-facet-rasch-models-0-5-0">Many-facet Rasch models<a class="anchor" aria-label="anchor" href="#many-facet-rasch-models-0-5-0"></a></h4>
+<ul><li>
+<code><a href="../reference/infit_statistic.html">infit_statistic()</a></code>, <code><a href="../reference/item_restscore_statistic.html">item_restscore_statistic()</a></code> and <code><a href="../reference/q3_statistic.html">q3_statistic()</a></code>: new <code>facet_var</code> argument, for example <code>facet_var = rater</code>. Each item x rater combination is treated as an item. <code><a href="../reference/infit_statistic.html">infit_statistic()</a></code> can also pool over raters or items (<code>by</code>), and Q3 output gets a <code>pair_type</code> column. A warning flags rating designs that do not connect all raters and items.</li>
+<li>
+<code><a href="../reference/plot_residual_pca.html">plot_residual_pca()</a></code>: new <code>facet_var</code> argument. Each person x rater combination is treated as a person.</li>
+<li>New <code><a href="../reference/facet_parameters.html">facet_parameters()</a></code>: rater severity with observed and fair average ratings.</li>
+<li>New <code><a href="../reference/interaction_statistic.html">interaction_statistic()</a></code>: rater x item bias, and differential severity between two groups of persons.</li>
+<li>New <code><a href="../reference/plot_facet_map.html">plot_facet_map()</a></code>: persons, raters, items and the rating scale on one logit scale.</li>
+<li>New <code><a href="../reference/facet_descriptives.html">facet_descriptives()</a></code>: tables of the rating design, the ratings of each rater and the agreement of rater pairs, from the raw data.</li>
+<li>New <code><a href="../reference/plot_facet_design.html">plot_facet_design()</a></code>, <code><a href="../reference/plot_facet_categories.html">plot_facet_categories()</a></code> and <code><a href="../reference/plot_facet_profile.html">plot_facet_profile()</a></code>: persons shared by raters, category use by rater, and item profiles by rater, from the raw data.</li>
+<li>New <code><a href="../reference/contr_sum_zero.html">contr_sum_zero()</a></code>: sum-to-zero contrasts that give every level of a fixed factor the same prior variance.</li>
+<li>New vignette “Many-Facet Rasch Models with easyRaschBayes”.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="differential-item-functioning-0-5-0">Differential item functioning<a class="anchor" aria-label="anchor" href="#differential-item-functioning-0-5-0"></a></h4>
+<ul><li>
+<code><a href="../reference/dif_statistic.html">dif_statistic()</a></code>: new <code>covariate_var</code> argument estimates DIF by a numeric variable such as age, as the difference in logits between two of its values (<code>covariate_values</code>).</li>
+<li>
+<code><a href="../reference/dif_statistic.html">dif_statistic()</a></code>: new <code>anchor_items</code> argument to choose the anchor, and new output <code>anchor_criterion</code> and <code>anchor_plot</code>. For <code>dif_type = "non-uniform"</code>, <code>spacing</code> compares the distances between thresholds across groups.</li>
+<li>New <code><a href="../reference/dif_reanchor.html">dif_reanchor()</a></code> applies another anchor to a <code><a href="../reference/dif_statistic.html">dif_statistic()</a></code> result without refitting.</li>
+<li>
+<code>dif_statistic(refit = FALSE)</code> also returns <code>dif_data</code> and <code>dif_prior</code>, so the DIF model can be fitted with <code><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm()</a></code> directly.</li>
+<li>New <code><a href="../reference/plot_residual_covariate.html">plot_residual_covariate()</a></code>: observed minus expected item scores smoothed over a numeric variable such as age.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="model-checks-and-information-0-5-0">Model checks and information<a class="anchor" aria-label="anchor" href="#model-checks-and-information-0-5-0"></a></h4>
+<ul><li>New <code><a href="../reference/plot_calibration.html">plot_calibration()</a></code> and <code><a href="../reference/plot_calibration_hpcm.html">plot_calibration_hpcm()</a></code>: PAV-adjusted calibration plots (Säilynoja et al., 2025) by item, pooled or by rater, with leave-one-out predictions by default.</li>
+<li>New <code><a href="../reference/plot_sumscore.html">plot_sumscore()</a></code>: observed sum scores against those predicted for new persons, also for the hurdle partial credit model.</li>
+<li>New <code><a href="../reference/plot_information.html">plot_information()</a></code>: test information, standard error of measurement or conditional reliability across the latent scale.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="data-plots-0-5-0">Data plots<a class="anchor" aria-label="anchor" href="#data-plots-0-5-0"></a></h4>
+<ul><li>
+<code><a href="../reference/plot_bars.html">plot_bars()</a></code> and <code><a href="../reference/plot_stackedbars.html">plot_stackedbars()</a></code>: counts are easier to read. <code>viridis_option</code> and <code>viridis_end</code> in <code><a href="../reference/plot_bars.html">plot_bars()</a></code> now set the bar colors, and <code>text_y</code> is deprecated.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="speed-0-5-0">Speed<a class="anchor" aria-label="anchor" href="#speed-0-5-0"></a></h4>
+<ul><li>The conditional methods of <code><a href="../reference/infit_statistic.html">infit_statistic()</a></code>, <code><a href="../reference/item_restscore_statistic.html">item_restscore_statistic()</a></code> and <code><a href="../reference/q3_statistic.html">q3_statistic()</a></code> are faster and use less memory when persons answer only some items. Results for complete data are unchanged. With missing responses they differ only by simulation noise.</li>
+<li>
+<code><a href="../reference/q3_post.html">q3_post()</a></code> and <code>q3_statistic(method = "theta")</code> are faster with many item pairs.</li>
+</ul></div>
+</div>
+<div class="section level3">
+<h3 id="bug-fixes-0-5-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-5-0"></a></h3>
+<ul><li>Models with fixed item effects and a covariate whose name starts with the item variable’s name, such as <code>item_order</code> next to <code>item</code>: the covariate was read as an item effect. The functions stopped with an error, or returned <strong>wrong item locations</strong> for item labels with spaces or punctuation, and <code><a href="../reference/posterior_to_prior.html">posterior_to_prior()</a></code> wrote an item prior for the covariate.</li>
+<li>Models with fixed item effects and an intercept: treatment coding of the items was assumed. Other contrasts, such as <code><a href="https://rdrr.io/r/stats/contrast.html" class="external-link">contr.sum()</a></code>, gave an error, or <strong>wrong item locations</strong> for item labels with spaces or punctuation. If the contrasts were set with <code>options(contrasts = ...)</code>, set the same option when running the functions.</li>
+<li>
+<code><a href="../reference/person_parameters.html">person_parameters()</a></code> and <code><a href="../reference/item_parameters.html">item_parameters()</a></code> used Rasch formulas for models with another link or ordinal family, or with a discrimination parameter (<code>disc</code>). <code>wle</code> and <code>wle_se</code> are now <code>NA</code>, and <code>score_table</code> and <code>item_information</code> are <code>NULL</code>, with a message.</li>
+<li>
+<code><a href="../reference/person_parameters.html">person_parameters()</a></code> returned missing or <strong>wrong WLEs</strong> when persons had several responses to the same item, for example from several raters. <code>wle</code> and <code>wle_se</code> are now <code>NA</code> and <code>score_table</code> is <code>NULL</code>, with a message, and <code>plot_targeting(person_estimate = "wle")</code> stops. EAP estimates are unchanged.</li>
+<li>
+<code><a href="../reference/plot_targeting.html">plot_targeting()</a></code>: the category bands were wrong for <code>acat</code> and <code>bernoulli</code> models with another link than logit, and for the <code>cumulative</code>, <code>sratio</code> and <code>cratio</code> families. The bands now use the model’s link. For these families, and for links without band formulas, only <code>panel = "thresholds"</code> is available.</li>
+<li>
+<code>plot_targeting(person_estimate = "wle")</code> and <code><a href="../reference/plot_icc.html">plot_icc()</a></code> now stop for models whose link they do not support.</li>
+<li>
+<code><a href="../reference/plot_targeting.html">plot_targeting()</a></code> and <code><a href="../reference/plot_targeting_hpcm.html">plot_targeting_hpcm()</a></code>: the panels had different x axes, so the same location was at different horizontal positions.</li>
+<li>
+<code><a href="../reference/item_restscore_statistic.html">item_restscore_statistic()</a></code> failed when a person with a total score of 0 had a pattern of missing responses that no other person had.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.0" id="easyraschbayes-040">easyRaschBayes 0.4.0<a class="anchor" aria-label="anchor" href="#easyraschbayes-040"></a></h2><p class="text-muted">CRAN release: 2026-11-10</p>
+<p>CRAN release: 2026-11-10</p>
 <div class="section level3">
 <h3 id="breaking-changes-0-4-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-4-0"></a></h3>
 <ul><li>

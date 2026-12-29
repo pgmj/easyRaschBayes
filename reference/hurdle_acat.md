@@ -48,14 +48,10 @@ trait.
 ## brms compatibility note
 
 The custom family relies on brms's native ordinal infrastructure
-(`specials = "ordinal"` + `thres(gr = item)`). On CRAN brms 2.23.x this
-combination emits invalid Stan code for custom ordinal families with
-grouped thresholds. A patched branch is available:
-
-
-    devtools::install_github(
-      "rpsychologist/brms@fix-custom-ordinal-grouped-thres"
-    )
+(`specials = "ordinal"` + `thres(gr = item)`). brms 2.23 and earlier
+produce invalid Stan code for custom ordinal families with grouped
+thresholds. The family needs brms 2.24.0 or later, which easyRaschBayes
+requires.
 
 ## Sign convention
 

@@ -1,6 +1,187 @@
 # Changelog
 
+## easyRaschBayes 0.5.0
+
+Requires `brms` 2.24.0 or later. The hurdle PCM
+([`hurdle_acat()`](https://pgmj.github.io/easyRaschBayes/reference/hurdle_acat.md))
+now runs with `brms` from CRAN, without the patched branch.
+
+### Changes to results
+
+- [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md):
+  the default anchor is now the single item chosen with the Gini
+  criterion (Strobl et al., 2021), instead of the mean of all items,
+  which flagged items without DIF when several items had DIF in the same
+  direction. `anchor = "mean"` anchors on the mean of all items, and is
+  used automatically with fewer than three items. **DIF estimates,
+  impact and flags change for all DIF types.**
+- [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md):
+  uniform and dichotomous DIF are now item x group effects with normal
+  priors instead of item random slopes, which shrank DIF towards zero. A
+  random item intercept, `(1 | item)`, is replaced by fixed item effects
+  in the DIF model. **Results change for both.**
+- [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md)
+  stops if the baseline model already contains `group_var` (uniform and
+  dichotomous DIF).
+
+### New features
+
+#### Many-facet Rasch models
+
+- [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/infit_statistic.md),
+  [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/item_restscore_statistic.md)
+  and
+  [`q3_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/q3_statistic.md):
+  new `facet_var` argument, for example `facet_var = rater`. Each item x
+  rater combination is treated as an item.
+  [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/infit_statistic.md)
+  can also pool over raters or items (`by`), and Q3 output gets a
+  `pair_type` column. A warning flags rating designs that do not connect
+  all raters and items.
+- [`plot_residual_pca()`](https://pgmj.github.io/easyRaschBayes/reference/plot_residual_pca.md):
+  new `facet_var` argument. Each person x rater combination is treated
+  as a person.
+- New
+  [`facet_parameters()`](https://pgmj.github.io/easyRaschBayes/reference/facet_parameters.md):
+  rater severity with observed and fair average ratings.
+- New
+  [`interaction_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/interaction_statistic.md):
+  rater x item bias, and differential severity between two groups of
+  persons.
+- New
+  [`plot_facet_map()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_map.md):
+  persons, raters, items and the rating scale on one logit scale.
+- New
+  [`facet_descriptives()`](https://pgmj.github.io/easyRaschBayes/reference/facet_descriptives.md):
+  tables of the rating design, the ratings of each rater and the
+  agreement of rater pairs, from the raw data.
+- New
+  [`plot_facet_design()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_design.md),
+  [`plot_facet_categories()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_categories.md)
+  and
+  [`plot_facet_profile()`](https://pgmj.github.io/easyRaschBayes/reference/plot_facet_profile.md):
+  persons shared by raters, category use by rater, and item profiles by
+  rater, from the raw data.
+- New
+  [`contr_sum_zero()`](https://pgmj.github.io/easyRaschBayes/reference/contr_sum_zero.md):
+  sum-to-zero contrasts that give every level of a fixed factor the same
+  prior variance.
+- New vignette “Many-Facet Rasch Models with easyRaschBayes”.
+
+#### Differential item functioning
+
+- [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md):
+  new `covariate_var` argument estimates DIF by a numeric variable such
+  as age, as the difference in logits between two of its values
+  (`covariate_values`).
+- [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md):
+  new `anchor_items` argument to choose the anchor, and new output
+  `anchor_criterion` and `anchor_plot`. For `dif_type = "non-uniform"`,
+  `spacing` compares the distances between thresholds across groups.
+- New
+  [`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/reference/dif_reanchor.md)
+  applies another anchor to a
+  [`dif_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/dif_statistic.md)
+  result without refitting.
+- `dif_statistic(refit = FALSE)` also returns `dif_data` and
+  `dif_prior`, so the DIF model can be fitted with
+  [`brm()`](https://paulbuerkner.com/brms/reference/brm.html) directly.
+- New
+  [`plot_residual_covariate()`](https://pgmj.github.io/easyRaschBayes/reference/plot_residual_covariate.md):
+  observed minus expected item scores smoothed over a numeric variable
+  such as age.
+
+#### Model checks and information
+
+- New
+  [`plot_calibration()`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration.md)
+  and
+  [`plot_calibration_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_calibration_hpcm.md):
+  PAV-adjusted calibration plots (Säilynoja et al., 2025) by item,
+  pooled or by rater, with leave-one-out predictions by default.
+- New
+  [`plot_sumscore()`](https://pgmj.github.io/easyRaschBayes/reference/plot_sumscore.md):
+  observed sum scores against those predicted for new persons, also for
+  the hurdle partial credit model.
+- New
+  [`plot_information()`](https://pgmj.github.io/easyRaschBayes/reference/plot_information.md):
+  test information, standard error of measurement or conditional
+  reliability across the latent scale.
+
+#### Data plots
+
+- [`plot_bars()`](https://pgmj.github.io/easyRaschBayes/reference/plot_bars.md)
+  and
+  [`plot_stackedbars()`](https://pgmj.github.io/easyRaschBayes/reference/plot_stackedbars.md):
+  counts are easier to read. `viridis_option` and `viridis_end` in
+  [`plot_bars()`](https://pgmj.github.io/easyRaschBayes/reference/plot_bars.md)
+  now set the bar colors, and `text_y` is deprecated.
+
+#### Speed
+
+- The conditional methods of
+  [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/infit_statistic.md),
+  [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/item_restscore_statistic.md)
+  and
+  [`q3_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/q3_statistic.md)
+  are faster and use less memory when persons answer only some items.
+  Results for complete data are unchanged. With missing responses they
+  differ only by simulation noise.
+- [`q3_post()`](https://pgmj.github.io/easyRaschBayes/reference/q3_post.md)
+  and `q3_statistic(method = "theta")` are faster with many item pairs.
+
+### Bug fixes
+
+- Models with fixed item effects and a covariate whose name starts with
+  the item variable’s name, such as `item_order` next to `item`: the
+  covariate was read as an item effect. The functions stopped with an
+  error, or returned **wrong item locations** for item labels with
+  spaces or punctuation, and
+  [`posterior_to_prior()`](https://pgmj.github.io/easyRaschBayes/reference/posterior_to_prior.md)
+  wrote an item prior for the covariate.
+- Models with fixed item effects and an intercept: treatment coding of
+  the items was assumed. Other contrasts, such as
+  [`contr.sum()`](https://rdrr.io/r/stats/contrast.html), gave an error,
+  or **wrong item locations** for item labels with spaces or
+  punctuation. If the contrasts were set with
+  `options(contrasts = ...)`, set the same option when running the
+  functions.
+- [`person_parameters()`](https://pgmj.github.io/easyRaschBayes/reference/person_parameters.md)
+  and
+  [`item_parameters()`](https://pgmj.github.io/easyRaschBayes/reference/item_parameters.md)
+  used Rasch formulas for models with another link or ordinal family, or
+  with a discrimination parameter (`disc`). `wle` and `wle_se` are now
+  `NA`, and `score_table` and `item_information` are `NULL`, with a
+  message.
+- [`person_parameters()`](https://pgmj.github.io/easyRaschBayes/reference/person_parameters.md)
+  returned missing or **wrong WLEs** when persons had several responses
+  to the same item, for example from several raters. `wle` and `wle_se`
+  are now `NA` and `score_table` is `NULL`, with a message, and
+  `plot_targeting(person_estimate = "wle")` stops. EAP estimates are
+  unchanged.
+- [`plot_targeting()`](https://pgmj.github.io/easyRaschBayes/reference/plot_targeting.md):
+  the category bands were wrong for `acat` and `bernoulli` models with
+  another link than logit, and for the `cumulative`, `sratio` and
+  `cratio` families. The bands now use the model’s link. For these
+  families, and for links without band formulas, only
+  `panel = "thresholds"` is available.
+- `plot_targeting(person_estimate = "wle")` and
+  [`plot_icc()`](https://pgmj.github.io/easyRaschBayes/reference/plot_icc.md)
+  now stop for models whose link they do not support.
+- [`plot_targeting()`](https://pgmj.github.io/easyRaschBayes/reference/plot_targeting.md)
+  and
+  [`plot_targeting_hpcm()`](https://pgmj.github.io/easyRaschBayes/reference/plot_targeting_hpcm.md):
+  the panels had different x axes, so the same location was at different
+  horizontal positions.
+- [`item_restscore_statistic()`](https://pgmj.github.io/easyRaschBayes/reference/item_restscore_statistic.md)
+  failed when a person with a total score of 0 had a pattern of missing
+  responses that no other person had.
+
 ## easyRaschBayes 0.4.0
+
+CRAN release: 2026-11-10
+
+CRAN release: 2026-11-10
 
 ### Breaking changes
 

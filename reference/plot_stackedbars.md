@@ -15,7 +15,7 @@ plot_stackedbars(
   category_labels = NULL,
   show_n = TRUE,
   show_percent = FALSE,
-  text_color = "sienna1",
+  text_color = NULL,
   text_size = 3,
   min_label_n = 0,
   viridis_option = "D",
@@ -60,8 +60,9 @@ plot_stackedbars(
 
 - text_color:
 
-  Character. Color for the count/percentage labels. Default is
-  `"sienna1"`.
+  Character. Color for the count/percentage labels. If `NULL` (the
+  default), each label is black or white, whichever contrasts more with
+  the color of its segment.
 
 - text_size:
 
@@ -120,7 +121,6 @@ items <- phq9[, 1:9]
 # Basic stacked bar chart
 plot_stackedbars(items)
 
-
 # With custom item and category labels
 plot_stackedbars(
   items,
@@ -131,7 +131,6 @@ plot_stackedbars(
                       "More than half the days", "Nearly every day")
 )
 
-
 # Show percentages, suppress small segments
 plot_stackedbars(
   items,
@@ -139,5 +138,4 @@ plot_stackedbars(
   show_n       = FALSE,
   min_label_n  = 5
 )
-
 ```
