@@ -4,14 +4,11 @@
 
 0 errors | 0 warnings | 0 notes locally.
 
-win-devel gave 1 NOTE: a 404 for the URL of the new many-facet vignette in
-README.md. The page was not yet published when that check ran.
-
 ## Test environments
 
 * Local: macOS 26.7.4, R 4.6.2
 * win-devel: Windows, R-devel
-* TODO: Ubuntu 24.04 (container check running)
+* Local container: Ubuntu 24.04 (aarch64), R 4.6.1
 * TODO: R-hub
 
 ## Notes
