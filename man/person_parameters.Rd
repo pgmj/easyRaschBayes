@@ -63,7 +63,8 @@ scores, each scored from 0),
 likelihood estimate), and \code{wle_se} (asymptotic SE
 of the WLE). \code{wle} and \code{wle_se} are \code{NA} for
 models other than \code{bernoulli} and \code{acat} with the logit
-link. Rows are ordered to match the original person
+link, and when persons have several responses to the same item
+(see Details). Rows are ordered to match the original person
 order in the model data (i.e., the order of first appearance
 of each person ID).}
 \item{score_table}{A \code{\link[tibble]{tibble}} mapping each
@@ -71,7 +72,8 @@ sum score observed among persons who answered every item to
 the number of such persons, their mean EAP and mean EAP SE,
 and the WLE and WLE SE for that score on the complete item
 set. \code{NULL} for models other than \code{bernoulli} and
-\code{acat} with the logit link and equal discrimination.}
+\code{acat} with the logit link and equal discrimination, and
+when persons have several responses to the same item.}
 \item{draws_matrix}{(Only if \code{draws = TRUE}) A numeric
 matrix with rows = persons and columns = posterior draws.
 Row names are person IDs. Rows are ordered to match the
@@ -121,6 +123,18 @@ same sum score can then have different EAP estimates, so no table can
 convert sum scores to locations.
 The EAP estimates come from the fitted model and are
 returned for all of these models.
+
+The WLE is also \code{NA}, and \code{score_table} \code{NULL}, when a
+person has more than one response to the same item, as in many-facet
+models where several raters rate each person. The sum score is then a
+sum over raters, and its WLE would depend on which raters rated the
+person. Use the EAP estimates, which take the rater effects in the
+model into account.
+When each person was rated by a single rater, the
+WLE is returned, but it ignores the severity of that rater, so use the
+EAP estimates here too. In models with a person x rater (halo) term the
+sum score is not sufficient, and only the EAP can be used (Robitzsch &
+Steinfeld, 2018).
 
 When \code{center = TRUE} (the default), item difficulty
 parameters are shifted so their mean is zero, and EAP person
@@ -195,6 +209,11 @@ with brms and Stan. \emph{Journal of Statistical Software},
 
 Christensen, K. B., Kreiner, S. & Mesbah, M. (Eds.) (2013).
 \emph{Rasch Models in Health}. Iste and Wiley, pp. 63--70.
+
+Robitzsch, A. & Steinfeld, J. (2018). Item response models for human
+ratings: Overview, estimation methods, and implementation in R.
+\emph{Psychological Test and Assessment Modeling}, \emph{60}(1),
+101--139.
 }
 \seealso{
 \code{\link{RMUreliability}}, \code{\link{plot_targeting}},

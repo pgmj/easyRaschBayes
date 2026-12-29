@@ -1,151 +1,120 @@
 # easyRaschBayes (development version)
 
-## New features
-
-- Requires `brms` 2.24.0 or later. The hurdle PCM (`hurdle_acat()`) now
-  runs with `brms` from CRAN, without the patched branch.
-
-- `dif_statistic()`: new `anchor_items` argument defines DIF relative to
-  the named items. It is applied to the posterior draws, so the model is
-  not refitted for it. For `dif_type = "non-uniform"`, a new `spacing`
-  element compares the distances between adjacent thresholds across
-  groups, which needs no anchor. The summary gets an `anchor` column.
-- `dif_statistic()`: new `anchor_criterion` table and `anchor_plot`
-  showing the Gini criterion (Strobl et al., 2021) at each item.
-- New `dif_reanchor()` applies another anchor to a `dif_statistic()`
-  result without refitting, for example `anchor_items = c("q6", "q7")`.
-  `dif_statistic()` results get `impact_draws` and `settings` for this.
-- `dif_statistic()`: new `covariate_var` argument estimates DIF by a numeric
-  variable such as age, without cutting it into groups. DIF is the
-  difference in logits between two values, by default the 10th and 90th
-  percentiles, or `covariate_values`.
-- New `plot_residual_covariate()`: observed minus expected item scores
-  smoothed over a numeric variable such as age, to look for DIF and to check
-  whether DIF is linear in it.
-- `dif_statistic(refit = FALSE)` now also returns `dif_data` and
-  `dif_prior`, so the DIF model can be fitted with `brm()` directly.
-
-- New `plot_information()`: test information, standard error of measurement
-  or conditional reliability across the latent scale, with a credible band.
-  `items` gives the curve for a subset of the items.
-
-- Many-facet Rasch models: `infit_statistic()`, `item_restscore_statistic()`,
-  `q3_statistic()` and `plot_residual_pca()` get a `facet_var` argument
-  (for example `facet_var = rater`). Each item x rater combination is
-  treated as an item. `infit_statistic(by = "item")` or `by = "facet"`
-  pools over raters or items. Q3 output gets a `pair_type` column and
-  leaves out cell pairs that no person shares. `infit_post()` and
-  `item_restscore_post()` keep the item and facet columns, and `q3_post()`
-  keeps `pair_type`. A warning flags rating designs that do not connect all
-  raters and items. A message notes when the model has a person x rater
-  (halo) term, since the conditional methods then assess fit after the halo
-  is accounted for.
-- `facet_parameters()`: locations (severity) of the facet elements, for
-  example raters, with the number of ratings, observed average and fair
-  average rating. With `draws = TRUE` the draws can go to
-  `RMUreliability()`.
-- `contr_sum_zero()`: orthonormal sum-to-zero contrasts, which give every
-  level of a fixed factor the same prior variance (unlike `contr.sum()`).
-- New vignette "Many-Facet Rasch Models with easyRaschBayes".
-- `plot_calibration()` and `plot_calibration_hpcm()`: PAV-adjusted
-  calibration plots (Säilynoja et al., 2025) of the events "response in
-  category k or higher", by item, pooled, or by rater (`facet_var`), with a
-  band from replicated data. LOO predictions are the default
-  (`loo = TRUE`), since in-sample predictions make correct models look
-  miscalibrated. `output = "data"` returns the curves.
-- New `plot_sumscore()`: observed sum scores against those predicted for new
-  persons from the estimated person distribution, as a rootogram. Works for
-  the dichotomous, partial credit, rating scale and hurdle partial credit
-  models. `score = "count"` uses the number of items above the lowest
-  category.
-- The conditional methods of `infit_statistic()`,
-  `item_restscore_statistic()` and `q3_statistic()` are faster and use far
-  less memory when persons answer only some items (planned missing data,
-  many-facet designs). Results for complete data are unchanged. With
-  missing responses the replicated data differ only by simulation noise.
-- `q3_post()` and the theta method of `q3_statistic()` are faster with
-  many item pairs.
-- New `interaction_statistic()` for many-facet models: rater x item and
-  rater x group x item bias from the fitted model, without refitting, and
-  rater x group bias (differential severity) from a refit, as in
-  `dif_statistic()`. Flags use simultaneous intervals over the table by
-  default (`adjust`).
-- New `plot_facet_map()`: persons, facet elements (such as raters), items
-  and the rating scale on one logit scale.
+Requires `brms` 2.24.0 or later. The hurdle PCM (`hurdle_acat()`) now runs
+with `brms` from CRAN, without the patched branch.
 
 ## Changes to results
 
 - `dif_statistic()`: the default anchor is now the single item chosen with
-  the Gini criterion (`anchor = "gini"`), instead of the mean of all items,
+  the Gini criterion (Strobl et al., 2021), instead of the mean of all items,
   which flagged items without DIF when several items had DIF in the same
-  direction. `anchor = "mean"` anchors on the mean of all items, as before
-  but exactly per draw, and is used automatically with fewer than three
-  items. DIF estimates, impact and flags change for all DIF types.
-- `dif_statistic()`: uniform and dichotomous DIF are now item x group
-  effects (sum-to-zero contrasts with normal priors) instead of item random
-  slopes, which shrank DIF towards zero. Results change for both.
+  direction. `anchor = "mean"` anchors on the mean of all items, and is used
+  automatically with fewer than three items. **DIF estimates, impact and flags
+  change for all DIF types.**
+- `dif_statistic()`: uniform and dichotomous DIF are now item x group effects
+  with normal priors instead of item random slopes, which shrank DIF towards
+  zero. A random item intercept, `(1 | item)`, is replaced by fixed item
+  effects in the DIF model. **Results change for both.**
+- `dif_statistic()` stops if the baseline model already contains `group_var`
+  (uniform and dichotomous DIF).
+
+## New features
+
+### Many-facet Rasch models
+
+- `infit_statistic()`, `item_restscore_statistic()` and `q3_statistic()`: new
+  `facet_var` argument, for example `facet_var = rater`. Each item x rater
+  combination is treated as an item. `infit_statistic()` can also pool over
+  raters or items (`by`), and Q3 output gets a `pair_type` column. A warning
+  flags rating designs that do not connect all raters and items.
+- `plot_residual_pca()`: new `facet_var` argument. Each person x rater
+  combination is treated as a person.
+- New `facet_parameters()`: rater severity with observed and fair average
+  ratings.
+- New `interaction_statistic()`: rater x item bias, and differential severity
+  between two groups of persons.
+- New `plot_facet_map()`: persons, raters, items and the rating scale on one
+  logit scale.
+- New `facet_descriptives()`: tables of the rating design, the ratings of each
+  rater and the agreement of rater pairs, from the raw data.
+- New `plot_facet_design()`, `plot_facet_categories()` and
+  `plot_facet_profile()`: persons shared by raters, category use by rater, and
+  item profiles by rater, from the raw data.
+- New `contr_sum_zero()`: sum-to-zero contrasts that give every level of a
+  fixed factor the same prior variance.
+- New vignette "Many-Facet Rasch Models with easyRaschBayes".
+
+### Differential item functioning
+
+- `dif_statistic()`: new `covariate_var` argument estimates DIF by a numeric
+  variable such as age, as the difference in logits between two of its values
+  (`covariate_values`).
+- `dif_statistic()`: new `anchor_items` argument to choose the anchor, and new
+  output `anchor_criterion` and `anchor_plot`. For `dif_type = "non-uniform"`,
+  `spacing` compares the distances between thresholds across groups.
+- New `dif_reanchor()` applies another anchor to a `dif_statistic()` result
+  without refitting.
+- `dif_statistic(refit = FALSE)` also returns `dif_data` and `dif_prior`, so
+  the DIF model can be fitted with `brm()` directly.
+- New `plot_residual_covariate()`: observed minus expected item scores
+  smoothed over a numeric variable such as age.
+
+### Model checks and information
+
+- New `plot_calibration()` and `plot_calibration_hpcm()`: PAV-adjusted
+  calibration plots (Säilynoja et al., 2025) by item, pooled or by rater, with
+  leave-one-out predictions by default.
+- New `plot_sumscore()`: observed sum scores against those predicted for new
+  persons, also for the hurdle partial credit model.
+- New `plot_information()`: test information, standard error of measurement or
+  conditional reliability across the latent scale.
+
+### Data plots
+
+- `plot_bars()` and `plot_stackedbars()`: counts are easier to read.
+  `viridis_option` and `viridis_end` in `plot_bars()` now set the bar colors,
+  and `text_y` is deprecated.
+
+### Speed
+
+- The conditional methods of `infit_statistic()`, `item_restscore_statistic()`
+  and `q3_statistic()` are faster and use less memory when persons answer only
+  some items. Results for complete data are unchanged. With missing responses
+  they differ only by simulation noise.
+- `q3_post()` and `q3_statistic(method = "theta")` are faster with many item
+  pairs.
 
 ## Bug fixes
 
-- `plot_targeting()` and `plot_targeting_hpcm()`: the person and threshold
-  histograms had a wider x axis than the category panel, so a location sat
-  at different horizontal positions in the panels. All panels now share one
-  axis, the person mean and SD label is no longer cut off at the top, and
-  the threshold mean and SD label sits below its panel instead of over the
-  bars. The panel labels are horizontal, and the bottom panel is labelled
-  "Item thresholds". The x axis is widened when a histogram bar would
-  reach outside the panel.
-- `plot_bars()`: counts are shown just above each bar in dark grey, so they
-  no longer overlap in narrow panels or disappear on short bars.
-  `viridis_option` and `viridis_end` now set the bar colors. `text_y` is
-  deprecated and ignored.
-- `plot_stackedbars()`: labels are black or white by default, whichever
-  contrasts more with the segment (`text_color = NULL`). Before, they were
-  orange and hard to read on yellow segments.
-- `posterior_to_prior()` no longer writes an item prior for a covariate
-  whose name starts with the item variable's name, such as `item_order` in
-  `y ~ 0 + item + item_order + (1 | id)`. Item effects are now matched by
-  their exact names. Other models are unchanged.
-- Item parameters from models with fixed item effects and an intercept now
-  respect the contrasts of the item factor. Before, treatment coding was
-  assumed. With other contrasts (for example `contr.sum()`) the functions
-  stopped with an error, or, for item labels with spaces or punctuation,
-  returned wrong item locations. Treatment-coded models are unchanged.
-- Fixed item effects are matched by their exact parameter names. Before, a
-  covariate whose name starts with the item variable name (for example
-  `item_order` next to `item`) was read as an item effect: the functions
-  stopped with an error, or, for item labels with spaces or punctuation,
-  returned wrong item locations. For contrasts set by
-  `options(contrasts = ...)` instead of on the factor, the same option must
-  be set when the functions are run. If the names fit both that option and
-  treatment coding, the functions stop with an error. Other results are
-  unchanged.
+- Models with fixed item effects and a covariate whose name starts with the
+  item variable's name, such as `item_order` next to `item`: the covariate was
+  read as an item effect. The functions stopped with an error, or returned
+  **wrong item locations** for item labels with spaces or punctuation, and
+  `posterior_to_prior()` wrote an item prior for the covariate.
+- Models with fixed item effects and an intercept: treatment coding of the
+  items was assumed. Other contrasts, such as `contr.sum()`, gave an error, or
+  **wrong item locations** for item labels with spaces or punctuation. If the
+  contrasts were set with `options(contrasts = ...)`, set the same option when
+  running the functions.
+- `person_parameters()` and `item_parameters()` used Rasch formulas for models
+  with another link or ordinal family, or with a discrimination parameter
+  (`disc`). `wle` and `wle_se` are now `NA`, and `score_table` and
+  `item_information` are `NULL`, with a message.
+- `person_parameters()` returned missing or **wrong WLEs** when persons had
+  several responses to the same item, for example from several raters. `wle`
+  and `wle_se` are now `NA` and `score_table` is `NULL`, with a message, and
+  `plot_targeting(person_estimate = "wle")` stops. EAP estimates are unchanged.
+- `plot_targeting()`: the category bands were wrong for `acat` and `bernoulli`
+  models with another link than logit, and for the `cumulative`, `sratio` and
+  `cratio` families. The bands now use the model's link. For these families,
+  and for links without band formulas, only `panel = "thresholds"` is
+  available.
+- `plot_targeting(person_estimate = "wle")` and `plot_icc()` now stop for
+  models whose link they do not support.
+- `plot_targeting()` and `plot_targeting_hpcm()`: the panels had different x
+  axes, so the same location was at different horizontal positions.
 - `item_restscore_statistic()` failed when a person with a total score of 0
-  had a pattern of missing responses that no other person had. Results for
-  other data are unchanged.
-
-- `person_parameters()` and `item_parameters()` used Rasch and partial credit
-  formulas for models with another link, such as `bernoulli("cloglog")`, for
-  the `cumulative`, `sratio` and `cratio` families, and for models with a
-  discrimination parameter (`disc`). Now `wle` and
-  `wle_se` are `NA`, and `score_table` and `item_information` are `NULL`,
-  with a message, and
-  `plot_targeting(person_estimate = "wle")` stops. `plot_icc()` stops for
-  dichotomous models with another link. Results for `bernoulli` and `acat`
-  with the logit link and without `disc` are unchanged.
-- `plot_targeting()`: the category bands of `acat` and `bernoulli` models
-  with another link now use that link. With cloglog they were 0.37 units too
-  high. The axis label names the link. Plots for the logit link are unchanged.
-- `plot_targeting()` drew wrong category bands for the `cumulative`, `sratio`
-  and `cratio` families. It now stops for these, and for links without band
-  formulas such as `bernoulli("log")`. `panel = "thresholds"` still works.
-
-## Documentation
-
-- Help pages and vignettes now say that a p-value "flags misfit less often
-  than its nominal level" instead of calling it "conservative".
-- Percent signs in the `q3_statistic()` and `q3_post()` help pages were
-  shown with a backslash.
+  had a pattern of missing responses that no other person had.
 
 # easyRaschBayes 0.4.0
 

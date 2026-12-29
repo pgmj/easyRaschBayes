@@ -216,14 +216,49 @@ bal2 <- per_pair2 |>
   group_by(cond, method, variant) |>
   summarise(flag_max = max(flag),
             cor_sd = suppressWarnings(cor(flag, sd_rep)), .groups = "drop")
-tab2 <- left_join(fwer2, bal2, by = c("cond", "method", "variant"))
-f2 <- function(m, v) tab2$fwer05[tab2$method == m & tab2$variant == v]
-cor_mean <- tab2 |>
-  group_by(method, variant) |>
-  summarise(cor = mean(cor_sd), .groups = "drop")
-cm <- function(m, v) {
-  sprintf("%.2f", cor_mean$cor[cor_mean$method == m & cor_mean$variant == v])
+# The pair with the largest value in each replication, flagged or not. This
+# uses every replication, while the flag rates rest on a few per cell.
+top2 <- s2 |>
+  group_by(cond, method, rep) |>
+  mutate(pair_std = (q3_obs - q3_rep) / sd_rep,
+         pair_raw = q3_obs - q3_rep,
+         global_raw = q3_obs - mean(q3_obs),
+         global_std = global_raw / sd_rep) |>
+  ungroup() |>
+  pivot_longer(c(pair_std, pair_raw, global_raw, global_std),
+               names_to = "variant", values_to = "z") |>
+  group_by(cond, method, variant, rep) |>
+  summarise(pair = item_pair[which.max(z)], n_pairs = n(), .groups = "drop")
+set.seed(1)
+share2 <- top2 |>
+  group_by(cond, method, variant) |>
+  summarise(
+    even = 1 / n_pairs[1],
+    top_share = max(table(pair)) / n(),
+    p_even = chisq.test(tabulate(match(pair, unique(pair)), n_pairs[1]),
+                        simulate.p.value = TRUE, B = 9999)$p.value,
+    .groups = "drop")
+tab2 <- fwer2 |>
+  left_join(bal2, by = c("cond", "method", "variant")) |>
+  left_join(share2, by = c("cond", "method", "variant"))
+# Rows of tab2 for the global or pair-specific variants
+sel2 <- function(m, ref, cells = "") {
+  tab2[tab2$method == m & startsWith(tab2$variant, ref) &
+         grepl(cells, tab2$cond), ]
 }
+# Expected conditional Q3 per pair
+exp2 <- s2 |>
+  filter(method == "conditional") |>
+  group_by(cond, item_pair) |>
+  summarise(q3 = mean(q3_rep), sd = mean(sd_rep), .groups = "drop")
+e2 <- function(cond, pair) {
+  sprintf("%.3f", exp2$q3[exp2$cond == cond & exp2$item_pair == pair])
+}
+rng_e <- exp2 |>
+  group_by(cond) |>
+  summarise(ratio = (max(q3) - min(q3)) / mean(sd), cor = cor(q3, sd))
+ratio_e <- function(cond) sprintf("%.1f", rng_e$ratio[rng_e$cond == cond])
+f2 <- function(m, v) tab2$fwer05[tab2$method == m & tab2$variant == v]
 chk <- s2 |> distinct(cond, rep, check_cond, check_theta)
 ```
 
@@ -264,26 +299,97 @@ method every variant was conservative
 (`r rng(tab2$fwer05[tab2$method == "theta"])`), following the
 conservative theta-based Q3 of Study 1.
 
-No variant concentrated the false flags on a few pairs: the highest
-per-pair flag rate was `r pct(max(tab2$flag_max))`% of replications. With
-the conditional method, the global variants flagged pairs with a small
-replicated SD more often than the pair-specific ones did: the
-correlation between a pair's flag rate and its replicated SD averaged
-`r cm("conditional", "global_raw")` for `global_raw` and
-`r cm("conditional", "global_std")` for `global_std`, against
-`r cm("conditional", "pair_std")` for `pair_std`. With only 4-16 flagged
-replications per cell these correlations are imprecise, but they fit the
-construction: a common reference ignores that pairs differ in how much
-their Q3 varies under the model.
+The PCM cell with n = 300 differed between the two studies: the max-T
+flagged a pair in `r pct(tab1$fwer[tab1$method == "cond_ppp_adj" & tab1$cond == "pcm_n300"])`%
+of replications in Study 1 and in
+`r pct(tab2$fwer05[tab2$method == "conditional" & tab2$variant == "pair_std" & tab2$cond == "pcm_n300"])`%
+in Study 2. The method is the same and the datasets are new. Over both
+studies the rate was
+`r pct(mean(c(tab1$fwer[tab1$method == "cond_ppp_adj" & tab1$cond == "pcm_n300"], tab2$fwer05[tab2$method == "conditional" & tab2$variant == "pair_std" & tab2$cond == "pcm_n300"])))`%.
+
+### Which pair has the largest value
+
+Too few replications had a flagged pair (4-16 per cell with the
+conditional method) to show from the flags whether a variant favours
+certain pairs. The pair with the largest value can be identified in
+every replication, flagged or not. If all pairs were equally likely, each
+would be the largest in `r pct(1/45)`% of replications with 45 pairs and in
+`r pct(1/28)`% with 28.
+
+```{r}
+#| label: fig-top
+#| fig-cap: "Study 2, conditional method. Percentage of replications in which each pair had the largest value, against the pair's expected Q3 (mean replicated Q3), for the global and the pair-specific reference, both without standardisation. The dotted line is the percentage if all pairs were equally likely."
+#| fig-height: 7
+top_dat <- top2 |>
+  filter(method == "conditional", variant %in% c("global_raw", "pair_raw")) |>
+  count(cond, variant, item_pair = pair)
+exp2 |>
+  cross_join(tibble(variant = c("global_raw", "pair_raw"))) |>
+  left_join(top_dat, by = c("cond", "variant", "item_pair")) |>
+  mutate(share = 100 * coalesce(n, 0L) / 200, Cell = cond_labs(cond),
+         Reference = if_else(variant == "global_raw", "Global",
+                             "Pair-specific")) |>
+  ggplot(aes(q3, share, colour = Reference, shape = Reference)) +
+  geom_hline(aes(yintercept = 100 * even), linetype = "dotted",
+             colour = "grey40",
+             data = share2 |> distinct(cond, even) |>
+               mutate(Cell = cond_labs(cond))) +
+  geom_point(size = 1.8, alpha = 0.8) +
+  facet_wrap(~ Cell, ncol = 2) +
+  scale_colour_manual(NULL, values = okabe[2:1]) +
+  scale_shape_manual(NULL, values = c(17, 16)) +
+  labs(x = "Expected conditional Q3 of the pair",
+       y = "Replications with the pair largest (%)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+With the conditional method, the global reference favoured pairs of an easy
+and a hard item (@fig-top, @tbl-s2). The most frequent pair was the
+largest in `r rng(sel2("conditional", "global", "n300")$top_share)` of
+replications at n = 300 and in
+`r rng(sel2("conditional", "global", "n1000")$top_share)` at n = 1000. With
+the pair-specific reference the most frequent pair was the largest in
+`r rng(sel2("conditional", "pair")$top_share)`, and no cell departed
+detectably from an even spread (smallest p =
+`r sprintf("%.2f", min(sel2("conditional", "pair")$p_even))`, chi-square
+test with simulated p-values, against at most
+`r sprintf("%.2f", max(sel2("conditional", "global")$p_even))` for the global
+reference).
+
+The cause is that the expected Q3 given the total score differs between
+pairs. With 10 dichotomous items (fixed items, n = 1000) it was
+`r e2("dich_fi_n1000", "I01 : I10")` for the easiest and the hardest item and
+`r e2("dich_fi_n1000", "I05 : I06")` for the two middle items. The PCM
+items differed less, from `r e2("pcm_n1000", "I01 : I08")` to
+`r e2("pcm_n1000", "I04 : I05")`. A reference at the mean over all pairs
+leaves these differences in the statistic. They do not depend on n, while
+the replicated SD decreases with n, so the imbalance increases with the
+sample size: with fixed dichotomous items the range of expected Q3 was
+`r ratio_e("dich_fi_n300")` replicated SDs at n = 300 and
+`r ratio_e("dich_fi_n1000")` at n = 1000. Pairs with a high expected Q3
+also had a slightly lower replicated SD, which is why the flag rates of the
+global variants correlate negatively with the SD in @tbl-s2.
+
+The theta method did not show this imbalance with either reference
+(@tbl-s2-theta, smallest p = `r sprintf("%.2f", min(share2$p_even[share2$method == "theta"]))`),
+since its expected Q3 is about 0 for every pair. The result therefore
+concerns a global reference combined with the conditional Q3. It says
+nothing about the procedure of @christensen2017, where the residuals use
+estimated person locations, which were not studied here.
 
 **Outcome.** The package kept the pair-specific, standardised max-T as
-`q3_p_adj`. No decision about the global reference is recorded in the
-dev notes. The global reference of @christensen2017 was slightly less
-liberal with the conditional method (mean familywise rate over cells
-`r pct(mean(f2("conditional", "global_raw")))`% for `global_raw` against
-`r pct(mean(f2("conditional", "pair_std")))`% for `pair_std`), but it
-tended to favour pairs with little replicated variation. Whether that
-outweighs the lower rate is open.
+`q3_p_adj` (decided 2026-11-09, reason given in `?q3_post`). Both references
+had familywise rates near 5%, but the global reference makes certain pairs
+the most deviant one more often than others when no pair is dependent, and
+the most deviant pair is the one the user is advised to act on. How often
+a dependent pair is detected was not studied with either reference.
+
+**Correction, 2026-12-25.** An earlier version of this document stated that
+no variant concentrated the false flags on a few pairs, explained the
+differences by the replicated SD, and said that no decision about the
+global reference was recorded. The first statement rested on per-pair flag
+rates, which are too sparse to show it.
 
 ## Appendix
 
@@ -316,14 +422,25 @@ q3m |>
 
 ```{r}
 #| label: tbl-s2
-#| tbl-cap: "Study 2. Familywise rate at .05 (%), highest per-pair flag rate (%), and correlation between a pair's flag rate and its mean replicated SD, by cell, method and variant."
-tab2 |>
-  mutate(Cell = cond_labs(cond), fwer05 = 100 * fwer05,
-         flag_max = 100 * flag_max) |>
-  arrange(method, Cell, variant) |>
-  transmute(Method = method, Cell, Variant = variant, `FWER (%)` = fwer05,
-            `Max pair (%)` = flag_max, `Cor. with SD` = cor_sd) |>
-  knitr::kable(digits = c(0, 0, 0, 1, 1, 2))
+#| tbl-cap: "Study 2, conditional method. Familywise rate at .05 (%), highest per-pair flag rate (%), correlation between a pair's flag rate and its mean replicated SD, and percentage of replications in which the most frequent pair had the largest value (evenly spread: 2.2% per pair with 45 pairs, 3.6% with 28), by cell and variant."
+tab_s2 <- function(m) {
+  tab2 |>
+    filter(method == m) |>
+    mutate(Cell = cond_labs(cond), fwer05 = 100 * fwer05,
+           flag_max = 100 * flag_max, top_share = 100 * top_share) |>
+    arrange(Cell, variant) |>
+    transmute(Cell, Variant = variant, `FWER (%)` = fwer05,
+              `Max pair (%)` = flag_max, `Cor. with SD` = cor_sd,
+              `Largest (%)` = top_share) |>
+    knitr::kable(digits = c(0, 0, 1, 1, 2, 1))
+}
+tab_s2("conditional")
+```
+
+```{r}
+#| label: tbl-s2-theta
+#| tbl-cap: "Study 2, theta method. Columns as in @tbl-s2."
+tab_s2("theta")
 ```
 
 ```{r}

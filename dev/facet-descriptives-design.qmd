@@ -1,6 +1,6 @@
 ---
 title: "Descriptives for many-facet data"
-subtitle: "Design note with mock figures. Nothing is implemented in the package."
+subtitle: "Design note with mock figures, and the choices made when it was implemented"
 author: "Magnus Johansson"
 date: today
 number-sections: true
@@ -407,18 +407,47 @@ model-based counterpart is `interaction_statistic()`.
 | Rater pairs | Severity differences on the same persons | Not available |
 | Item profile | Rater x item differences | Rater x item differences |
 
-# Decisions needed
+# Decisions and implementation (2026-12-25)
 
-1. **Three functions, or one plot function with a `type` argument?** Proposed:
-   separate functions, as in the rest of the package.
-2. **Scope for this release.** Proposed: the first three functions. The person
-   means and item profile are more informative than the other plots for nested
-   data, so they could also be included now.
-3. **Output of `facet_descriptives()`.** Proposed: a list of data frames, as
-   `facet_parameters()` returns.
-4. **Item x rater heatmap of means.** Left out of the mock-ups, since the item
-   profile shows the same means. Empty item x rater cells could instead be
-   reported in the design table.
-5. **Colors in `plot_facet_categories()`.** The mock-ups use one blue ramp.
-   `plot_stackedbars()` uses viridis, and the package would be more consistent
-   with viridis here too.
+Code: `R/facet_descriptives.R`. Tests:
+`tests/testthat/test-facet-descriptives.R`. The figures above are the mock-ups,
+not output from the package.
+
+Decided by the user: all four functions (`facet_descriptives()`,
+`plot_facet_design()`, `plot_facet_categories()`, `plot_facet_profile()`) in
+this release, and viridis colors. Person means by rater were left for later.
+
+Choices made during implementation:
+
+- **Argument order**: `data`, `facet_var`, `response_var`, then `item_var` and
+  `person_var` with their defaults.
+- **Response**: whole numbers or an ordered factor. Rows with a missing
+  response are left out, so persons without ratings from a rater are not
+  counted as shared.
+- **Repeated person x item x rater rows** give an error, since the pairs would
+  be ambiguous. A design with a fourth facet has to be split by it first.
+- **Design type** also uses `.design_rank_deficiency()`. Raters can share all
+  persons and still not be comparable, if each rater has items of their own.
+- **Design table** includes the number of item x rater combinations without
+  ratings, which replaces the heatmap.
+- **Pairs** need a shared person and item. `pct_within1` is left out for
+  dichotomous data, where it is always 100.
+- **Captions** depend on the design. The category plot says whether differences
+  between raters can also come from the persons, the items or both, and has no
+  caption when all raters rated the same persons on the same items. With
+  `by_item = TRUE` only the persons matter. The design plot says when raters
+  share persons but are not separable from the items.
+- **Item profile with missing item x rater cells**: subtracting the rater's own
+  mean is misleading when raters have different items. The average line in a
+  panel is therefore the item effects of an additive item + rater model for
+  the cell means, centred on that rater's items. With complete cells it equals
+  the mean deviation per item, as in the mock-up.
+- **Item profile with persons not rated on all items** by a rater gives a
+  message, since differences between items can then come from the persons.
+- **Items that cannot be compared** in the item profile, such as an item with
+  one rater, have no average (`NA`). A message names the raters, and the
+  caption says that averages are left out. They are
+  found as cell means with leverage 1 in the additive model, which the model
+  reproduces whatever they are. Items a rater did not rate are gaps in the
+  lines. The average has an open circle at every item, so that it is visible
+  also between two gaps.

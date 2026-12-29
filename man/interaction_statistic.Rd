@@ -7,7 +7,7 @@
 interaction_statistic(
   model,
   facet_var,
-  interaction = c("item", "group", "item_group"),
+  interaction = c("item", "group"),
   group_var = NULL,
   item_var = item,
   person_var = id,
@@ -30,13 +30,12 @@ other conditional statistics).}
 \code{rater}.}
 
 \item{interaction}{Which interaction to check, see Details:
-\code{"item"} (facet x item, the default), \code{"group"} (facet x
-person group) or \code{"item_group"} (facet x item x person group,
-that is, DIF within each facet element).}
+\code{"item"} (facet x item, the default) or \code{"group"} (facet x
+person group).}
 
 \item{group_var}{Unquoted name of a person-level grouping variable with
-exactly two levels. Required for \code{interaction = "group"} and
-\code{"item_group"}. The second factor level is the focal group.}
+exactly two levels. Required for \code{interaction = "group"}. The
+second factor level is the focal group.}
 
 \item{item_var}{Unquoted name of the item variable. Default \code{item}.}
 
@@ -87,22 +86,19 @@ A list with:
 \describe{
 \item{summary}{A \code{\link[tibble]{tibble}} with one row per
 interaction element. For \code{"item"}: \code{cell}, the item
-column, the facet column. For \code{"group"}: the facet column.
-For \code{"item_group"}: \code{cell}, the item column, the facet
-column, and the rater-specific DIF. Then \code{n_persons} (for the
-group interactions \code{n_reference} and \code{n_focal}), the
-persons with information on the element, \code{estimate},
+column, the facet column and \code{n_persons}, the persons with
+information on the cell. For \code{"group"}: the facet column,
+\code{n_reference} and \code{n_focal} are all persons the element
+rated, and \code{n_reference_shared} and \code{n_focal_shared}
+those also rated by another element. Then \code{estimate},
 \code{sd}, \code{lower}, \code{upper}, \code{pd},
 \code{rope_percentage}, \code{flag}, \code{ppp} and
 \code{p_adj}. \code{"group"} has no \code{ppp}, and the Gini anchor
 element has the flag \code{"Anchor"}. Cells without persons with
 information (all with extreme total scores) are left out, with a
 message.}
-\item{common}{For \code{"item_group"}: the same columns for the DIF
-shared by all facet elements, one row per item. \code{NULL}
-otherwise.}
-\item{draws, common_draws}{Matrices (draws x elements) behind the
-estimates and intervals.}
+\item{draws}{Matrix (draws x elements) behind the estimates and
+intervals.}
 \item{impact, impact_draws}{For \code{"group"}: the difference in
 latent means, focal minus reference group, with the same anchor
 (posterior mean, SD and interval), and its draws.}
@@ -120,26 +116,32 @@ element.}
 Checks whether a rater (or other facet element) rates some items, or
 some groups of persons, differently than the model with main effects
 only predicts. This is the bias or interaction analysis of many-facet
-Rasch measurement (Myford & Wolfe, 2003, 2004). Facet x item and facet
-x item x group interactions are computed without refitting the model,
-conditional on each person's total score. Facet x group interactions
-(differential severity) refit the model with the interaction.
+Rasch measurement (Myford & Wolfe, 2003, 2004). Facet x item
+interactions are computed without refitting the model, conditional on
+each person's total score. Facet x group interactions (differential
+severity) refit the model with the interaction.
 }
 \details{
-\strong{The statistic} (\code{"item"} and \code{"item_group"}). For
+\strong{The statistic} (\code{"item"}). For
 each posterior draw, the item parameters and the facet effects are taken
 as known, and each person's responses are compared with their expected
 values given the person's total score, as in the conditional
-\code{\link{infit_statistic}}. For an interaction element (one facet x
-item cell, or one facet element's ratings of one item for one group of
-persons), let \eqn{s_n} be person \eqn{n}'s summed score in the
-element. The score \eqn{T = \sum_n (s_n - E[s_n | r_n])} and the
-information \eqn{I = \sum_n Var(s_n | r_n)} give \eqn{T / I}, one
-Newton step from zero of the conditional maximum likelihood estimate of
-a shift in the element's location, in logits. When an element holds
-several of a person's ratings, \eqn{Var(s_n | r_n)} is that of their sum,
-from the elementary symmetric functions, not the sum of their
-variances.
+\code{\link{infit_statistic}}. For one facet x item cell, let \eqn{s_n}
+be person \eqn{n}'s score in the cell. The score \eqn{T = \sum_n (s_n -
+E[s_n | r_n])} and the information \eqn{I = \sum_n Var(s_n | r_n)} give
+\eqn{T / I}, one Newton step from zero of the conditional maximum
+likelihood estimate of a shift in the cell's location, in logits.
+
+Each cell is treated separately, and a person's total score contains the
+bias of the cell. A bias in one cell therefore gives the person's other
+ratings a small shift in the opposite direction, and the estimated bias
+is measured against them. In large samples it is too large by a factor of
+about \eqn{K / (K - 1)}, with \eqn{K} the number of ratings per person:
+about 14\% with 8 ratings and 10\% with 12. With 33 to 133 persons per
+rater and 8 ratings per person, the mean error in simulations was -0.07
+to 0.09 logits for a bias of 1 logit. With only two items, the anchoring
+described below cannot tell which of a rater's two cells is biased, and a
+bias is divided between them.
 
 The same quantity is computed for data replicated from the model,
 conditional on each person's total score. The estimate, interval, pd
@@ -187,12 +189,11 @@ contrasts and priors). The group effect is the impact, the
 difference in latent means. Impact and differential severity are
 identified only up to a common shift, which the anchor fixes in each
 draw. With \code{anchor = "gini"} the anchor element has
-differential severity zero by definition.
-\item \code{"item_group"}: \code{common} holds the item DIF shared by
-all facet elements, and \code{summary} the part specific to each
-element (its own item DIF minus the common DIF). Both are centred on
-the mean over items, within each element for the specific part.
-Positive means higher ratings for the focal group.
+differential severity zero by definition. A random facet intercept
+\code{(1 | facet)} is replaced by fixed effects in the refit. A
+random effect is shrunk toward zero, and what the shrinkage leaves
+out would appear as differential severity in the most lenient and
+most severe elements.
 }
 
 \strong{Nested designs.} With one rater per person (for example,
@@ -202,8 +203,12 @@ the person's location. A refitted model can then compare each rater's
 group difference with the other raters' only under the assumption that
 the true group difference is the same for every rater's persons, so for
 \code{"group"} the function stops if no person is rated by more than one
-facet element. \code{"item_group"} is identified within persons and
-works in nested designs.
+facet element. When only some persons are rated by several elements, the
+estimates for an element with few shared persons rest mainly on the same
+assumption. The columns \code{n_reference_shared} and
+\code{n_focal_shared} give the number of shared persons, and a message is
+shown when fewer than half of all persons are shared. How well such bias
+is detected depends on the rating design (Wind & Ge, 2021).
 
 \strong{Decision rule.} The flags follow \code{\link{dif_statistic}}:
 interval excluding zero and under 5\% of the draws inside the ROPE gives
@@ -217,19 +222,27 @@ interval is the posterior mean plus or minus \eqn{c} posterior SDs, with
 standardised deviation over the rows (a single-step max-T interval;
 Hothorn, Bretz & Westfall, 2008), so that the intervals hold jointly.
 The ROPE criterion of \code{"detected"} is a criterion of size and is
-not adjusted. For \code{"item_group"}, the common and the specific
-tables are adjusted separately. In simulations of rater x item tables
+not adjusted. In simulations of rater x item tables
 (6 or 12 raters, 4 items, 200 or 400 persons), the simultaneous flags
 gave at least one false flag in 6\% to 13\% of the tables and flagged
-54\% to 100\% of the cells with a bias of 1 logit. For \code{"group"}
-with the Gini anchor (same design, half the persons in each group,
-differential severity of 1 logit for none, one or two raters), at most
-5\% of the tables had a false flag, and 31\% to 100\% of the raters with
-differential severity were flagged, the fewest with 12 raters and 200
-persons. The median anchor flagged more of them but gave false flags in
-up to 22\% of the tables, the mean in up to 93\% when two raters favoured
-the same group. \code{"item_group"} has not yet been evaluated in
-simulations.
+54\% to 100\% of the cells with a bias of 1 logit. With a halo of SD 0.6
+logits in the ratings and \code{(1 | facet:person)} in the model, this was
+4\% to 11\% and 55\% to 100\%, and the results were similar without the term.
+
+For \code{"group"}, simulations with two raters per person (6 or 12
+raters, 4 items, 200 or 400 persons) gave at least one false flag in 0\% to
+6\% of the tables with the Gini anchor. It flagged 56\% to 98\% of the raters
+with a differential severity of 1 logit, but only 15\% to 18\% with 12 raters
+and 200 persons (33 persons per rater), where the mean of the unaffected
+raters as anchor flagged 28\% to 42\%. A table without flags is weak evidence
+of no differential severity in such designs. The mean anchor should not be
+used when several raters can favour the same group, because their mean
+moves all other raters in the other direction. If the ratings have a halo,
+include \code{(1 | facet:person)} in \code{model}. In simulations with a
+halo SD of 0.6 logits, 4\% to 17\% of the tables had a false flag without
+this term and 0\% to 7\% with it (Gini anchor). The studies are reported in
+full at
+\url{https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-interaction.html}.
 }
 \examples{
 \donttest{
@@ -285,6 +298,10 @@ Strobl, C., Kopf, J., Kohler, L., von Oertzen, T., & Zeileis, A.
 (2021). Anchor point selection: Scale alignment based on an inequality
 criterion. \emph{Applied Psychological Measurement}, \emph{45}(3),
 214--230. \doi{10.1177/0146621621990743}
+
+Wind, S. A., & Ge, Y. (2021). Detecting rater biases in sparse
+rater-mediated assessment networks. \emph{Educational and Psychological
+Measurement}, \emph{81}(5), 996--1022. \doi{10.1177/0013164420988108}
 }
 \seealso{
 \code{\link{facet_parameters}}, \code{\link{infit_statistic}},

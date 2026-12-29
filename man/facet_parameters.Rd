@@ -110,7 +110,9 @@ the model, the 95\% intervals of the rater locations covered the true
 value in only 81\% to 90\% of cases, against 91\% to 95\% when the
 model matched the data. The intervals were as wide as without a halo,
 while the estimates were further from the truth. See
-\code{vignette("mfrm-rasch-analysis", package = "easyRaschBayes")}.
+\code{vignette("mfrm-rasch-analysis", package = "easyRaschBayes")}. The
+simulation study is reported at
+\url{https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-fit.html}.
 
 \strong{Fair average.} The observed average rating of a rater depends on
 which persons and items the rater happened to rate. The fair average is

@@ -81,14 +81,21 @@
 #'
 #' Positive same-rater Q3 is not specific to a halo. In simulations, a
 #' rater with central tendency also showed it when the model had common
-#' thresholds, and so did the raters who shared persons with an
-#' inconsistent rater, while the inconsistent rater did not. Rater infit
-#' (\code{\link{infit_statistic}} with \code{by = "facet"}) separates
-#' these cases: an inconsistent rater underfits, a rater with central
-#' tendency overfits, and a halo leaves infit near 1. A halo in a single
+#' thresholds, and so did some raters who shared persons with a halo rater
+#' or with an inconsistent rater, while the inconsistent rater did not.
+#' Rater infit (\code{\link{infit_statistic}} with \code{by = "facet"})
+#' helps to separate these cases: in the simulations an inconsistent rater
+#' underfitted, a rater with central tendency overfitted, and a halo left
+#' infit near 1. When several raters have positive same-rater Q3 and infit
+#' near 1, the one with the largest difference from the replicated values is
+#' the most likely halo rater. Central tendency and halo can both give infit
+#' above or below 1, depending on how much the items differ in difficulty
+#' (Myford & Wolfe, 2004). A halo in a single
 #' rater was flagged in about half of the simulated datasets with 300
 #' persons and four categories, and rarely with dichotomous ratings. See
-#' \code{vignette("mfrm-rasch-analysis", package = "easyRaschBayes")}.
+#' \code{vignette("mfrm-rasch-analysis", package = "easyRaschBayes")}. The
+#' studies with raters are reported in full at
+#' \url{https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-fit.html}.
 #'
 #' @details
 #' \strong{Conditional method.} Under a Rasch-family model the total score
@@ -149,6 +156,10 @@
 #' Rasch model using residual correlations.
 #' \emph{Applied Psychological Measurement}, \emph{41}(3), 178--194.
 #' \doi{10.1177/0146621616677520}
+#'
+#' Myford, C. M. & Wolfe, E. W. (2004). Detecting and measuring rater
+#' effects using many-facet Rasch measurement: Part II. \emph{Journal of
+#' Applied Measurement}, \emph{5}(2), 189--227.
 #'
 #' Bürkner, P.-C. (2021). Bayesian Item Response Modeling in R with
 #' brms and Stan. \emph{Journal of Statistical Software}, \emph{100},

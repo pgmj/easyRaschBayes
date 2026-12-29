@@ -160,7 +160,8 @@ outside. When one item had half the discrimination of the others, it
 looked best in-sample (slope about 1, fewest outside) and the items
 that fitted looked worst. With LOO it had the largest share outside in
 98-100\% of the datasets. Use \code{loo = FALSE} only to compare with
-the in-sample view.
+the in-sample view. The simulation study is reported at
+\url{https://pgmj.github.io/rasch_book/chapters/bayes-pav-calibration.html}.
 
 With \code{loo = TRUE}, responses with a high Pareto \eqn{k} have
 unreliable LOO predictions. A message gives their number, and the

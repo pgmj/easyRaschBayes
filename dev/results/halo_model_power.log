@@ -1,0 +1,942 @@
+Chain [1] WARNING: There aren't enough warmup iterations to fit the
+Chain [1]          three stages of adaptation as currently configured.
+Chain [1]          Reducing each adaptation stage to 15%/75%/10% of
+Chain [1]          the given number of warmup iterations:
+Chain [1]            init_buffer = 15
+Chain [1]            adapt_window = 75
+Chain [1]            term_buffer = 10
+
+Chain [1] WARNING: There aren't enough warmup iterations to fit the
+Chain [1]          three stages of adaptation as currently configured.
+Chain [1]          Reducing each adaptation stage to 15%/75%/10% of
+Chain [1]          the given number of warmup iterations:
+Chain [1]            init_buffer = 15
+Chain [1]            adapt_window = 75
+Chain [1]            term_buffer = 10
+
+Chain [1] WARNING: There aren't enough warmup iterations to fit the
+Chain [1]          three stages of adaptation as currently configured.
+Chain [1]          Reducing each adaptation stage to 15%/75%/10% of
+Chain [1]          the given number of warmup iterations:
+Chain [1]            init_buffer = 15
+Chain [1]            adapt_window = 75
+Chain [1]            term_buffer = 10
+
+Chain [1] WARNING: There aren't enough warmup iterations to fit the
+Chain [1]          three stages of adaptation as currently configured.
+Chain [1]          Reducing each adaptation stage to 15%/75%/10% of
+Chain [1]          the given number of warmup iterations:
+Chain [1]            init_buffer = 15
+Chain [1]            adapt_window = 75
+Chain [1]            term_buffer = 10
+
+Chain [1] WARNING: There aren't enough warmup iterations to fit the
+Chain [1]          three stages of adaptation as currently configured.
+Chain [1]          Reducing each adaptation stage to 15%/75%/10% of
+Chain [1]          the given number of warmup iterations:
+Chain [1]            init_buffer = 15
+Chain [1]            adapt_window = 75
+Chain [1]            term_buffer = 10
+
+2026-12-26 23:55:31 700 fits on 4 cores
+2026-12-26 23:58:30 rm halo 1 ok 3 min
+2026-12-26 23:59:29 rsm no_halo 1 ok 1 min
+2026-12-27 00:00:10 rsm_wide halo 1 ok 4.7 min
+2026-12-27 00:00:13 rsm thres_halo 1 ok 4.7 min
+2026-12-27 00:00:13 rsm halo 1 ok 4.7 min
+2026-12-27 00:00:19 rsm_wide no_halo 1 ok 0.8 min
+2026-12-27 00:00:27 rm no_halo 1 ok 0.3 min
+2026-12-27 00:03:24 rm halo 2 ok 2.9 min
+2026-12-27 00:04:23 rsm no_halo 2 ok 1 min
+2026-12-27 00:04:54 rsm_wide halo 2 ok 4.7 min
+2026-12-27 00:04:54 rsm halo 2 ok 4.7 min
+2026-12-27 00:05:01 rsm thres_halo 2 ok 4.7 min
+2026-12-27 00:05:08 rm no_halo 2 ok 0.2 min
+2026-12-27 00:05:24 rsm_wide no_halo 2 ok 1 min
+2026-12-27 00:08:22 rm halo 3 ok 3 min
+2026-12-27 00:09:24 rsm no_halo 3 ok 1 min
+2026-12-27 00:09:42 rsm_wide halo 3 ok 4.7 min
+2026-12-27 00:09:48 rsm thres_halo 3 ok 4.7 min
+2026-12-27 00:09:48 rsm halo 3 ok 4.9 min
+2026-12-27 00:09:59 rm no_halo 3 ok 0.3 min
+2026-12-27 00:10:27 rsm_wide no_halo 3 ok 1.1 min
+2026-12-27 00:13:19 rm halo 4 ok 2.9 min
+2026-12-27 00:14:18 rsm no_halo 4 ok 1 min
+2026-12-27 00:14:23 rsm_wide halo 4 ok 4.6 min
+2026-12-27 00:14:25 rsm halo 4 ok 4.6 min
+2026-12-27 00:14:33 rsm thres_halo 4 ok 4.6 min
+2026-12-27 00:14:40 rm no_halo 4 ok 0.3 min
+2026-12-27 00:15:22 rsm_wide no_halo 4 ok 1.1 min
+2026-12-27 00:18:13 rm halo 5 ok 2.9 min
+2026-12-27 00:19:08 rsm_wide halo 5 ok 4.6 min
+2026-12-27 00:19:09 rsm halo 5 ok 4.7 min
+2026-12-27 00:19:12 rsm no_halo 5 ok 1 min
+2026-12-27 00:19:19 rsm thres_halo 5 ok 4.6 min
+2026-12-27 00:19:25 rm no_halo 5 ok 0.3 min
+2026-12-27 00:20:18 rsm_wide no_halo 5 ok 1.2 min
+2026-12-27 00:23:09 rm halo 6 ok 2.9 min
+2026-12-27 00:23:56 rsm_wide halo 6 ok 4.6 min
+2026-12-27 00:23:57 rsm halo 6 ok 4.7 min
+2026-12-27 00:24:01 rsm thres_halo 6 ok 4.6 min
+2026-12-27 00:24:10 rsm no_halo 6 ok 1 min
+2026-12-27 00:24:13 rm no_halo 6 ok 0.3 min
+2026-12-27 00:25:03 rsm_wide no_halo 6 ok 1.1 min
+2026-12-27 00:27:56 rm halo 7 ok 2.9 min
+2026-12-27 00:28:48 rsm halo 7 ok 4.8 min
+2026-12-27 00:28:55 rsm_wide halo 7 ok 4.8 min
+2026-12-27 00:28:57 rsm no_halo 7 ok 1 min
+2026-12-27 00:28:59 rsm thres_halo 7 ok 4.8 min
+2026-12-27 00:29:11 rm no_halo 7 ok 0.3 min
+2026-12-27 00:29:56 rsm_wide no_halo 7 ok 1.1 min
+2026-12-27 00:32:47 rm halo 8 ok 2.9 min
+2026-12-27 00:33:38 rsm halo 8 ok 4.7 min
+2026-12-27 00:33:39 rsm_wide halo 8 ok 4.7 min
+2026-12-27 00:33:43 rsm no_halo 8 ok 0.9 min
+2026-12-27 00:33:51 rsm thres_halo 8 ok 4.7 min
+2026-12-27 00:33:54 rm no_halo 8 ok 0.2 min
+2026-12-27 00:34:46 rsm_wide no_halo 8 ok 1.1 min
+2026-12-27 00:37:37 rm halo 9 ok 2.8 min
+2026-12-27 00:38:26 rsm halo 9 ok 4.7 min
+2026-12-27 00:38:27 rsm_wide halo 9 ok 4.6 min
+2026-12-27 00:38:35 rsm thres_halo 9 ok 4.7 min
+2026-12-27 00:38:36 rsm no_halo 9 ok 1 min
+2026-12-27 00:38:43 rm no_halo 9 ok 0.3 min
+2026-12-27 00:39:34 rsm_wide no_halo 9 ok 1.1 min
+2026-12-27 00:42:25 rm halo 10 ok 2.9 min
+2026-12-27 00:43:13 rsm_wide halo 10 ok 4.6 min
+2026-12-27 00:43:21 rsm thres_halo 10 ok 4.6 min
+2026-12-27 00:43:21 rsm halo 10 ok 4.8 min
+2026-12-27 00:43:22 rsm no_halo 10 ok 1 min
+2026-12-27 00:43:38 rm no_halo 10 ok 0.3 min
+2026-12-27 00:44:18 rsm_wide no_halo 10 ok 1.1 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is -inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 00:47:11 rm halo 11 ok 2.9 min
+2026-12-27 00:48:05 rsm_wide halo 11 ok 4.7 min
+2026-12-27 00:48:10 rsm halo 11 ok 4.8 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is -inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 00:48:13 rsm no_halo 11 ok 1 min
+2026-12-27 00:48:21 rsm thres_halo 11 ok 4.7 min
+2026-12-27 00:48:26 rm no_halo 11 ok 0.3 min
+2026-12-27 00:49:14 rsm_wide no_halo 11 ok 1.2 min
+2026-12-27 00:52:07 rm halo 12 ok 2.9 min
+2026-12-27 00:52:58 rsm_wide halo 12 ok 4.6 min
+2026-12-27 00:52:59 rsm halo 12 ok 4.8 min
+2026-12-27 00:53:04 rsm thres_halo 12 ok 4.6 min
+2026-12-27 00:53:07 rsm no_halo 12 ok 1 min
+2026-12-27 00:53:15 rm no_halo 12 ok 0.3 min
+2026-12-27 00:54:09 rsm_wide no_halo 12 ok 1.2 min
+2026-12-27 00:57:02 rm halo 13 ok 2.9 min
+2026-12-27 00:57:50 rsm_wide halo 13 ok 4.7 min
+2026-12-27 00:57:52 rsm halo 13 ok 4.8 min
+2026-12-27 00:57:59 rsm thres_halo 13 ok 4.7 min
+2026-12-27 00:58:04 rsm no_halo 13 ok 1 min
+2026-12-27 00:58:07 rm no_halo 13 ok 0.3 min
+2026-12-27 00:58:55 rsm_wide no_halo 13 ok 1.1 min
+2026-12-27 01:01:46 rm halo 14 ok 2.9 min
+2026-12-27 01:02:43 rsm halo 14 ok 4.7 min
+2026-12-27 01:02:44 rsm_wide halo 14 ok 4.7 min
+2026-12-27 01:02:45 rsm thres_halo 14 ok 4.6 min
+2026-12-27 01:02:47 rsm no_halo 14 ok 1 min
+2026-12-27 01:03:01 rm no_halo 14 ok 0.3 min
+2026-12-27 01:03:50 rsm_wide no_halo 14 ok 1.1 min
+Chain [1] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [1] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [1] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [1] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 01:06:39 rm halo 15 ok 2.8 min
+2026-12-27 01:07:23 rsm halo 15 ok 4.6 min
+2026-12-27 01:07:25 rsm_wide halo 15 ok 4.6 min
+2026-12-27 01:07:36 rsm thres_halo 15 ok 4.6 min
+2026-12-27 01:07:39 rsm no_halo 15 ok 1 min
+2026-12-27 01:07:40 rm no_halo 15 ok 0.3 min
+2026-12-27 01:08:31 rsm_wide no_halo 15 ok 1.1 min
+2026-12-27 01:11:21 rm halo 16 ok 2.8 min
+2026-12-27 01:12:15 rsm halo 16 ok 4.6 min
+2026-12-27 01:12:16 rsm_wide halo 16 ok 4.6 min
+2026-12-27 01:12:19 rsm thres_halo 16 ok 4.6 min
+2026-12-27 01:12:20 rsm no_halo 16 ok 1 min
+2026-12-27 01:12:33 rm no_halo 16 ok 0.3 min
+2026-12-27 01:13:23 rsm_wide no_halo 16 ok 1.1 min
+2026-12-27 01:16:14 rm halo 17 ok 2.9 min
+2026-12-27 01:17:02 rsm halo 17 ok 4.7 min
+2026-12-27 01:17:03 rsm_wide halo 17 ok 4.7 min
+2026-12-27 01:17:12 rsm no_halo 17 ok 1 min
+2026-12-27 01:17:14 rsm thres_halo 17 ok 4.7 min
+2026-12-27 01:17:19 rm no_halo 17 ok 0.3 min
+2026-12-27 01:18:10 rsm_wide no_halo 17 ok 1.1 min
+2026-12-27 01:21:03 rm halo 18 ok 2.9 min
+2026-12-27 01:21:50 rsm_wide halo 18 ok 4.6 min
+2026-12-27 01:21:50 rsm halo 18 ok 4.6 min
+2026-12-27 01:21:55 rsm thres_halo 18 ok 4.6 min
+2026-12-27 01:22:04 rsm no_halo 18 ok 1 min
+2026-12-27 01:22:06 rm no_halo 18 ok 0.3 min
+2026-12-27 01:22:58 rsm_wide no_halo 18 ok 1.1 min
+2026-12-27 01:25:47 rm halo 19 ok 2.8 min
+2026-12-27 01:26:35 rsm halo 19 ok 4.7 min
+2026-12-27 01:26:40 rsm_wide halo 19 ok 4.6 min
+2026-12-27 01:26:41 rsm thres_halo 19 ok 4.6 min
+2026-12-27 01:26:48 rsm no_halo 19 ok 1 min
+2026-12-27 01:26:56 rm no_halo 19 ok 0.3 min
+2026-12-27 01:27:45 rsm_wide no_halo 19 ok 1.2 min
+2026-12-27 01:30:37 rm halo 20 ok 2.9 min
+2026-12-27 01:31:29 rsm_wide halo 20 ok 4.7 min
+2026-12-27 01:31:34 rsm halo 20 ok 4.9 min
+2026-12-27 01:31:38 rsm no_halo 20 ok 1 min
+2026-12-27 01:31:40 rsm thres_halo 20 ok 4.7 min
+2026-12-27 01:31:50 rm no_halo 20 ok 0.3 min
+2026-12-27 01:32:37 rsm_wide no_halo 20 ok 1.1 min
+2026-12-27 01:35:26 rm halo 21 ok 2.8 min
+2026-12-27 01:36:18 rsm_wide halo 21 ok 4.6 min
+2026-12-27 01:36:19 rsm halo 21 ok 4.7 min
+2026-12-27 01:36:26 rsm thres_halo 21 ok 4.6 min
+2026-12-27 01:36:26 rsm no_halo 21 ok 1 min
+2026-12-27 01:36:34 rm no_halo 21 ok 0.3 min
+2026-12-27 01:37:21 rsm_wide no_halo 21 ok 1.1 min
+2026-12-27 01:40:16 rm halo 22 ok 2.9 min
+2026-12-27 01:41:12 rsm no_halo 22 ok 0.9 min
+2026-12-27 01:41:13 rsm_wide halo 22 ok 4.8 min
+2026-12-27 01:41:14 rsm halo 22 ok 4.8 min
+2026-12-27 01:41:22 rsm thres_halo 22 ok 4.8 min
+2026-12-27 01:41:29 rm no_halo 22 ok 0.3 min
+2026-12-27 01:42:20 rsm_wide no_halo 22 ok 1.1 min
+2026-12-27 01:45:11 rm halo 23 ok 2.9 min
+2026-12-27 01:46:02 rsm halo 23 ok 4.8 min
+2026-12-27 01:46:04 rsm_wide halo 23 ok 4.7 min
+2026-12-27 01:46:12 rsm no_halo 23 ok 1 min
+2026-12-27 01:46:12 rsm thres_halo 23 ok 4.7 min
+2026-12-27 01:46:18 rm no_halo 23 ok 0.2 min
+2026-12-27 01:47:08 rsm_wide no_halo 23 ok 1.1 min
+2026-12-27 01:49:59 rm halo 24 ok 2.8 min
+2026-12-27 01:50:49 rsm_wide halo 24 ok 4.6 min
+2026-12-27 01:50:56 rsm thres_halo 24 ok 4.6 min
+2026-12-27 01:50:57 rsm halo 24 ok 4.8 min
+2026-12-27 01:50:59 rsm no_halo 24 ok 1 min
+2026-12-27 01:51:13 rm no_halo 24 ok 0.3 min
+2026-12-27 01:51:57 rsm_wide no_halo 24 ok 1.1 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 01:54:52 rm halo 25 ok 2.9 min
+2026-12-27 01:55:41 rsm_wide halo 25 ok 4.7 min
+2026-12-27 01:55:43 rsm halo 25 ok 4.8 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 01:55:52 rsm no_halo 25 ok 1 min
+2026-12-27 01:55:55 rsm thres_halo 25 ok 4.7 min
+2026-12-27 01:55:59 rm no_halo 25 ok 0.3 min
+2026-12-27 01:56:44 rsm_wide no_halo 25 ok 1.1 min
+2026-12-27 01:59:36 rm halo 26 ok 2.9 min
+2026-12-27 02:00:30 rsm_wide halo 26 ok 4.6 min
+2026-12-27 02:00:31 rsm halo 26 ok 4.7 min
+2026-12-27 02:00:35 rsm thres_halo 26 ok 4.6 min
+2026-12-27 02:00:36 rsm no_halo 26 ok 1 min
+2026-12-27 02:00:47 rm no_halo 26 ok 0.3 min
+2026-12-27 02:01:26 rsm_wide no_halo 26 ok 0.9 min
+2026-12-27 02:04:18 rm halo 27 ok 2.9 min
+2026-12-27 02:05:16 rsm_wide halo 27 ok 4.7 min
+2026-12-27 02:05:16 rsm no_halo 27 ok 1 min
+2026-12-27 02:05:17 rsm halo 27 ok 4.7 min
+2026-12-27 02:05:29 rsm thres_halo 27 ok 4.7 min
+2026-12-27 02:05:32 rm no_halo 27 ok 0.3 min
+2026-12-27 02:06:20 rsm_wide no_halo 27 ok 1.1 min
+2026-12-27 02:09:11 rm halo 28 ok 2.9 min
+2026-12-27 02:10:02 rsm halo 28 ok 4.7 min
+2026-12-27 02:10:11 rsm no_halo 28 ok 1 min
+2026-12-27 02:10:11 rsm_wide halo 28 ok 4.7 min
+2026-12-27 02:10:15 rsm thres_halo 28 ok 4.7 min
+2026-12-27 02:10:27 rm no_halo 28 ok 0.3 min
+2026-12-27 02:11:09 rsm_wide no_halo 28 ok 1.1 min
+2026-12-27 02:14:02 rm halo 29 ok 2.9 min
+2026-12-27 02:14:56 rsm halo 29 ok 4.7 min
+2026-12-27 02:14:57 rsm_wide halo 29 ok 4.7 min
+2026-12-27 02:14:57 rsm no_halo 29 ok 0.9 min
+2026-12-27 02:15:09 rsm thres_halo 29 ok 4.7 min
+2026-12-27 02:15:12 rm no_halo 29 ok 0.3 min
+2026-12-27 02:15:58 rsm_wide no_halo 29 ok 1 min
+2026-12-27 02:18:49 rm halo 30 ok 2.9 min
+2026-12-27 02:19:37 rsm halo 30 ok 4.7 min
+2026-12-27 02:19:42 rsm_wide halo 30 ok 4.6 min
+2026-12-27 02:19:45 rsm thres_halo 30 ok 4.5 min
+2026-12-27 02:19:50 rsm no_halo 30 ok 1 min
+2026-12-27 02:19:59 rm no_halo 30 ok 0.3 min
+2026-12-27 02:20:36 rsm_wide no_halo 30 ok 1 min
+2026-12-27 02:23:28 rm halo 31 ok 2.9 min
+2026-12-27 02:24:20 rsm halo 31 ok 4.6 min
+2026-12-27 02:24:23 rsm_wide halo 31 ok 4.5 min
+2026-12-27 02:24:27 rsm no_halo 31 ok 1 min
+2026-12-27 02:24:31 rsm thres_halo 31 ok 4.5 min
+2026-12-27 02:24:40 rm no_halo 31 ok 0.3 min
+2026-12-27 02:25:29 rsm_wide no_halo 31 ok 1.1 min
+2026-12-27 02:28:22 rm halo 32 ok 2.9 min
+2026-12-27 02:29:11 rsm halo 32 ok 4.7 min
+2026-12-27 02:29:14 rsm_wide halo 32 ok 4.7 min
+2026-12-27 02:29:17 rsm no_halo 32 ok 0.9 min
+2026-12-27 02:29:22 rsm thres_halo 32 ok 4.7 min
+2026-12-27 02:29:29 rm no_halo 32 ok 0.3 min
+2026-12-27 02:30:19 rsm_wide no_halo 32 ok 1.1 min
+2026-12-27 02:33:12 rm halo 33 ok 2.9 min
+2026-12-27 02:34:01 rsm halo 33 ok 4.7 min
+2026-12-27 02:34:06 rsm_wide halo 33 ok 4.7 min
+2026-12-27 02:34:10 rsm no_halo 33 ok 1 min
+2026-12-27 02:34:12 rsm thres_halo 33 ok 4.7 min
+2026-12-27 02:34:21 rm no_halo 33 ok 0.3 min
+2026-12-27 02:35:08 rsm_wide no_halo 33 ok 1.1 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 02:38:01 rm halo 34 ok 2.9 min
+2026-12-27 02:38:52 rsm halo 34 ok 4.7 min
+2026-12-27 02:38:54 rsm_wide halo 34 ok 4.7 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 02:38:59 rsm no_halo 34 ok 1 min
+2026-12-27 02:39:03 rsm thres_halo 34 ok 4.7 min
+2026-12-27 02:39:10 rm no_halo 34 ok 0.3 min
+2026-12-27 02:40:01 rsm_wide no_halo 34 ok 1.1 min
+2026-12-27 02:42:53 rm halo 35 ok 2.9 min
+2026-12-27 02:43:47 rsm_wide halo 35 ok 4.7 min
+2026-12-27 02:43:47 rsm halo 35 ok 4.8 min
+2026-12-27 02:43:51 rsm no_halo 35 ok 1 min
+2026-12-27 02:43:55 rsm thres_halo 35 ok 4.7 min
+2026-12-27 02:44:03 rm no_halo 35 ok 0.3 min
+2026-12-27 02:44:51 rsm_wide no_halo 35 ok 1.1 min
+2026-12-27 02:47:42 rm halo 36 ok 2.8 min
+2026-12-27 02:48:30 rsm_wide halo 36 ok 4.6 min
+2026-12-27 02:48:33 rsm halo 36 ok 4.7 min
+2026-12-27 02:48:35 rsm thres_halo 36 ok 4.5 min
+2026-12-27 02:48:41 rsm no_halo 36 ok 1 min
+2026-12-27 02:48:50 rm no_halo 36 ok 0.3 min
+2026-12-27 02:49:37 rsm_wide no_halo 36 ok 1.1 min
+Chain [1] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [1] bernoulli_logit_glm_lpmf: Intercept[1] is -inf, but must be finite!
+Chain [1] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [1] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 02:52:28 rm halo 37 ok 2.9 min
+2026-12-27 02:53:14 rsm_wide halo 37 ok 4.5 min
+2026-12-27 02:53:25 rsm halo 37 ok 4.8 min
+2026-12-27 02:53:28 rsm no_halo 37 ok 1 min
+2026-12-27 02:53:28 rsm thres_halo 37 ok 4.6 min
+2026-12-27 02:53:42 rm no_halo 37 ok 0.3 min
+2026-12-27 02:54:18 rsm_wide no_halo 37 ok 1.1 min
+Chain [1] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [1] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [1] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [1] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 02:57:09 rm halo 38 ok 2.8 min
+2026-12-27 02:58:03 rsm_wide halo 38 ok 4.6 min
+2026-12-27 02:58:03 rsm halo 38 ok 4.6 min
+2026-12-27 02:58:08 rsm no_halo 38 ok 1 min
+2026-12-27 02:58:16 rsm thres_halo 38 ok 4.6 min
+2026-12-27 02:58:18 rm no_halo 38 ok 0.2 min
+2026-12-27 02:59:12 rsm_wide no_halo 38 ok 1.1 min
+2026-12-27 03:02:04 rm halo 39 ok 2.9 min
+2026-12-27 03:02:57 rsm halo 39 ok 4.8 min
+2026-12-27 03:03:00 rsm_wide halo 39 ok 4.7 min
+2026-12-27 03:03:02 rsm thres_halo 39 ok 4.7 min
+2026-12-27 03:03:03 rsm no_halo 39 ok 1 min
+2026-12-27 03:03:16 rm no_halo 39 ok 0.3 min
+2026-12-27 03:04:05 rsm_wide no_halo 39 ok 1.1 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 03:06:57 rm halo 40 ok 2.9 min
+2026-12-27 03:07:45 rsm_wide halo 40 ok 4.7 min
+2026-12-27 03:07:49 rsm halo 40 ok 4.8 min
+2026-12-27 03:07:53 rsm thres_halo 40 ok 4.6 min
+2026-12-27 03:07:59 rsm no_halo 40 ok 1 min
+2026-12-27 03:08:05 rm no_halo 40 ok 0.3 min
+2026-12-27 03:08:49 rsm_wide no_halo 40 ok 1.1 min
+2026-12-27 03:11:43 rm halo 41 ok 2.9 min
+2026-12-27 03:12:36 rsm halo 41 ok 4.7 min
+2026-12-27 03:12:36 rsm_wide halo 41 ok 4.6 min
+2026-12-27 03:12:37 rsm thres_halo 41 ok 4.5 min
+2026-12-27 03:12:40 rsm no_halo 41 ok 1 min
+2026-12-27 03:12:52 rm no_halo 41 ok 0.3 min
+2026-12-27 03:13:38 rsm_wide no_halo 41 ok 1 min
+2026-12-27 03:16:31 rm halo 42 ok 2.9 min
+2026-12-27 03:17:18 rsm halo 42 ok 4.7 min
+2026-12-27 03:17:21 rsm_wide halo 42 ok 4.7 min
+2026-12-27 03:17:29 rsm thres_halo 42 ok 4.6 min
+2026-12-27 03:17:31 rsm no_halo 42 ok 1 min
+2026-12-27 03:17:36 rm no_halo 42 ok 0.3 min
+2026-12-27 03:18:22 rsm_wide no_halo 42 ok 1.1 min
+2026-12-27 03:21:15 rm halo 43 ok 2.9 min
+2026-12-27 03:22:10 rsm_wide halo 43 ok 4.7 min
+2026-12-27 03:22:11 rsm halo 43 ok 4.7 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 03:22:16 rsm no_halo 43 ok 1 min
+2026-12-27 03:22:18 rsm thres_halo 43 ok 4.7 min
+2026-12-27 03:22:26 rm no_halo 43 ok 0.3 min
+2026-12-27 03:23:19 rsm_wide no_halo 43 ok 1.1 min
+2026-12-27 03:26:11 rm halo 44 ok 2.9 min
+2026-12-27 03:26:55 rsm halo 44 ok 4.7 min
+2026-12-27 03:26:55 rsm_wide halo 44 ok 4.6 min
+2026-12-27 03:27:05 rsm thres_halo 44 ok 4.7 min
+2026-12-27 03:27:07 rsm no_halo 44 ok 0.9 min
+2026-12-27 03:27:10 rm no_halo 44 ok 0.2 min
+2026-12-27 03:27:58 rsm_wide no_halo 44 ok 1 min
+2026-12-27 03:30:48 rm halo 45 ok 2.8 min
+2026-12-27 03:31:41 rsm halo 45 ok 4.6 min
+2026-12-27 03:31:43 rsm no_halo 45 ok 0.9 min
+2026-12-27 03:31:47 rsm_wide halo 45 ok 4.7 min
+2026-12-27 03:31:48 rsm thres_halo 45 ok 4.6 min
+2026-12-27 03:31:59 rm no_halo 45 ok 0.3 min
+2026-12-27 03:32:43 rsm_wide no_halo 45 ok 1 min
+2026-12-27 03:35:35 rm halo 46 ok 2.9 min
+2026-12-27 03:36:28 rsm_wide halo 46 ok 4.7 min
+2026-12-27 03:36:30 rsm halo 46 ok 4.7 min
+2026-12-27 03:36:36 rsm no_halo 46 ok 1 min
+2026-12-27 03:36:39 rsm thres_halo 46 ok 4.7 min
+2026-12-27 03:36:45 rm no_halo 46 ok 0.2 min
+2026-12-27 03:37:35 rsm_wide no_halo 46 ok 1.1 min
+2026-12-27 03:40:27 rm halo 47 ok 2.9 min
+2026-12-27 03:41:19 rsm halo 47 ok 4.7 min
+2026-12-27 03:41:20 rsm_wide halo 47 ok 4.7 min
+2026-12-27 03:41:26 rsm thres_halo 47 ok 4.7 min
+2026-12-27 03:41:28 rsm no_halo 47 ok 1 min
+2026-12-27 03:41:36 rm no_halo 47 ok 0.3 min
+2026-12-27 03:42:25 rsm_wide no_halo 47 ok 1.1 min
+2026-12-27 03:45:18 rm halo 48 ok 2.9 min
+2026-12-27 03:46:09 rsm halo 48 ok 4.7 min
+2026-12-27 03:46:10 rsm_wide halo 48 ok 4.7 min
+2026-12-27 03:46:17 rsm thres_halo 48 ok 4.7 min
+2026-12-27 03:46:18 rsm no_halo 48 ok 1 min
+2026-12-27 03:46:26 rm no_halo 48 ok 0.3 min
+2026-12-27 03:47:17 rsm_wide no_halo 48 ok 1.1 min
+2026-12-27 03:50:08 rm halo 49 ok 2.9 min
+2026-12-27 03:51:00 rsm_wide halo 49 ok 4.7 min
+2026-12-27 03:51:03 rsm halo 49 ok 4.8 min
+2026-12-27 03:51:08 rsm thres_halo 49 ok 4.7 min
+2026-12-27 03:51:09 rsm no_halo 49 ok 1 min
+2026-12-27 03:51:18 rm no_halo 49 ok 0.3 min
+2026-12-27 03:52:05 rsm_wide no_halo 49 ok 1.1 min
+2026-12-27 03:54:58 rm halo 50 ok 2.9 min
+2026-12-27 03:55:51 rsm halo 50 ok 4.7 min
+2026-12-27 03:55:51 rsm_wide halo 50 ok 4.7 min
+2026-12-27 03:55:58 rsm no_halo 50 ok 1 min
+2026-12-27 03:55:59 rsm thres_halo 50 ok 4.7 min
+2026-12-27 03:56:07 rm no_halo 50 ok 0.3 min
+2026-12-27 03:56:59 rsm_wide no_halo 50 ok 1.1 min
+2026-12-27 03:59:53 rm halo 51 ok 2.9 min
+2026-12-27 04:00:40 rsm_wide halo 51 ok 4.7 min
+2026-12-27 04:00:41 rsm halo 51 ok 4.7 min
+2026-12-27 04:00:47 rsm thres_halo 51 ok 4.7 min
+2026-12-27 04:00:52 rsm no_halo 51 ok 1 min
+2026-12-27 04:00:57 rm no_halo 51 ok 0.3 min
+2026-12-27 04:01:46 rsm_wide no_halo 51 ok 1.1 min
+2026-12-27 04:04:38 rm halo 52 ok 2.9 min
+2026-12-27 04:05:26 rsm_wide halo 52 ok 4.6 min
+2026-12-27 04:05:30 rsm halo 52 ok 4.7 min
+2026-12-27 04:05:33 rsm thres_halo 52 ok 4.6 min
+2026-12-27 04:05:36 rsm no_halo 52 ok 1 min
+2026-12-27 04:05:45 rm no_halo 52 ok 0.3 min
+2026-12-27 04:06:35 rsm_wide no_halo 52 ok 1.1 min
+2026-12-27 04:09:28 rm halo 53 ok 2.9 min
+2026-12-27 04:10:21 rsm_wide halo 53 ok 4.7 min
+2026-12-27 04:10:24 rsm halo 53 ok 4.8 min
+2026-12-27 04:10:27 rsm thres_halo 53 ok 4.7 min
+2026-12-27 04:10:27 rsm no_halo 53 ok 1 min
+2026-12-27 04:10:41 rm no_halo 53 ok 0.3 min
+2026-12-27 04:11:28 rsm_wide no_halo 53 ok 1.1 min
+2026-12-27 04:14:21 rm halo 54 ok 2.9 min
+2026-12-27 04:15:08 rsm_wide halo 54 ok 4.7 min
+2026-12-27 04:15:11 rsm halo 54 ok 4.7 min
+2026-12-27 04:15:21 rsm no_halo 54 ok 1 min
+2026-12-27 04:15:22 rsm thres_halo 54 ok 4.7 min
+2026-12-27 04:15:27 rm no_halo 54 ok 0.3 min
+2026-12-27 04:16:15 rsm_wide no_halo 54 ok 1.1 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 04:19:10 rm halo 55 ok 2.9 min
+2026-12-27 04:20:04 rsm halo 55 ok 4.7 min
+2026-12-27 04:20:04 rsm_wide halo 55 ok 4.7 min
+2026-12-27 04:20:07 rsm no_halo 55 ok 1 min
+2026-12-27 04:20:08 rsm thres_halo 55 ok 4.7 min
+2026-12-27 04:20:20 rm no_halo 55 ok 0.3 min
+2026-12-27 04:21:11 rsm_wide no_halo 55 ok 1.1 min
+2026-12-27 04:24:03 rm halo 56 ok 2.9 min
+2026-12-27 04:24:49 rsm_wide halo 56 ok 4.7 min
+2026-12-27 04:24:50 rsm halo 56 ok 4.7 min
+2026-12-27 04:25:01 rsm thres_halo 56 ok 4.7 min
+2026-12-27 04:25:02 rsm no_halo 56 ok 1 min
+2026-12-27 04:25:05 rm no_halo 56 ok 0.2 min
+2026-12-27 04:25:47 rsm_wide no_halo 56 ok 1 min
+2026-12-27 04:28:37 rm halo 57 ok 2.8 min
+2026-12-27 04:29:37 rsm no_halo 57 ok 1 min
+2026-12-27 04:29:38 rsm_wide halo 57 ok 4.6 min
+2026-12-27 04:29:41 rsm halo 57 ok 4.7 min
+2026-12-27 04:29:44 rsm thres_halo 57 ok 4.6 min
+2026-12-27 04:29:55 rm no_halo 57 ok 0.3 min
+2026-12-27 04:30:44 rsm_wide no_halo 57 ok 1.1 min
+2026-12-27 04:33:39 rm halo 58 ok 2.9 min
+2026-12-27 04:34:28 rsm_wide halo 58 ok 4.7 min
+2026-12-27 04:34:29 rsm halo 58 ok 4.8 min
+2026-12-27 04:34:32 rsm no_halo 58 ok 0.9 min
+2026-12-27 04:34:40 rsm thres_halo 58 ok 4.7 min
+2026-12-27 04:34:45 rm no_halo 58 ok 0.3 min
+2026-12-27 04:35:38 rsm_wide no_halo 58 ok 1.2 min
+2026-12-27 04:38:37 rm halo 59 ok 3 min
+2026-12-27 04:39:27 rsm halo 59 ok 4.9 min
+2026-12-27 04:39:33 rsm_wide halo 59 ok 4.9 min
+2026-12-27 04:39:37 rsm thres_halo 59 ok 4.9 min
+2026-12-27 04:39:40 rsm no_halo 59 ok 1 min
+2026-12-27 04:39:49 rm no_halo 59 ok 0.3 min
+2026-12-27 04:40:31 rsm_wide no_halo 59 ok 1.1 min
+2026-12-27 04:43:23 rm halo 60 ok 2.9 min
+2026-12-27 04:44:18 rsm no_halo 60 ok 0.9 min
+2026-12-27 04:44:19 rsm_wide halo 60 ok 4.7 min
+2026-12-27 04:44:23 rsm halo 60 ok 4.8 min
+2026-12-27 04:44:33 rsm thres_halo 60 ok 4.7 min
+2026-12-27 04:44:34 rm no_halo 60 ok 0.3 min
+2026-12-27 04:45:17 rsm_wide no_halo 60 ok 1 min
+2026-12-27 04:48:10 rm halo 61 ok 2.9 min
+2026-12-27 04:49:07 rsm no_halo 61 ok 1 min
+2026-12-27 04:49:09 rsm halo 61 ok 4.8 min
+2026-12-27 04:49:15 rsm_wide halo 61 ok 4.7 min
+2026-12-27 04:49:17 rsm thres_halo 61 ok 4.7 min
+2026-12-27 04:49:24 rm no_halo 61 ok 0.3 min
+2026-12-27 04:50:15 rsm_wide no_halo 61 ok 1.1 min
+2026-12-27 04:53:08 rm halo 62 ok 2.9 min
+2026-12-27 04:53:57 rsm halo 62 ok 4.7 min
+2026-12-27 04:54:00 rsm_wide halo 62 ok 4.7 min
+2026-12-27 04:54:05 rsm thres_halo 62 ok 4.7 min
+2026-12-27 04:54:06 rsm no_halo 62 ok 1 min
+2026-12-27 04:54:16 rm no_halo 62 ok 0.3 min
+2026-12-27 04:55:04 rsm_wide no_halo 62 ok 1.1 min
+2026-12-27 04:57:56 rm halo 63 ok 2.9 min
+2026-12-27 04:58:50 rsm_wide halo 63 ok 4.7 min
+2026-12-27 04:58:51 rsm halo 63 ok 4.8 min
+2026-12-27 04:58:56 rsm thres_halo 63 ok 4.7 min
+2026-12-27 04:58:58 rsm no_halo 63 ok 1 min
+2026-12-27 04:59:06 rm no_halo 63 ok 0.2 min
+2026-12-27 04:59:53 rsm_wide no_halo 63 ok 1.1 min
+Chain [1] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [1] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [1] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [1] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 05:02:45 rm halo 64 ok 2.9 min
+2026-12-27 05:03:35 rsm_wide halo 64 ok 4.6 min
+2026-12-27 05:03:35 rsm halo 64 ok 4.7 min
+Chain [1] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [1] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [1] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [1] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 05:03:38 rsm thres_halo 64 ok 4.5 min
+2026-12-27 05:03:45 rsm no_halo 64 ok 1 min
+2026-12-27 05:03:51 rm no_halo 64 ok 0.3 min
+2026-12-27 05:04:43 rsm_wide no_halo 64 ok 1.1 min
+2026-12-27 05:07:35 rm halo 65 ok 2.9 min
+2026-12-27 05:08:24 rsm halo 65 ok 4.8 min
+2026-12-27 05:08:25 rsm_wide halo 65 ok 4.7 min
+2026-12-27 05:08:34 rsm no_halo 65 ok 1 min
+2026-12-27 05:08:34 rsm thres_halo 65 ok 4.7 min
+2026-12-27 05:08:40 rm no_halo 65 ok 0.2 min
+2026-12-27 05:09:30 rsm_wide no_halo 65 ok 1.1 min
+2026-12-27 05:12:22 rm halo 66 ok 2.9 min
+2026-12-27 05:13:16 rsm_wide halo 66 ok 4.7 min
+2026-12-27 05:13:18 rsm halo 66 ok 4.7 min
+2026-12-27 05:13:22 rsm thres_halo 66 ok 4.7 min
+2026-12-27 05:13:22 rsm no_halo 66 ok 1 min
+2026-12-27 05:13:35 rm no_halo 66 ok 0.3 min
+2026-12-27 05:14:21 rsm_wide no_halo 66 ok 1.1 min
+2026-12-27 05:17:14 rm halo 67 ok 2.9 min
+2026-12-27 05:18:04 rsm halo 67 ok 4.7 min
+2026-12-27 05:18:05 rsm_wide halo 67 ok 4.7 min
+2026-12-27 05:18:14 rsm no_halo 67 ok 1 min
+2026-12-27 05:18:15 rsm thres_halo 67 ok 4.7 min
+2026-12-27 05:18:19 rm no_halo 67 ok 0.2 min
+2026-12-27 05:19:13 rsm_wide no_halo 67 ok 1.2 min
+2026-12-27 05:22:06 rm halo 68 ok 2.9 min
+2026-12-27 05:22:58 rsm_wide halo 68 ok 4.7 min
+2026-12-27 05:23:00 rsm halo 68 ok 4.8 min
+2026-12-27 05:23:03 rsm thres_halo 68 ok 4.7 min
+2026-12-27 05:23:07 rsm no_halo 68 ok 1 min
+2026-12-27 05:23:16 rm no_halo 68 ok 0.3 min
+2026-12-27 05:24:00 rsm_wide no_halo 68 ok 1 min
+2026-12-27 05:26:52 rm halo 69 ok 2.9 min
+2026-12-27 05:27:40 rsm_wide halo 69 ok 4.6 min
+2026-12-27 05:27:45 rsm halo 69 ok 4.7 min
+2026-12-27 05:27:49 rsm thres_halo 69 ok 4.6 min
+2026-12-27 05:27:53 rsm no_halo 69 ok 1 min
+2026-12-27 05:28:01 rm no_halo 69 ok 0.3 min
+2026-12-27 05:28:36 rsm_wide no_halo 69 ok 0.9 min
+Chain [1] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [1] bernoulli_logit_glm_lpmf: Intercept[1] is -inf, but must be finite!
+Chain [1] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [1] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 05:31:28 rm halo 70 ok 2.9 min
+2026-12-27 05:32:26 rsm halo 70 ok 4.6 min
+2026-12-27 05:32:27 rsm_wide halo 70 ok 4.6 min
+2026-12-27 05:32:28 rsm no_halo 70 ok 1 min
+2026-12-27 05:32:36 rsm thres_halo 70 ok 4.6 min
+2026-12-27 05:32:42 rm no_halo 70 ok 0.3 min
+2026-12-27 05:33:34 rsm_wide no_halo 70 ok 1.1 min
+2026-12-27 05:36:26 rm halo 71 ok 2.9 min
+2026-12-27 05:37:13 rsm halo 71 ok 4.8 min
+2026-12-27 05:37:19 rsm_wide halo 71 ok 4.7 min
+2026-12-27 05:37:23 rsm no_halo 71 ok 1 min
+2026-12-27 05:37:25 rsm thres_halo 71 ok 4.7 min
+2026-12-27 05:37:35 rm no_halo 71 ok 0.3 min
+2026-12-27 05:38:21 rsm_wide no_halo 71 ok 1.1 min
+2026-12-27 05:41:12 rm halo 72 ok 2.9 min
+2026-12-27 05:42:04 rsm_wide halo 72 ok 4.6 min
+2026-12-27 05:42:07 rsm halo 72 ok 4.7 min
+2026-12-27 05:42:12 rsm no_halo 72 ok 1 min
+2026-12-27 05:42:18 rsm thres_halo 72 ok 4.7 min
+2026-12-27 05:42:23 rm no_halo 72 ok 0.3 min
+2026-12-27 05:43:04 rsm_wide no_halo 72 ok 1 min
+2026-12-27 05:45:57 rm halo 73 ok 2.9 min
+2026-12-27 05:46:56 rsm no_halo 73 ok 1 min
+2026-12-27 05:46:56 rsm halo 73 ok 4.7 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 05:47:00 rsm_wide halo 73 ok 4.7 min
+2026-12-27 05:47:05 rsm thres_halo 73 ok 4.7 min
+2026-12-27 05:47:12 rm no_halo 73 ok 0.3 min
+2026-12-27 05:48:03 rsm_wide no_halo 73 ok 1.1 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 05:50:57 rm halo 74 ok 2.9 min
+2026-12-27 05:51:43 rsm halo 74 ok 4.7 min
+2026-12-27 05:51:48 rsm_wide halo 74 ok 4.7 min
+2026-12-27 05:51:48 rsm no_halo 74 ok 0.9 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 05:51:53 rsm thres_halo 74 ok 4.7 min
+2026-12-27 05:52:04 rm no_halo 74 ok 0.3 min
+2026-12-27 05:52:45 rsm_wide no_halo 74 ok 1 min
+2026-12-27 05:55:38 rm halo 75 ok 2.9 min
+2026-12-27 05:56:31 rsm halo 75 ok 4.7 min
+2026-12-27 05:56:36 rsm_wide halo 75 ok 4.7 min
+2026-12-27 05:56:37 rsm no_halo 75 ok 1 min
+2026-12-27 05:56:46 rsm thres_halo 75 ok 4.7 min
+2026-12-27 05:56:50 rm no_halo 75 ok 0.2 min
+2026-12-27 05:57:33 rsm_wide no_halo 75 ok 1 min
+2026-12-27 06:00:26 rm halo 76 ok 2.9 min
+2026-12-27 06:01:20 rsm halo 76 ok 4.7 min
+2026-12-27 06:01:24 rsm_wide halo 76 ok 4.6 min
+Chain [1] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [1] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [1] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [1] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 06:01:26 rsm no_halo 76 ok 1 min
+2026-12-27 06:01:32 rsm thres_halo 76 ok 4.7 min
+2026-12-27 06:01:40 rm no_halo 76 ok 0.3 min
+2026-12-27 06:02:21 rsm_wide no_halo 76 ok 1 min
+2026-12-27 06:05:12 rm halo 77 ok 2.8 min
+2026-12-27 06:06:05 rsm_wide halo 77 ok 4.5 min
+2026-12-27 06:06:06 rsm halo 77 ok 4.7 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is -inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 06:06:12 rsm no_halo 77 ok 1 min
+2026-12-27 06:06:13 rsm thres_halo 77 ok 4.6 min
+2026-12-27 06:06:21 rm no_halo 77 ok 0.2 min
+2026-12-27 06:07:13 rsm_wide no_halo 77 ok 1.1 min
+2026-12-27 06:10:05 rm halo 78 ok 2.9 min
+2026-12-27 06:10:56 rsm_wide halo 78 ok 4.7 min
+2026-12-27 06:11:00 rsm halo 78 ok 4.8 min
+2026-12-27 06:11:05 rsm thres_halo 78 ok 4.7 min
+2026-12-27 06:11:06 rsm no_halo 78 ok 1 min
+2026-12-27 06:11:15 rm no_halo 78 ok 0.3 min
+2026-12-27 06:12:00 rsm_wide no_halo 78 ok 1.1 min
+2026-12-27 06:14:53 rm halo 79 ok 2.9 min
+2026-12-27 06:15:47 rsm_wide halo 79 ok 4.7 min
+2026-12-27 06:15:48 rsm halo 79 ok 4.7 min
+2026-12-27 06:15:49 rsm no_halo 79 ok 0.9 min
+2026-12-27 06:15:57 rsm thres_halo 79 ok 4.7 min
+2026-12-27 06:16:05 rm no_halo 79 ok 0.3 min
+2026-12-27 06:16:54 rsm_wide no_halo 79 ok 1.1 min
+2026-12-27 06:19:48 rm halo 80 ok 2.9 min
+2026-12-27 06:20:32 rsm halo 80 ok 4.7 min
+2026-12-27 06:20:37 rsm_wide halo 80 ok 4.7 min
+2026-12-27 06:20:45 rsm thres_halo 80 ok 4.7 min
+2026-12-27 06:20:48 rsm no_halo 80 ok 1 min
+2026-12-27 06:20:52 rm no_halo 80 ok 0.2 min
+2026-12-27 06:21:38 rsm_wide no_halo 80 ok 1.1 min
+2026-12-27 06:24:30 rm halo 81 ok 2.9 min
+2026-12-27 06:25:28 rsm_wide halo 81 ok 4.7 min
+2026-12-27 06:25:30 rsm no_halo 81 ok 1 min
+2026-12-27 06:25:34 rsm halo 81 ok 4.8 min
+2026-12-27 06:25:34 rsm thres_halo 81 ok 4.7 min
+2026-12-27 06:25:45 rm no_halo 81 ok 0.3 min
+2026-12-27 06:26:34 rsm_wide no_halo 81 ok 1.1 min
+2026-12-27 06:29:26 rm halo 82 ok 2.9 min
+2026-12-27 06:30:14 rsm_wide halo 82 ok 4.7 min
+2026-12-27 06:30:15 rsm halo 82 ok 4.7 min
+2026-12-27 06:30:22 rsm no_halo 82 ok 0.9 min
+2026-12-27 06:30:24 rsm thres_halo 82 ok 4.6 min
+2026-12-27 06:30:30 rm no_halo 82 ok 0.3 min
+2026-12-27 06:31:10 rsm_wide no_halo 82 ok 0.9 min
+Chain [2] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [2] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [2] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [2] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 06:34:04 rm halo 83 ok 2.9 min
+2026-12-27 06:35:04 rsm no_halo 83 ok 1 min
+2026-12-27 06:35:05 rsm halo 83 ok 4.7 min
+2026-12-27 06:35:05 rsm_wide halo 83 ok 4.7 min
+2026-12-27 06:35:10 rsm thres_halo 83 ok 4.7 min
+2026-12-27 06:35:21 rm no_halo 83 ok 0.3 min
+2026-12-27 06:36:11 rsm_wide no_halo 83 ok 1.1 min
+2026-12-27 06:39:04 rm halo 84 ok 2.9 min
+2026-12-27 06:39:50 rsm halo 84 ok 4.8 min
+2026-12-27 06:39:51 rsm_wide halo 84 ok 4.7 min
+2026-12-27 06:40:03 rsm no_halo 84 ok 1 min
+2026-12-27 06:40:04 rsm thres_halo 84 ok 4.7 min
+2026-12-27 06:40:06 rm no_halo 84 ok 0.3 min
+2026-12-27 06:40:56 rsm_wide no_halo 84 ok 1.1 min
+2026-12-27 06:43:49 rm halo 85 ok 2.9 min
+2026-12-27 06:44:45 rsm_wide halo 85 ok 4.7 min
+2026-12-27 06:44:48 rsm halo 85 ok 4.7 min
+2026-12-27 06:44:50 rsm thres_halo 85 ok 4.7 min
+2026-12-27 06:44:50 rsm no_halo 85 ok 1 min
+2026-12-27 06:45:05 rm no_halo 85 ok 0.3 min
+2026-12-27 06:45:51 rsm_wide no_halo 85 ok 1.1 min
+2026-12-27 06:48:43 rm halo 86 ok 2.9 min
+2026-12-27 06:49:32 rsm_wide halo 86 ok 4.7 min
+2026-12-27 06:49:35 rsm halo 86 ok 4.8 min
+2026-12-27 06:49:44 rsm no_halo 86 ok 1 min
+2026-12-27 06:49:47 rsm thres_halo 86 ok 4.7 min
+2026-12-27 06:49:51 rm no_halo 86 ok 0.3 min
+2026-12-27 06:50:37 rsm_wide no_halo 86 ok 1.1 min
+2026-12-27 06:53:29 rm halo 87 ok 2.9 min
+2026-12-27 06:54:19 rsm_wide halo 87 ok 4.5 min
+2026-12-27 06:54:26 rsm thres_halo 87 ok 4.6 min
+2026-12-27 06:54:26 rsm halo 87 ok 4.7 min
+2026-12-27 06:54:31 rsm no_halo 87 ok 1 min
+2026-12-27 06:54:42 rm no_halo 87 ok 0.3 min
+2026-12-27 06:55:25 rsm_wide no_halo 87 ok 1.1 min
+Chain [1] Informational Message: The current Metropolis proposal is about to be rejected because of the following issue:
+Chain [1] bernoulli_logit_glm_lpmf: Intercept[1] is inf, but must be finite!
+Chain [1] If this warning occurs sporadically, such as for highly constrained variable types like covariance matrices, then the sampler is fine,
+Chain [1] but if this warning occurs often then your model may be either severely ill-conditioned or misspecified.
+
+2026-12-27 06:58:17 rm halo 88 ok 2.9 min
+2026-12-27 06:59:09 rsm halo 88 ok 4.7 min
+2026-12-27 06:59:12 rsm_wide halo 88 ok 4.7 min
+2026-12-27 06:59:14 rsm no_halo 88 ok 0.9 min
+2026-12-27 06:59:23 rsm thres_halo 88 ok 4.7 min
+2026-12-27 06:59:27 rm no_halo 88 ok 0.3 min
+2026-12-27 07:00:15 rsm_wide no_halo 88 ok 1.1 min
+2026-12-27 07:03:07 rm halo 89 ok 2.9 min
+2026-12-27 07:04:02 rsm halo 89 ok 4.8 min
+2026-12-27 07:04:05 rsm_wide halo 89 ok 4.7 min
+2026-12-27 07:04:05 rsm no_halo 89 ok 1 min
+2026-12-27 07:04:10 rsm thres_halo 89 ok 4.7 min
+2026-12-27 07:04:21 rm no_halo 89 ok 0.3 min
+2026-12-27 07:05:07 rsm_wide no_halo 89 ok 1.1 min
+2026-12-27 07:07:59 rm halo 90 ok 2.9 min
+2026-12-27 07:08:52 rsm halo 90 ok 4.8 min
+2026-12-27 07:08:53 rsm_wide halo 90 ok 4.7 min
+2026-12-27 07:08:59 rsm no_halo 90 ok 1 min
+2026-12-27 07:09:04 rsm thres_halo 90 ok 4.7 min
+2026-12-27 07:09:07 rm no_halo 90 ok 0.2 min
+2026-12-27 07:10:00 rsm_wide no_halo 90 ok 1.1 min
+2026-12-27 07:12:50 rm halo 91 ok 2.8 min
+2026-12-27 07:13:40 rsm_wide halo 91 ok 4.6 min
+2026-12-27 07:13:40 rsm halo 91 ok 4.7 min
+2026-12-27 07:13:43 rsm thres_halo 91 ok 4.6 min
+2026-12-27 07:13:46 rsm no_halo 91 ok 0.9 min
+2026-12-27 07:13:56 rm no_halo 91 ok 0.3 min
+2026-12-27 07:14:48 rsm_wide no_halo 91 ok 1.1 min
+2026-12-27 07:17:40 rm halo 92 ok 2.9 min
+2026-12-27 07:18:28 rsm_wide halo 92 ok 4.7 min
+2026-12-27 07:18:29 rsm halo 92 ok 4.8 min
+2026-12-27 07:18:39 rsm no_halo 92 ok 1 min
+2026-12-27 07:18:39 rsm thres_halo 92 ok 4.7 min
+2026-12-27 07:18:45 rm no_halo 92 ok 0.3 min
+2026-12-27 07:19:27 rsm_wide no_halo 92 ok 1 min
+2026-12-27 07:22:20 rm halo 93 ok 2.9 min
+2026-12-27 07:23:18 rsm no_halo 93 ok 1 min
+2026-12-27 07:23:20 rsm_wide halo 93 ok 4.7 min
+2026-12-27 07:23:22 rsm halo 93 ok 4.7 min
+2026-12-27 07:23:27 rsm thres_halo 93 ok 4.7 min
+2026-12-27 07:23:37 rm no_halo 93 ok 0.3 min
+2026-12-27 07:24:16 rsm_wide no_halo 93 ok 1 min
+2026-12-27 07:27:09 rm halo 94 ok 2.9 min
+2026-12-27 07:28:03 rsm no_halo 94 ok 0.9 min
+2026-12-27 07:28:05 rsm halo 94 ok 4.7 min
+2026-12-27 07:28:10 rsm_wide halo 94 ok 4.7 min
+2026-12-27 07:28:17 rsm thres_halo 94 ok 4.7 min
+2026-12-27 07:28:20 rm no_halo 94 ok 0.3 min
+2026-12-27 07:29:06 rsm_wide no_halo 94 ok 1 min
+2026-12-27 07:31:57 rm halo 95 ok 2.9 min
+2026-12-27 07:32:53 rsm halo 95 ok 4.7 min
+2026-12-27 07:32:57 rsm no_halo 95 ok 1 min
+2026-12-27 07:32:57 rsm_wide halo 95 ok 4.7 min
+2026-12-27 07:33:02 rsm thres_halo 95 ok 4.7 min
+2026-12-27 07:33:12 rm no_halo 95 ok 0.3 min
+2026-12-27 07:33:58 rsm_wide no_halo 95 ok 1.1 min
+2026-12-27 07:36:49 rm halo 96 ok 2.9 min
+2026-12-27 07:37:35 rsm_wide halo 96 ok 4.5 min
+2026-12-27 07:37:40 rsm halo 96 ok 4.7 min
+2026-12-27 07:37:44 rsm thres_halo 96 ok 4.5 min
+2026-12-27 07:37:49 rsm no_halo 96 ok 1 min
+2026-12-27 07:37:56 rm no_halo 96 ok 0.3 min
+2026-12-27 07:38:41 rsm_wide no_halo 96 ok 1.1 min
+2026-12-27 07:41:35 rm halo 97 ok 2.9 min
+2026-12-27 07:42:25 rsm no_halo 97 ok 0.8 min
+2026-12-27 07:42:26 rsm halo 97 ok 4.7 min
+2026-12-27 07:42:32 rsm thres_halo 97 ok 4.6 min
+2026-12-27 07:42:33 rsm_wide halo 97 ok 4.7 min
+2026-12-27 07:42:40 rm no_halo 97 ok 0.2 min
+2026-12-27 07:43:33 rsm_wide no_halo 97 ok 1.1 min
+2026-12-27 07:46:24 rm halo 98 ok 2.8 min
+2026-12-27 07:47:15 rsm_wide halo 98 ok 4.7 min
+2026-12-27 07:47:15 rsm halo 98 ok 4.7 min
+2026-12-27 07:47:21 rsm thres_halo 98 ok 4.7 min
+2026-12-27 07:47:24 rsm no_halo 98 ok 1 min
+2026-12-27 07:47:30 rm no_halo 98 ok 0.2 min
+2026-12-27 07:48:19 rsm_wide no_halo 98 ok 1.1 min
+2026-12-27 07:51:10 rm halo 99 ok 2.8 min
+2026-12-27 07:51:56 rsm halo 99 ok 4.6 min
+2026-12-27 07:51:59 rsm_wide halo 99 ok 4.6 min
+2026-12-27 07:52:03 rsm thres_halo 99 ok 4.5 min
+2026-12-27 07:52:10 rsm no_halo 99 ok 1 min
+2026-12-27 07:52:15 rm no_halo 99 ok 0.3 min
+2026-12-27 07:53:03 rsm_wide no_halo 99 ok 1.1 min
+2026-12-27 07:55:54 rm halo 100 ok 2.8 min
+2026-12-27 07:56:45 rsm_wide halo 100 ok 4.6 min
+2026-12-27 07:56:48 rsm halo 100 ok 4.8 min
+2026-12-27 07:56:51 rsm thres_halo 100 ok 4.6 min
+2026-12-27 07:56:53 rsm no_halo 100 ok 1 min
+2026-12-27 07:57:02 rm no_halo 100 ok 0.2 min
+2026-12-27 07:57:33 rsm_wide no_halo 100 ok 0.8 min
+Failed: 0 
+
+% of raters flagged at .05 (max-T): infit underfit, infit overfit, Q3. 
+Mean observed infit and coverage of the 95% severity interval (%)
+                    role        arm data_type   under   over     q3 infit_obs
+1      inconsistent (R2)       halo        rm  74.000  0.000  0.000     1.144
+2                  other       halo        rm   0.143  0.143  0.143     0.983
+3      inconsistent (R2)    no_halo        rm  82.000  0.000  4.000     1.150
+4                  other    no_halo        rm   0.143  0.714 24.286     0.981
+5  central tendency (R5)       halo       rsm   0.000 96.000 12.000     0.736
+6      inconsistent (R2)       halo       rsm 100.000  0.000  0.000     1.458
+7                  other       halo       rsm   0.000  0.500  0.000     0.973
+8  central tendency (R5)    no_halo       rsm   0.000 92.000 99.000     0.751
+9      inconsistent (R2)    no_halo       rsm 100.000  0.000 28.000     1.444
+10                 other    no_halo       rsm   0.000  0.667 91.000     0.972
+11 central tendency (R5) thres_halo       rsm   0.000  0.000  0.000     0.970
+12     inconsistent (R2) thres_halo       rsm  99.000  0.000  0.000     1.331
+13                 other thres_halo       rsm   0.000  0.000  0.000     0.958
+14 central tendency (R5)       halo  rsm_wide   0.000 40.000  1.000     0.816
+15     inconsistent (R2)       halo  rsm_wide 100.000  0.000  0.000     1.648
+16                 other       halo  rsm_wide   0.000  0.500  0.167     0.926
+17 central tendency (R5)    no_halo  rsm_wide   0.000 40.000 82.000     0.814
+18     inconsistent (R2)    no_halo  rsm_wide 100.000  0.000  3.000     1.613
+19                 other    no_halo  rsm_wide   0.000  0.333 79.833     0.936
+   covered
+1     60.0
+2     88.0
+3     54.0
+4     86.3
+5     94.0
+6     60.0
+7     90.2
+8     84.0
+9     43.0
+10    79.0
+11    89.0
+12    78.0
+13    94.0
+14    97.0
+15    65.0
+16    86.2
+17    93.0
+18    51.0
+19    75.7
+
+Threshold spread by rater role (generating 2.4, R5 4.32)
+                   role spread
+1 central tendency (R5)   4.14
+2     inconsistent (R2)   1.72
+3                 other   2.23
+
+% of raters with at least one of 5 cells flagged by item-restscore
+                    role        arm data_type   flag
+1      inconsistent (R2)       halo        rm  7.000
+2                  other       halo        rm  0.429
+3      inconsistent (R2)    no_halo        rm 11.000
+4                  other    no_halo        rm  0.143
+5  central tendency (R5)       halo       rsm  2.000
+6      inconsistent (R2)       halo       rsm 25.000
+7                  other       halo       rsm  0.500
+8  central tendency (R5)    no_halo       rsm  1.000
+9      inconsistent (R2)    no_halo       rsm 44.000
+10                 other    no_halo       rsm  0.667
+11 central tendency (R5) thres_halo       rsm  1.000
+12     inconsistent (R2) thres_halo       rsm 10.000
+13                 other thres_halo       rsm  0.500
+14 central tendency (R5)       halo  rsm_wide  5.000
+15     inconsistent (R2)       halo  rsm_wide 29.000
+16                 other       halo  rsm_wide  0.000
+17 central tendency (R5)    no_halo  rsm_wide  4.000
+18     inconsistent (R2)    no_halo  rsm_wide 41.000
+19                 other    no_halo  rsm_wide  0.167
+
+Convergence, estimated halo SD and seconds per step (means)
+         arm data_type halo_sd div rhat_persons rhat_other ess_other fit_sec
+1       halo        rm   0.544  10         1.01       1.01       259    5.37
+2    no_halo        rm  -1.000   7         1.01       1.01       438    3.13
+3       halo       rsm   0.566  13         1.01       1.01       395   43.57
+4    no_halo       rsm  -1.000  20         1.01       1.01       394   27.48
+5 thres_halo       rsm   0.567   0         1.01       1.01       413   40.28
+6       halo  rsm_wide   0.519  13         1.01       1.01       374   41.29
+7    no_halo  rsm_wide  -1.000  17         1.01       1.01       403   31.24
+  infit_sec q3_sec rest_sec
+1     52.85  53.72     59.2
+2      2.64   2.69      6.8
+3     71.54  72.09     95.3
+4      5.99   5.80     19.3
+5     71.00  71.66     95.8
+6     71.21  71.82     94.4
+7      7.24   6.85     19.3
+Fits: 700  This run took 482.2 min

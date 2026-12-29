@@ -483,3 +483,24 @@ the normal, so DIF items pull the impact less, with no new model form.
 
 - 2026-12-16: dif-anchor-studies.qmd gained "The fixed model in the
   package" (sum-to-zero equivalence), re-rendered.
+
+## Dichotomous models with (1 | item): small trend over item location (2026-12-27)
+
+Checked after the defect found in `interaction_statistic("group")`
+(dev/mfrm-tam-gap-analysis.md). Without DIF, the random item effect moves the
+DIF estimate by -0.083, -0.045 and -0.026 per logit of item location with 100,
+200 and 400 persons, relative to fixed item effects in the same datasets (12
+each, SE of the difference 0.001-0.004). For items at -1.5 and 1.5 logits this
+is about 0.13, 0.08 and 0.04 logits, against posterior SDs of 0.44, 0.32 and
+0.24. Easy items appear slightly to favour the focal group. The polytomous models use fixed
+thresholds and are not affected. Script
+dev/dif_random_item_check.R, results dev/results/dif_random_item_check.rds.
+
+Changed the same day (user approved): `.fixed_main_effect()` in R/brms_dif.R,
+shared with `interaction_statistic("group")`, replaces `(1 | item)` with fixed
+item effects (`contr_sum_zero`) in the DIF model, for dichotomous models and
+polytomous uniform DIF with a random item intercept. Item effects get
+normal(0, 5) priors, so that an item with the same answer from all persons has a
+proper posterior. NEWS, help and tests updated. Checked with real fits (group,
+covariate, `plot_residual_covariate()`). The check script above was run before
+the change. Its "random" arm now needs the old formula, set in the script.

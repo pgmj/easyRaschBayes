@@ -2,28 +2,30 @@
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 note
+TODO: fill in after the final checks.
 
 ## Test environments
 
-* local: macOS 26.7.2, R 4.6.1 and Ubuntu 24.04.5 LTS (aarch64), R 4.6.1
-* rhub::rhub_check(): ubuntu-next, linux-r-devel
-* devtools::check_win_devel()
+TODO: fill in after the final checks (local macOS and Ubuntu, R-hub,
+win-devel).
 
 ## Notes
 
-* Update version 0.3.0 -> 0.4.0.
+* Update version 0.4.0 -> 0.5.0.
 
-* The item fit and local dependence functions (`item_restscore_statistic()`,
-  `infit_statistic()`, `q3_statistic()`) now condition on each person's
-  total score. Their results change, and the previous behaviour is kept as
-  `method = "theta"` where it applies. NEWS.md lists these under
-  "Breaking changes".
+* Requires 'brms' >= 2.24.0. The hurdle partial credit model now runs with
+  'brms' from CRAN.
 
-* Several bug fixes, including `dif_statistic()` for polytomous models and
-  rating scale models.
+* The results of `dif_statistic()` change: it has a new default anchor, and
+  uniform and dichotomous DIF are estimated with item x group effects. A random
+  item intercept is replaced by fixed item effects in the DIF model. NEWS.md
+  lists this under "Changes to results".
 
-* Two new datasets, `phq9` and `phq9_nhanes`.
+* New functions for many-facet Rasch models, differential item functioning by
+  a numeric variable, calibration plots, test information and sum scores, and
+  a new vignette on many-facet models.
+
+* Several bug fixes, listed in NEWS.md.
 
 ## Downstream dependencies
 

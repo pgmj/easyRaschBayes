@@ -25,3 +25,10 @@ withr::with_dir("vignettes", {
     )
   }
 })
+
+# Compress the figures (overwrites them) to keep the package small
+if (requireNamespace("tinyimg", quietly = TRUE)) {
+  tinyimg::tinypng("vignettes/figures", identity, lossy = 1, verbose = FALSE)
+} else {
+  warning("Install 'tinyimg' to compress the vignette figures.")
+}

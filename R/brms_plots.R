@@ -523,7 +523,7 @@ plot_ipf <- function(
 #' \code{\link{person_parameters}}, which are finite at extreme scores
 #' and use the items each person answered. They require
 #' \code{bernoulli} or \code{acat} with the logit link and equal
-#' discrimination.
+#' discrimination, and at most one response per person and item.
 #'
 #' @references
 #' Wright, B. D. & Stone, M. H. (1979). \emph{Best Test Design}.
@@ -660,6 +660,12 @@ plot_targeting <- function(
     stop("`person_estimate = \"wle\"` requires bernoulli() or acat() ",
          "with the logit link and equal discrimination. The model uses ",
          non_rasch, ". Use `person_estimate = \"eap\"`.", call. = FALSE)
+  }
+  if (person_estimate == "wle" &&
+      anyDuplicated(model$data[c(person_name, item_name)]) > 0L) {
+    stop("`person_estimate = \"wle\"` is not available when persons have ",
+         "more than one response to the same item, for example from several ",
+         "raters. Use `person_estimate = \"eap\"`.", call. = FALSE)
   }
 
   # The category boundaries hold for adjacent-category models only, and for

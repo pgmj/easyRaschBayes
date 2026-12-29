@@ -16,9 +16,10 @@ or pooled by rater or item (`by = "facet"` / `"item"`), and
 `q3_statistic()` per pair of cells, with the pair type (same rater, same
 item, or neither). A *halo* is a person × rater effect: a rater rates all
 items of one person higher or lower than the person's location implies.
-It can be modelled with a term `(1 | rater:id)`.
+It can be modelled with a term `(1 | rater:id)`, the random-effects facet
+model of @wang_exploring_2005 with the same variance for all raters.
 
-This document reports four studies, run in order:
+This document reports five studies, run in order:
 
 1. **Null calibration.** Are the statistics calibrated in a sparse rating
    design with many cells, with and without a halo term, and what does an
@@ -29,6 +30,8 @@ This document reports four studies, run in order:
    detected, and is the test specific to halo?
 4. **Halo follow-up.** Do rater infit and rater-specific thresholds tell a
    halo apart from an inconsistent or a central-tendency rater?
+5. **Rater effects together with a halo.** Does rater infit still find
+   these raters when all raters have a halo and the model has a halo term?
 
 The design notes and decisions are in `dev/mfrm-design-plan.md` (steps 5,
 5b and 6b). All results below are computed from the saved result files.
@@ -45,13 +48,14 @@ null_res <- readRDS(file.path(res_dir, "null_mfrm.rds"))
 ms_res   <- readRDS(file.path(res_dir, "q3_min_shared.rds"))
 quick    <- readRDS(file.path(res_dir, "halo_test_quick.rds"))
 fup      <- readRDS(file.path(res_dir, "halo_followup.rds"))
+s5_res   <- readRDS(file.path(res_dir, "halo_model_power.rds"))
 
 okabe <- c("#0072B2", "#D55E00", "#009E73", "#56B4E9")
 pct <- function(x, d = 1) sprintf(paste0("%.", d, "f"), 100 * x)
 two_sided <- function(p) pmin(1, 2 * pmin(p, 1 - p))
 ```
 
-## Methods common to studies 1, 3 and 4
+## Methods common to studies 1, 3, 4 and 5
 
 **Rating design.** 5 items and 8 raters, 40 cells. Each person is rated by
 two adjacent raters (R1 and R2, R2 and R3, ..., R8 and R1), on all 5
@@ -63,8 +67,8 @@ locations are N(0, 1).
 model with 4 categories (RSM, `acat` family):
 `response ~ 1 + item + (1 | rater) + (1 | id)`, priors normal(0, 3) on
 the intercepts and item effects and exponential(1) on the SDs. Fitted
-with brms (rstan backend), 2 chains × 1500 iterations (500 warmup), 1000
-posterior draws used by the statistics.
+with brms (rstan backend, `stanli` in study 5), 2 chains × 1500 iterations (500 warmup), 1000
+posterior draws used by the statistics (500 in study 5).
 
 **Measures** [@morris_using_2019]. Rejection rates are computed at .05
 and reported in %. For posterior predictive p-values (ppp), a cell or
@@ -126,8 +130,16 @@ q3_tab <- bind_rows(
   rates(null_res$q3, "q3_ppp", FALSE,
         c("model_type", "halo", "n", "pair_type")),
   rates(null_res$q3, "q3_p_adj", TRUE,
-        c("model_type", "halo", "n", "pair_type"))
+        c("model_type", "halo", "n", "pair_type")),
+  rates(null_res$q3, "q3_p_adj", TRUE) |> mutate(pair_type = "all pairs")
 ) |> rename(unit = pair_type)
+q3_null_any <- c(
+  null_res$q3 |> filter(halo == "none") |>
+    group_by(cond, rep) |>
+    summarise(any = any(q3_p_adj < .05), .groups = "drop") |> pull(any),
+  quick$pair$min_p_adj_all[quick$pair$cond == "null"] < .05
+)
+q3_null_ci <- binom.test(sum(q3_null_any), length(q3_null_any))$conf.int
 all_tab <- bind_rows(cell_tab, grp_tab, q3_tab) |>
   mutate(label = case_when(
     statistic == "rs_ppp" ~ "Restscore ppp, cell",
@@ -166,6 +178,16 @@ ggplot(d1, aes(rate, label, colour = series, shape = series)) +
 
 ```{r}
 #| label: s1-numbers
+# SD over replications of the average infit over raters (or items), relative
+# to the SD expected for an average of independent units.
+infit_avg <- null_res$groups |>
+  filter(halo == "none") |>
+  group_by(level, model_type, n, rep) |>
+  mutate(avg = mean(infit_obs)) |>
+  group_by(level, model_type, n, key) |>
+  summarise(sd_unit = sd(infit_obs), sd_avg = sd(avg), .groups = "drop") |>
+  group_by(level, model_type, n) |>
+  summarise(ratio = sd_avg[1] / (mean(sd_unit) / sqrt(n())), .groups = "drop")
 rng <- function(stat, unit_, halo_, what = "rej05") {
   x <- all_tab |> filter(statistic == stat, unit %in% unit_, halo %in% halo_)
   paste0(pct(min(x[[what]])), "-", pct(max(x[[what]])), "%")
@@ -192,9 +214,27 @@ alarms. Q3 per pair was also slightly conservative with the halo term
 across pair types), while the restscore was barely affected
 (`r rng("rs_ppp", "cell", "modelled")`).
 
-Every max-T adjusted p-value kept the familywise rate at or below about
-5% (at most `r pct(max(filter(all_tab, adjusted, halo != "unmodelled")$fwer05))`%,
-Monte Carlo SE about 1.5 percentage points with 200 replications).
+Without a halo, the lower rejection rate of the pooled infit has a likely
+explanation. The fitted model almost fixes the average infit: over
+replications, the average over raters or items varied only
+`r sprintf("%.2f", min(infit_avg$ratio))`-`r sprintf("%.2f", max(infit_avg$ratio))`
+times as much as it would if the raters or items varied independently. The
+replicated data are not refitted, so their average is free to vary. The
+replicated infit then varies more than the observed infit, and the
+difference is larger with fewer units to average over (8 raters, 5 items)
+than with 40 cells.
+
+The max-T adjusted p-values for the restscore and infit had a familywise
+rate of at most
+`r pct(max(filter(all_tab, statistic %in% c("rs_p_adj", "infit_p_adj"), halo != "unmodelled")$fwer05))`%
+in the null conditions (Monte Carlo SE about 1.5 percentage points with 200
+replications). For Q3 the family is all 280 pairs. Its familywise rate was
+`r rng("q3_p_adj", "all pairs", "none", "fwer05")` without a halo and
+`r rng("q3_p_adj", "all pairs", "modelled", "fwer05")` with the halo
+modelled. Together with the null condition of study 3, the rate without a
+halo was `r pct(mean(q3_null_any))`% (`r length(q3_null_any)` datasets,
+95% CI `r pct(q3_null_ci[1])` to `r pct(q3_null_ci[2])`), so it is
+at or slightly above 5%.
 
 ```{r}
 #| label: fig-s1-ecdf
@@ -286,6 +326,12 @@ sev <- null_res$facet |>
               group_by(model_type, halo, n) |>
               summarise(shrink = -coef(lm(b ~ truth))[2], .groups = "drop"),
             by = c("model_type", "halo", "n"))
+div_cov <- null_res$facet |>
+  filter(halo != "unmodelled") |>
+  left_join(transmute(null_res$info, cond, rep, div = n_div > 0),
+            by = c("cond", "rep")) |>
+  group_by(div) |>
+  summarise(cov = mean(truth >= hdci_lower & truth <= hdci_upper))
 cov_rng <- function(h) {
   x <- sev$coverage[sev$halo %in% h]
   paste0(pct(min(x)), "-", pct(max(x)), "%")
@@ -310,16 +356,26 @@ larger: the mean interval width was
 `r sprintf("%.2f", min(sev$width_ratio[sev$halo == "unmodelled"]))`-`r sprintf("%.2f", max(sev$width_ratio[sev$halo == "unmodelled"]))`
 times the width the actual errors call for, against
 `r sprintf("%.2f", min(sev$width_ratio[sev$halo != "unmodelled"]))`-`r sprintf("%.2f", max(sev$width_ratio[sev$halo != "unmodelled"]))`
-otherwise. So an unmodelled halo makes the intervals too narrow.
-This supports modelling
-the halo term when raters score several items of the same person.
+otherwise. Two things can explain this. First, the halo varies between
+persons, so its average over the persons a rater has rated is not zero and
+adds to the error of that rater's severity, and a model without the halo
+term does not include this in the interval. Second, leaving out the halo
+shrinks the whole logit scale, as @wang_exploring_2005 found for the
+random-effects facet model. The part of the shrinkage that comes from
+partial pooling decreases with more persons, while this part does not. Both
+support modelling the halo term when raters score several items of the same
+person.
 
 Convergence was checked per replication: max Rhat over all parameters had
 a median of `r sprintf("%.3f", median(null_res$info$rhat_max))` and was
 above 1.05 in `r pct(mean(null_res$info$rhat_max > 1.05))`% of fits, and
 divergent transitions occurred in
 `r pct(min(tapply(null_res$info$n_div > 0, null_res$info$cond, mean)), 0)`-`r pct(max(tapply(null_res$info$n_div > 0, null_res$info$cond, mean)), 0)`%
-of fits per condition (@tbl-s1-conv).
+of fits per condition (@tbl-s1-conv). The maximum is taken over all
+parameters, including the person effects. Results in fits with and without
+divergent transitions were similar: the severity intervals covered the true
+value in `r pct(div_cov$cov[div_cov$div])`% and
+`r pct(div_cov$cov[!div_cov$div])`% of cases in the null conditions.
 
 ## Study 2: Q3 with few shared persons
 
@@ -361,6 +417,8 @@ fam <- ms_res$family |>
               mean(target_flag),
             tmax_q95 = mean(tmax_q95), tmax_small = mean(tmax_small),
             .groups = "drop")
+small_share <- 1 - fam$n_family[fam$cond == "null" & fam$min_shared == 10] /
+  fam$n_family[fam$cond == "null" & fam$min_shared == 0]
 fr <- function(cnd, m) pct(fam$rate[fam$cond == cnd & fam$min_shared == m], 0)
 ```
 
@@ -394,7 +452,9 @@ left out (halo SD 1.0: `r fr("halo10", 0)`% with no minimum,
 `r fr("halo10", 15)`% at 15, `r fr("halo10", 20)`% at 20, where the family
 gets smaller). Pairs with fewer than 10 shared persons gave the max-T
 maximum in `r pct(fam$tmax_small[fam$cond == "null" & fam$min_shared == 0], 0)`%
-of draws, about their share of the family, so they do not dominate it.
+of draws, although they are `r pct(small_share, 0)`% of the family, so they
+do not dominate it. Q3 cannot go beyond ±1, so the standardised value of a
+pair with few shared persons cannot become very large.
 
 **Decision:** no minimum. The mechanism the review suggested does not
 show. The low power of the pair-level test for a one-rater halo led to the
@@ -477,9 +537,9 @@ ggplot(q_rates, aes(cond, 100 * rej05, colour = statistic,
   theme(legend.position = "bottom")
 ```
 
-`mean_same` and `contrast` are the same test: they agreed on p < .05 in
-`r pct(agree)`% of replications (the contrast doubles the observed and the
-replicated difference alike), so only the pooled mean is kept below.
+`mean_same` and `contrast` are nearly the same test: they agreed on
+p < .05 in `r pct(agree)`% of replications, so only the pooled mean is kept
+below.
 Under the null the pooled mean rejected in
 `r pct(q_rates$rej05[q_rates$model_type == "rm" & q_rates$cond == "null" & q_rates$statistic == "Pooled mean"])`%
 (RM, 200 replications, Monte Carlo SE about 1.5 percentage points, so
@@ -501,10 +561,15 @@ test (RM `r qr("rm", "misfit", "Pooled mean")`%, RSM
 `r qr("rsm", "misfit", "Pooled mean")`%), and the per-rater flags often
 pointed at the wrong rater (@tbl-s3-misfit). The inconsistent rater R2
 was rarely flagged, while the raters who share persons with it were. The
-central-tendency rater R5 was flagged directly, as @myford_detecting_2004
-lead us to expect, since a compressed rating scale gives a person × rater
-residual pattern like a halo. So the pooled same-rater Q3 is a sensitive
+central-tendency rater R5 was itself flagged. With its thresholds further
+apart, R5 rates persons with high locations lower than the model expects,
+and persons with low locations higher, on all items, which gives a person ×
+rater residual pattern like a halo. So the pooled same-rater Q3 is a sensitive
 test of extra dependence within raters, but not of halo specifically.
+
+Max Rhat was at most `r sprintf("%.2f", max(quick$info$rhat_max))`, and
+`r pct(min(tapply(quick$info$n_div > 0, paste(quick$info$model_type, quick$info$cond), mean)), 0)`-`r pct(max(tapply(quick$info$n_div > 0, paste(quick$info$model_type, quick$info$cond), mean)), 0)`%
+of fits per condition had divergent transitions (@tbl-s34-conv).
 
 ## Study 4: halo follow-up
 
@@ -595,6 +660,19 @@ spread <- fup$thresholds |>
 sp <- function(cnd, r) {
   sprintf("%.2f", spread$mean[spread$cond == cnd & spread$role == r])
 }
+# Halo data, common thresholds: Q3 flags without an infit flag, and the
+# rater with the lowest p_adj in datasets with a flag
+halo_only <- pr |>
+  filter(arm == "common", cond == "halo_two", q3_flag, !infit_flag) |>
+  group_by(model_type) |>
+  summarise(flags = n(), not_halo = sum(halo_sd_true == 0))
+halo_top <- pr |>
+  filter(arm == "common", cond == "halo_two") |>
+  group_by(model_type, rep) |>
+  filter(any(q3_flag)) |>
+  summarise(top = halo_sd_true[which.min(p_adj)] > 0, .groups = "drop") |>
+  group_by(model_type) |>
+  summarise(top = mean(top), k = n())
 quick_cmp <- fup$pooled |>
   filter(arm == "common") |>
   inner_join(quick$pooled, by = c("model_type", "cond", "n", "rep",
@@ -651,6 +729,13 @@ and R5's threshold spread (third minus first threshold) was estimated as
 other raters 2.4). So the thres model removes the flag and describes the
 effect in the thresholds.
 
+The threshold spread reacts to other rater effects too. In the same
+datasets the inconsistent rater R2 had a mean spread of
+`r sp("misfit", "inconsistent (R2)")`, and the halo raters R3 and R7 had
+`r sp("halo_two", "halo (R3, R7)")` (@tbl-s4-spread), against the
+generating 2.4. A narrow spread therefore does not show that a rater uses
+the outer categories more than the others.
+
 **Inconsistency (R2).** Infit flagged R2 as underfitting in
 `r ft("common", "rm", "misfit", "inconsistent (R2)", "infit_under")`% (RM)
 and `r ft("common", "rsm", "misfit", "inconsistent (R2)", "infit_under")`%
@@ -669,20 +754,236 @@ expects, which shows as dependence within the partner.
 `r ft("common", "rm", "halo_two", "halo (R3, R7)", "q3_flag")`% (RM) of
 replications, while infit nearly never did
 (`r ft("common", "rsm", "halo_two", "halo (R3, R7)", "infit_under")`%
-underfit, RSM). The pooled mean detected the halo in
+underfit, RSM). Raters who share persons with a halo rater were also
+flagged by Q3, in
+`r ft("common", "rsm", "halo_two", "shares persons with a halo rater", "q3_flag")`%
+(RSM) and
+`r ft("common", "rm", "halo_two", "shares persons with a halo rater", "q3_flag")`%
+(RM) of replications. Of the raters flagged by Q3 and not by infit,
+`r halo_only$not_halo[halo_only$model_type == "rsm"]` of
+`r halo_only$flags[halo_only$model_type == "rsm"]` (RSM) and
+`r halo_only$not_halo[halo_only$model_type == "rm"]` of
+`r halo_only$flags[halo_only$model_type == "rm"]` (RM) had no halo. In the
+datasets with a Q3 flag, the rater with the lowest p_adj had a halo in
+`r pct(halo_top$top[halo_top$model_type == "rsm"], 0)`% (RSM,
+`r halo_top$k[halo_top$model_type == "rsm"]` datasets) and
+`r pct(halo_top$top[halo_top$model_type == "rm"], 0)`% (RM,
+`r halo_top$k[halo_top$model_type == "rm"]` datasets). The pooled mean detected the halo in
 `r pt("common", "rsm", "halo_two", "mean_same")`% (common thresholds) and
 `r pt("thres", "rsm", "halo_two", "mean_same")`% (rater thresholds) of
 replications.
 
 **Reading the flags together.** Infit overfit points to central tendency
-(or to rater thresholds that should be modelled), infit underfit to an
-inconsistent rater, and a Q3 flag without an infit flag to a halo or to a
-partner of an inconsistent rater. The two Q3-only cases can be told apart
-by whether a partner rater is infit-underfit. With one halo rater and 300
-persons, the per-rater Q3 has moderate power in the RSM and low power for
-dichotomous ratings. These reading rules are in the vignette
-`mfrm-rasch-analysis` and in the help pages of `q3_statistic()` and
-`infit_statistic()`. The pooled halo test is not in the package.
+(or to rater thresholds that should be modelled) and infit underfit to an
+inconsistent rater. A Q3 flag without an infit flag has three possible
+readings: the rater has a halo, shares persons with a halo rater, or shares
+persons with an inconsistent rater. The third is likely when a partner
+rater underfits. Between the first two, the rater with the lowest p_adj is
+the most likely halo rater. With two halo raters and 300 persons, the
+per-rater Q3 has moderate power in the RSM and low power for dichotomous
+ratings. The pooled halo test is not in the package.
+
+Max Rhat was at most `r sprintf("%.2f", max(fup$info$rhat_max))`. Divergent
+transitions occurred only in the models with `(1 | rater)`, and in none of
+the fits with rater thresholds (@tbl-s34-conv).
+
+## Study 5: rater effects together with a halo
+
+**Questions.** Studies 3 and 4 put the inconsistent and the
+central-tendency rater in data without a halo, and fitted models without a
+halo term. (a) Does rater infit still find them when all raters have a halo
+and the model has a halo term? (b) Does the detection of central tendency
+depend on how much the items differ in difficulty, as described by
+@myford_detecting_2004? (c) Do rater thresholds describe central tendency
+when the model also has a halo term?
+
+**Design.** The rating design of study 4, n = 300. All 8 raters have a halo
+with SD 0.6. R2 is inconsistent (discrimination 0.4), and in the RSM R5 has
+central tendency (thresholds × 1.8). Three data types: RM and RSM with item
+locations from -0.8 to 0.8, and RSM with item locations from -2 to 2 (*wide
+items*). Each dataset was fitted without and with `(1 | rater:id)`, and the
+RSM datasets with the narrow items also with
+`response | thres(gr = rater) ~ 1 + item + (1 | id) + (1 | rater:id)`.
+100 replications, 700 fits, `stanli` backend, 500 posterior draws for the
+statistics (1000 in the other studies). Item-restscore is reported as the
+percentage of raters with at least one of their 5 cells flagged. Its max-T
+adjustment is over all 40 cells, that of rater infit over 8 raters.
+
+Script: `dev/halo_model_power.R`. Results:
+`dev/results/halo_model_power.rds`.
+
+```{r}
+#| label: s5
+arm5 <- c(no_halo = "no halo term", halo = "halo term",
+          thres_halo = "halo term, rater thresholds")
+type5 <- c(rm = "RM", rsm = "RSM", rsm_wide = "RSM, wide items")
+role5 <- c("inconsistent (R2)", "central tendency (R5)", "other")
+role_of5 <- function(rater, data_type) {
+  factor(case_when(rater == "R2" ~ role5[1],
+                   rater == "R5" & data_type != "rm" ~ role5[2],
+                   TRUE ~ role5[3]), role5)
+}
+s5_raters <- s5_res$raters |>
+  mutate(role = role_of5(rater, data_type),
+         q3 = q3_p_adj < .05,
+         under = infit_p_adj < .05 & infit_obs > infit_rep,
+         over = infit_p_adj < .05 & infit_obs < infit_rep,
+         covered = truth >= hdci_lower & truth <= hdci_upper)
+s5_rest <- s5_res$cells |>
+  mutate(role = role_of5(rater, data_type)) |>
+  group_by(data_type, arm, role, rep, rater) |>
+  summarise(rest = any(p_adj < .05), .groups = "drop_last") |>
+  group_by(data_type, arm, role) |>
+  summarise(rest = mean(rest), .groups = "drop")
+s5_tab <- s5_raters |>
+  group_by(data_type, arm, role) |>
+  summarise(across(c(under, over, q3, infit_obs, covered), mean),
+            .groups = "drop") |>
+  left_join(s5_rest, by = c("data_type", "arm", "role"))
+s5v <- function(d, a, r, w, digits = 0) {
+  r <- c(R2 = role5[1], R5 = role5[2], other = role5[3])[[r]]
+  pct(s5_tab[[w]][s5_tab$data_type == d & s5_tab$arm == a &
+                    s5_tab$role == r], digits)
+}
+s5_any <- s5_raters |>
+  filter(role == "other") |>
+  group_by(data_type, arm, rep) |>
+  summarise(infit = any(under | over), q3 = any(q3), .groups = "drop") |>
+  group_by(data_type, arm) |>
+  summarise(infit = mean(infit), q3 = mean(q3), .groups = "drop")
+# Same datasets with and without the halo term
+s5_pair <- function(d, r, w) {
+  s5_raters |>
+    filter(data_type == d, rater == r, arm != "thres_halo") |>
+    select(rep, arm, flag = all_of(w)) |>
+    pivot_wider(names_from = arm, values_from = flag) |>
+    summarise(only_halo = sum(halo & !no_halo),
+              only_no_halo = sum(no_halo & !halo))
+}
+rm_pair <- s5_pair("rm", "R2", "under")
+s5_ci <- function(d, a, r, w) {
+  x <- s5_raters[[w]][s5_raters$data_type == d & s5_raters$arm == a &
+                        s5_raters$rater == r]
+  paste(pct(binom.test(sum(x), length(x))$conf.int, 0), collapse = "–")
+}
+s5_spread <- s5_raters |>
+  filter(arm == "thres_halo") |>
+  group_by(role) |>
+  summarise(mean = mean(spread), sd = sd(spread))
+s5_top <- s5_raters |>
+  filter(arm == "thres_halo") |>
+  group_by(rep) |>
+  summarise(r5 = rater[which.max(spread)] == "R5",
+            r2 = rater[which.min(spread)] == "R2")
+sp5 <- function(i) sprintf("%.2f", s5_spread$mean[s5_spread$role == role5[i]])
+s5_info <- s5_res$info
+```
+
+```{r}
+#| label: fig-s5
+#| fig-cap: "Study 5. Percentage of raters flagged (p_adj < .05) by rater role, for rater infit, same-rater Q3 and item-restscore (at least one cell), n = 300. All raters have a halo. The dotted line is 5%."
+#| fig-height: 7.5
+s5_tab |>
+  mutate(infit = under + over) |>
+  select(data_type, arm, role, infit, q3, rest) |>
+  pivot_longer(c(infit, q3, rest), names_to = "statistic",
+               values_to = "rate") |>
+  mutate(statistic = factor(statistic, c("infit", "q3", "rest"),
+                            c("Rater infit", "Q3 same-rater",
+                              "Item-restscore")),
+         data_type = factor(type5[data_type], type5),
+         arm = factor(arm5[arm], arm5), role = factor(role, rev(role5))) |>
+  ggplot(aes(100 * rate, role, colour = arm, shape = arm)) +
+  geom_vline(xintercept = 5, colour = "grey40", linetype = "dotted") +
+  geom_point(size = 2.2, position = position_dodge(width = 0.6)) +
+  facet_grid(data_type ~ statistic, scales = "free_y", space = "free_y") +
+  scale_colour_manual("Model", values = okabe[1:3]) +
+  scale_shape_manual("Model", values = c(16, 17, 15)) +
+  labs(x = "Raters flagged (%)", y = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+**Inconsistency (R2).** With the halo term, infit flagged R2 as
+underfitting in `r s5v("rm", "halo", "R2", "under")`% (RM),
+`r s5v("rsm", "halo", "R2", "under")`% (RSM) and
+`r s5v("rsm_wide", "halo", "R2", "under")`% (RSM, wide items) of
+replications. In study 4, without a halo in data or model, it was
+`r ft("common", "rm", "misfit", "inconsistent (R2)", "infit_under")`% (RM)
+and `r ft("common", "rsm", "misfit", "inconsistent (R2)", "infit_under")`%
+(RSM). In the RM, the model without the halo term flagged R2 somewhat more
+often in the same datasets (`r s5v("rm", "no_halo", "R2", "under")`%): R2
+was flagged only without the term in `r rm_pair$only_no_halo` datasets and
+only with it in `r rm_pair$only_halo`.
+
+**Central tendency (R5).** With the narrow items and the halo term, infit
+flagged R5 as overfitting in `r s5v("rsm", "halo", "R5", "over")`% of
+replications (95% CI `r s5_ci("rsm", "halo", "R5", "over")`). With the wide
+items it was `r s5v("rsm_wide", "halo", "R5", "over")`%
+(`r s5_ci("rsm_wide", "halo", "R5", "over")`), and the same without the halo
+term (`r s5v("rsm_wide", "no_halo", "R5", "over")`%). The item range thus
+matters much more than the halo term. This agrees with the expected infit of
+R5 at the true parameters, which is 0.80 with the narrow and 0.92 with the
+wide items. An absent overfit flag does not rule out central tendency when
+the items differ much in difficulty.
+
+**Rater thresholds.** With rater thresholds and a halo term, R5 was flagged
+by infit in `r s5v("rsm", "thres_halo", "R5", "over")`% of replications. Its
+mean threshold spread was `r sp5(2)` logits (generating 4.32), and it was the
+largest of the 8 raters in `r pct(mean(s5_top$r5), 0)`% of replications. The
+other raters had `r sp5(3)` (generating 2.4) and the inconsistent rater
+`r sp5(1)`. R2 was still flagged as underfitting in
+`r s5v("rsm", "thres_halo", "R2", "under")`%.
+
+**False flags.** With the halo term, any of the raters without a misfit was
+flagged by infit in at most
+`r pct(max(s5_any$infit[s5_any$arm != "no_halo"]), 0)`% of datasets and by Q3
+in at most `r pct(max(s5_any$q3[s5_any$arm != "no_halo"]), 0)`%.
+
+**Q3.** Without the halo term, Q3 flagged the raters with no other effect
+than the halo in `r s5v("rm", "no_halo", "other", "q3")`% (RM),
+`r s5v("rsm", "no_halo", "other", "q3")`% (RSM) and
+`r s5v("rsm_wide", "no_halo", "other", "q3")`% (RSM, wide items) of cases.
+R2 has the same halo and was flagged in only
+`r s5v("rm", "no_halo", "R2", "q3")`%, `r s5v("rsm", "no_halo", "R2", "q3")`%
+and `r s5v("rsm_wide", "no_halo", "R2", "q3")`%. Q3 can
+therefore miss a halo in a rater who is also inconsistent. With the halo term the flags disappeared,
+apart from R5 in the RSM with narrow items
+(`r s5v("rsm", "halo", "R5", "q3")`%, against
+`r ft("common", "rsm", "misfit", "central tendency (R5)", "q3_flag")`% in
+study 4, where no rater had a halo).
+
+**Item-restscore.** At least one of R2's cells was flagged in
+`r s5v("rm", "halo", "R2", "rest")`% (RM),
+`r s5v("rsm", "halo", "R2", "rest")`% (RSM) and
+`r s5v("rsm_wide", "halo", "R2", "rest")`% (RSM, wide items) with the halo
+term. Restscore per cell finds a misfitting rater much less often than
+infit pooled by rater. It has less data per test and adjusts for more tests.
+
+**Severity.** The 95% interval covered R2's severity in
+`r s5v("rm", "halo", "R2", "covered")`–`r s5v("rsm_wide", "halo", "R2", "covered")`%
+of replications with the halo term and common thresholds. The low
+discrimination also applies to R2's severity in the generating model, so the
+estimate is closer to the mean rater than the true value is. The severity of
+a rater who underfits should not be relied on.
+
+**Convergence.** Max Rhat was at most
+`r sprintf("%.2f", max(s5_info$rhat_persons, s5_info$rhat_other))` and
+`r sum(s5_info$n_div > 0)` of `r nrow(s5_info)` fits had divergent
+transitions (@tbl-s5-conv). The lowest bulk ESS,
+`r round(min(s5_info$ess_other))`, was in the RM with the halo term.
+
+**What this changes.** The reading of the infit flags in study 4 also applies
+when all raters have a halo and the model has a halo term, with one
+restriction: overfit from central tendency is found often only when the items
+differ little in difficulty. Rater thresholds showed the central tendency in
+all datasets, but were only studied with the narrow items.
+
+**Limits of studies 3 to 5.** The results come from one rating design, one
+sample size, and one size of the inconsistency and of the central tendency. The halo in study 5 had the
+same SD for all raters. The halo is a person × rater shift. Other forms of
+halo, such as a rater who does not distinguish between the items, were not
+studied.
 
 ## Appendix
 
@@ -805,6 +1106,18 @@ quick$per_rater |>
 ```
 
 ```{r}
+#| label: tbl-s34-conv
+#| tbl-cap: "Studies 3 and 4. Convergence per condition: max Rhat over all parameters and fits with divergent transitions. The common arm of study 4 repeats the fits of study 3."
+bind_rows(mutate(quick$info, arm = "study 3"),
+          mutate(fup$info, arm = paste("study 4,", arm))) |>
+  group_by(Arm = arm, Model = toupper(model_type), Condition = cond) |>
+  summarise(Fits = n(), `Median max Rhat` = median(rhat_max),
+            `Largest Rhat` = max(rhat_max),
+            `Divergences (%)` = 100 * mean(n_div > 0), .groups = "drop") |>
+  knitr::kable(digits = c(0, 0, 0, 0, 3, 3, 1))
+```
+
+```{r}
 #| label: tbl-s4-pooled
 #| tbl-cap: "Study 4. Pooled same-rater Q3 rejection rate and any rater flagged by Q3 or by infit (%), per arm, model and condition."
 pooled_tbl |>
@@ -834,6 +1147,35 @@ flag_tbl |>
 spread |>
   rename(Condition = cond, Role = role, Mean = mean, SD = sd) |>
   knitr::kable(digits = 2)
+```
+
+```{r}
+#| label: tbl-s5-flags
+#| tbl-colwidths: [12, 17, 17, 9, 9, 7, 11, 7, 11]
+#| tbl-cap: "Study 5. Raters flagged by role (%): infit underfit, infit overfit, same-rater Q3 and item-restscore (at least one of 5 cells), with the mean observed infit and the coverage of the 95% severity interval (%)."
+s5_tab |>
+  mutate(across(c(under, over, q3, rest, covered), ~ 100 * .x),
+         data_type = factor(type5[data_type], type5),
+         arm = factor(arm5[arm], arm5)) |>
+  arrange(data_type, arm, role) |>
+  select(Data = data_type, Model = arm, Role = role, Underfit = under,
+         Overfit = over, Q3 = q3, Restscore = rest, Infit = infit_obs,
+         Coverage = covered) |>
+  knitr::kable(digits = c(0, 0, 0, 1, 1, 1, 1, 2, 1))
+```
+
+```{r}
+#| label: tbl-s5-conv
+#| tbl-cap: "Study 5. Convergence per condition: largest Rhat, lowest bulk ESS over all parameters except the person and person × rater effects, fits with divergent transitions (%), and mean estimated halo SD (generating value 0.6)."
+s5_info |>
+  mutate(Data = factor(type5[data_type], type5),
+         Model = factor(arm5[arm], arm5)) |>
+  group_by(Data, Model) |>
+  summarise(`Largest Rhat` = max(rhat_persons, rhat_other),
+            `Lowest ESS` = min(ess_other),
+            `Divergences (%)` = 100 * mean(n_div > 0),
+            `Halo SD` = mean(halo_sd), .groups = "drop") |>
+  knitr::kable(digits = c(0, 0, 2, 0, 0, 2))
 ```
 
 ## References

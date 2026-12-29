@@ -238,14 +238,33 @@ test_that("uniform DIF uses item x group effects and the 2-item rule applies", {
   )
 })
 
-test_that("dichotomous DIF keeps the baseline terms and adds the effects", {
+test_that("dichotomous DIF has fixed item effects and adds the DIF effects", {
   df <- expand.grid(id = 1:10, item = c("a", "b", "c"))
   df$grp <- rep(c("x", "y"), length.out = nrow(df))
   df$response <- seq_len(nrow(df)) %% 2
   fit <- fake_fit(response ~ 1 + (1 | item) + (1 | id), brms::bernoulli())
   res <- suppressMessages(dif_statistic(fit, grp, data = df, refit = FALSE))
   f <- deparse(res$dif_formula$formula, width.cutoff = 500)
-  expect_match(f, "(1 | item) + (1 | id) + difgroup + difc1 + difc2", fixed = TRUE)
+  expect_match(f, "1 + (1 | id) + item + difgroup + difc1 + difc2", fixed = TRUE)
+  expect_equal(unname(stats::contrasts(res$dif_data$item)),
+               unname(contr_sum_zero(3)))
+  pr <- as.data.frame(res$dif_prior)
+  expect_equal(pr$prior[match(c("item1", "item2"), pr$coef)],
+               rep("normal(0, 5)", 2))
+  # The baseline model is returned as it was given
+  expect_identical(res$baseline_model, fit)
+  # A prior on the item SD goes with the term, the others are kept
+  fit$prior <- c(brms::set_prior("normal(0, 3)", class = "sd", group = "item"),
+                 brms::set_prior("normal(0, 2)", class = "sd", group = "id"))
+  pr <- as.data.frame(suppressMessages(
+    dif_statistic(fit, grp, data = df, refit = FALSE))$dif_prior)
+  expect_equal(pr$group[pr$class == "sd"], "id")
+  # A model with fixed items is not changed
+  fit2 <- fake_fit(response ~ 1 + item + (1 | id), brms::bernoulli())
+  res2 <- suppressMessages(dif_statistic(fit2, grp, data = df, refit = FALSE))
+  expect_match(deparse(res2$dif_formula$formula, width.cutoff = 500),
+               "1 + item + (1 | id) + difgroup", fixed = TRUE)
+  expect_false("item1" %in% res2$dif_prior$coef)
 })
 
 # A dif_statistic()-like result from synthetic draws, built with the same
@@ -567,4 +586,45 @@ test_that("the two comparison values get different labels", {
   expect_equal(lab(c(25, 65)), c("ph 25", "ph 65"))
   expect_equal(lab(c(3.121, 3.124)), c("ph 3.121", "ph 3.124"))
   expect_equal(lab(c(2015.1, 2015.4)), c("ph 2015.1", "ph 2015.4"))
+})
+
+test_that("a baseline without an intercept gets one, and the item priors", {
+  d <- expand.grid(id = 1:20, item = c("a", "b", "c"),
+                   stringsAsFactors = FALSE)
+  d$g <- rep(c("r", "f"), length.out = 20)[d$id]
+  d$cond <- rep(c("u", "v"), each = 10)[d$id]
+  set.seed(1)
+  d$y <- rbinom(60, 1, 0.5)
+  build <- function(f, prior = NULL) {
+    m <- suppressMessages(brms::brm(stats::as.formula(f), data = d,
+                                    family = brms::bernoulli(), prior = prior,
+                                    empty = TRUE))
+    r <- suppressMessages(dif_statistic(m, group_var = g, data = d,
+                                        refit = FALSE))
+    p <- as.data.frame(brms::default_prior(r$dif_formula, data = r$dif_data,
+                                           family = brms::bernoulli()))
+    list(rhs = paste(deparse(r$dif_formula$formula[[3]], width.cutoff = 500),
+                     collapse = ""),
+         coef = p$coef[p$class == "b" & p$coef != ""],
+         prior = as.data.frame(r$dif_prior))
+  }
+  has_item_priors <- function(b) {
+    pr <- b$prior$prior[match(c("item1", "item2"), b$prior$coef)]
+    expect_equal(pr, rep("normal(0, 5)", 2))
+    expect_setequal(grep("^item", b$coef, value = TRUE), c("item1", "item2"))
+  }
+  b <- build("y ~ 0 + (1 | item) + (1 | id)")
+  expect_match(b$rhs, "^1 \\+ \\(1 \\| id\\) \\+ item")
+  has_item_priors(b)
+  b <- build("y ~ (1 | item) + (1 | id) - 1")
+  has_item_priors(b)
+  # brms already codes the items as contrasts with its Intercept syntax
+  b <- build("y ~ 0 + Intercept + (1 | item) + (1 | id)",
+             brms::set_prior("normal(0, 3)", class = "b", coef = "Intercept"))
+  has_item_priors(b)
+  expect_equal(b$prior$prior[b$prior$coef == "Intercept"], "normal(0, 3)")
+  # Another factor already takes the place of the intercept: unchanged
+  b <- build("y ~ 0 + cond + (1 | item) + (1 | id)")
+  has_item_priors(b)
+  expect_match(b$rhs, "^0 \\+ cond")
 })

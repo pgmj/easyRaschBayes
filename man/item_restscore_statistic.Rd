@@ -152,6 +152,11 @@ With missing responses, the total and rest-scores are sums over the
 items a person answered, scored from 0. The conditional distribution
 is computed for each person's set of answered items.
 
+\strong{Calibration.} In simulations under a fitting Rasch model, the
+p-values of the conditional method were close to uniform. The simulation
+study is reported at
+\url{https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html}.
+
 Replication uses random numbers, so call \code{set.seed()} first for
 reproducible results.
 }

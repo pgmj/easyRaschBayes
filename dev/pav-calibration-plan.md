@@ -478,3 +478,18 @@ tallest bar of each panel (`.calib_bars()`), so readers see where a curve rests
 on few responses. Applies to both exported functions and all `by` values. PCM
 vignette: the calibration section moved from unidimensionality to "3. Ordered
 response categories", as in the easyRasch2 vignette, with a note on Pareto k.
+
+**2026-12-25.** Audit of the null check before the rasch_book chapter. No wrong
+numbers. New script `dev/pav_exact.R` (exact predictions by numerical
+integration on the same 400 datasets, no brms), results in
+`dev/results/pav_exact.rds`:
+- In-sample slope above 1 is explained by the response being part of the total
+  score. Expected slope 1.44 / 1.24 / 1.14 / 1.11 / 1.07 / 1.04 for 5 / 9 / 15 /
+  20 / 30 / 50 items with 4 categories.
+- LOO share outside is .044 / .048 (n 300 / 1000) with the true item parameters
+  and .026 / .036 with CML estimates (brms .028 / .038), mainly the same cause as for the infit ppp
+  (`dev/infit-calibration.qmd`).
+- LOO slopes of 1.03-1.05 come from the PAV smoothing (1.00 without it).
+`dev/pav_calibration.qmd` updated. Chapter drafted in rasch_book:
+`chapters/bayes-pav-calibration.qmd`, built around LOO, with the in-sample
+result as one section (user decision).

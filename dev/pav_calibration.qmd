@@ -50,6 +50,7 @@ res <- readRDS("results/calibration_null.rds")
 info <- res$info
 it <- res$items
 ex <- readRDS("results/pav_calibration_examples.rds")
+exact <- readRDS("results/pav_exact.rds")
 
 # Number formatting for inline results
 fp <- function(x, d = 2) sub("^(-?)0\\.", "\\1.", formatC(x, d, format = "f"))
@@ -92,6 +93,32 @@ ev <- function(g, md, nn, var) {
   x <- it[it$group == g & it$mode == mode_lab[[md]] & it$n == nn, ]
   tapply(x[[var]], x$event, mean)
 }
+```
+
+```{r}
+#| label: exact
+#| include: false
+ex_v <- exact$values
+ex_s <- ex_v %>%
+  group_by(cond, source, mode, n) %>%
+  summarise(outside = mean(outside), slope = mean(slope),
+            slope_raw = mean(slope_raw), .groups = "drop")
+xv <- function(src, md, nn, var) {
+  ex_s[[var]][ex_s$cond == "null" & ex_s$source == src & ex_s$mode == md &
+                ex_s$n == nn]
+}
+ex_events <- sort(unique(res$items$event))
+ex_join <- res$items %>%
+  mutate(k = match(event, ex_events),
+         mode = c(insample_indep = "insample", loo = "loo")[mode]) %>%
+  filter(!is.na(mode)) %>%
+  select(cell, rep, item, k, mode, brms = slope) %>%
+  inner_join(filter(ex_v, source == "cml"),
+             by = c("cell", "rep", "item", "k", "mode"))
+cor_exact <- function(md) with(ex_join[ex_join$mode == md, ], cor(brms, slope))
+th <- exact$theory %>%
+  group_by(n_items) %>%
+  summarise(mean = mean(slope), min = min(slope), max = max(slope))
 ```
 
 ## What the function computes
@@ -201,6 +228,14 @@ per fit was `r f2(median(info$fit_sec[info$n == 300]) / 60, 1)` min
 `r f2(median(info$calib_sec[info$n == 1000]) / 60, 1)` min for the three
 calibrations together.
 
+**Exact predictions (2026-12-25).** `dev/pav_exact.R` recreated the 400
+datasets from their seeds and computed the predictions by numerical
+integration, with the true item parameters and with CML estimates. No brms
+model was fitted. The slopes with CML estimates correlated
+`r f2(cor_exact("loo"), 3)` (LOO) and `r f2(cor_exact("insample"), 3)`
+(in-sample) with those of the null check, so the results below do not depend
+on the MCMC convergence.
+
 ### Correct model
 
 ```{r}
@@ -277,7 +312,17 @@ share outside was `r fp(nq$out95[nq$n == 300])` (n = 300) and
 (5th to 95th percentile). These give a sense of how much a fitting item's
 curve varies in this design.
 
-The share outside with LOO was slightly below .05. In-sample at n = 300
+The share outside with LOO was below .05 mainly because the item parameters are
+estimated from the same responses. With exact LOO predictions
+(`dev/pav_exact.R`) it was `r fp(xv("true", "loo", 300, "outside"), 3)`
+(n = 300) and `r fp(xv("true", "loo", 1000, "outside"), 3)` (n = 1000) with the
+true item parameters, and `r fp(xv("cml", "loo", 300, "outside"), 3)` and
+`r fp(xv("cml", "loo", 1000, "outside"), 3)` with CML estimates. The LOO slopes
+slightly above 1 come from the PAV smoothing: without it, the slope with the
+true item parameters was `r f2(xv("true", "loo", 300, "slope_raw"))` and
+`r f2(xv("true", "loo", 1000, "slope_raw"))`.
+
+In-sample at n = 300
 the share outside was near .05 although the curves were steep, because
 the band is wide at that sample size. The share outside therefore says
 little without the shape of the curve.
@@ -295,6 +340,13 @@ det <- per_item %>%
   group_by(n, mode) %>%
   summarise(top_outside = mean(top_outside), min_slope = mean(min_slope),
             .groups = "drop")
+low_out <- per_item %>%
+  filter(cond == "lowdisc", mode == mode_lab[["insample_joint"]]) %>%
+  group_by(n, rep) %>%
+  summarise(low = outside[item == "I1"] == min(outside),
+            .groups = "drop_last") %>%
+  summarise(low = mean(low)) %>%
+  tibble::deframe()
 dt <- function(md, nn, var) det[[var]][det$mode == mode_lab[[md]] &
                                          det$n == nn]
 ```
@@ -302,8 +354,10 @@ dt <- function(md, nn, var) det[[var]][det$mode == mode_lab[[md]] &
 In-sample, I1 looked like the best-fitting item. Its mean slope was
 `r rng(c(ev("Low discrimination: I1", "insample_joint", 300, "slope"), ev("Low discrimination: I1", "insample_joint", 1000, "slope")), f2)`,
 against `r rng(c(ev("Low discrimination: other items", "insample_joint", 300, "slope"), ev("Low discrimination: other items", "insample_joint", 1000, "slope")), f2)`
-for the other items, and it had the smallest share outside the band
-(@fig-outside, @fig-slope). I1 had the largest share outside among the
+for the other items, and its mean share outside the band was smaller than
+theirs (@fig-outside, @fig-slope). It had the smallest share of the nine items
+in `r pct(low_out[["300"]])` (n = 300) and `r pct(low_out[["1000"]])`
+(n = 1000) of the replications. I1 had the largest share outside among the
 nine items in `r pct(dt("insample_joint", 300, "top_outside"))` (n = 300)
 and `r pct(dt("insample_joint", 1000, "top_outside"))` (n = 1000) of the
 replications. A reader who takes a curve near the diagonal as good fit
@@ -350,7 +404,7 @@ per person, PSIS-LOO was reliable in this design.
 
 ## Why the in-sample curves are steeper
 
-This section is reasoning, not a separate measurement. In a Rasch model
+In a Rasch model
 the person's total score is sufficient for $\theta$, so the in-sample
 prediction of a response is close to a function of the total score, which
 includes the response itself. The posterior predictive probability given
@@ -367,12 +421,27 @@ similar slopes at n = 300 and 1000. LOO predicts each response from the
 person's other responses, so the response is no longer part of what the
 prediction conditions on.
 
-One observation agrees with this. An exploratory frequentist check
+This was confirmed on 2026-12-25 with `dev/pav_exact.R`. The expected slope
+can be computed without simulation from the distribution of the total score,
+for items with 4 categories as in the null check (@tbl-theory). For 9 items
+it is `r f2(th$mean[th$n_items == 9], 3)`. In the simulated datasets the slope
+without PAV smoothing, with exact predictions and the true item parameters,
+was `r f2(xv("true", "insample", 300, "slope_raw"), 3)` (n = 300) and
+`r f2(xv("true", "insample", 1000, "slope_raw"), 3)` (n = 1000). The steepening
+decreases with the number of items per person but is still present with 50.
+
+```{r}
+#| label: tbl-theory
+#| tbl-cap: "Expected slope of the in-sample calibration curve under the correct PCM, by number of items: mean, minimum and maximum over items and events."
+th %>%
+  mutate(across(-n_items, f2)) %>%
+  knitr::kable(col.names = c("Items", "Mean", "Min", "Max"))
+```
+
+Another observation agrees with this. An exploratory frequentist check
 (history below) used plug-in maximum likelihood $\hat\theta$, whose
 estimating equation makes each person's expected total equal the observed
-total, and found slopes of 1.01 to 1.03 under the null. How the
-steepening depends on the number of responses per person was not
-checked.
+total, and found slopes of 1.01 to 1.03 under the null.
 
 For the item with low discrimination, the curve against the LOO
 predictions is flatter (slope about 0.7). The in-sample steepening
@@ -518,8 +587,7 @@ profiled).
 ## Limitations
 
 - One generating design (9 items, 4 categories, one misfit item with
-  $a = 0.5$). The in-sample steepening should be smaller with more items
-  per person, which was not checked.
+  $a = 0.5$).
 - Pareto $k$ was low here. With fewer responses per person or extreme
   persons, LOO may be unreliable for more responses, and the function then
   says how many.
@@ -609,6 +677,13 @@ package supports (`bernoulli`, `acat`, `hurdle_acat`). A separate
 - Decision 2026-11-28 (user): default `loo = TRUE`. Help text, NEWS,
   pkgdown and the three vignettes were updated. The vignette text was
   written from runs on the saved fits, which are the examples above.
+
+**Audit and exact predictions, 2026-12-25** (before the rasch_book chapter).
+The summaries were recomputed without differences, and `dev/pav_exact.R` was
+added. It confirmed the explanation of the steep in-sample curves, which had
+been reasoning only, and showed why the LOO share outside is below .05. One
+wording was corrected: I1 had the smallest in-sample share outside on average,
+but not in every replication.
 
 ## Appendix: tables {.appendix}
 

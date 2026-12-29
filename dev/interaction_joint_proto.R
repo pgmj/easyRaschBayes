@@ -29,6 +29,7 @@ stopifnot(file.exists("DESCRIPTION"),
           read.dcf("DESCRIPTION")[, "Package"] == "easyRaschBayes")
 suppressMessages({
   devtools::load_all(".", quiet = TRUE)
+  source("dev/interaction_conditional_helpers.R")
   library(brms)
 })
 cores_arg <- grep("^--cores=", commandArgs(trailingOnly = TRUE), value = TRUE)
@@ -202,6 +203,7 @@ parallel::clusterCall(cl, function(dir) {
   setwd(dir)
   suppressMessages({
     devtools::load_all(".", quiet = TRUE)
+    source("dev/interaction_conditional_helpers.R")
     library(brms)
   })
   NULL

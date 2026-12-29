@@ -199,7 +199,7 @@ constant as the thresholds. \code{"wle"} uses the WLEs of
 \code{\link{person_parameters}}, which are finite at extreme scores
 and use the items each person answered. They require
 \code{bernoulli} or \code{acat} with the logit link and equal
-discrimination.
+discrimination, and at most one response per person and item.
 }
 \examples{
 \donttest{

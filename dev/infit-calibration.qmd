@@ -23,9 +23,13 @@ when the data come from the fitted Rasch model:
   `item_restscore_statistic()`, work for infit? And why is the infit ppp
   conservative?
 
+A later check (`dev/true_parameters.R`, 2026-12-25) recreated the datasets of
+both studies to test the cause, without fitting new brms models.
+
 Outcome: the infit ppp is conservative with both methods. The max-T
 adjustment holds the familywise rate but inherits the conservativeness, so
-it was not added to `infit_post()`. The help pages of `infit_statistic()`
+it was not added to `infit_post()`. The cause is that the item parameters
+are estimated from the responses being tested (@fig-true). The help pages of `infit_statistic()`
 and `infit_post()` state that the ppp is conservative and suggest
 `item_restscore_statistic()` as well (NEWS 0.4.0). Possible fixes are
 listed in `dev/infit-calibration-note.md`, and none is chosen.
@@ -42,6 +46,9 @@ s1 <- readRDS(file.path(res_dir, "null_restscore.rds"))
 s2 <- readRDS(file.path(res_dir, "null_infit_adj.rds"))
 R1 <- n_distinct(s1$rep)
 R2 <- n_distinct(s2$rep)
+tp <- readRDS(file.path(res_dir, "true_parameters.rds"))$values
+rhat <- bind_rows(distinct(s1, cond, rep, rhat_max) |> mutate(Study = "1"),
+                  distinct(s2, cond, rep, rhat_max) |> mutate(Study = "2"))
 mcse_p <- function(p, n) sqrt(p * (1 - p) / n)
 cond_labs <- function(x) {
   x |>
@@ -69,7 +76,10 @@ Study 2: three models × two sample sizes, `r R1` replications per cell.
 Dichotomous item locations were evenly spaced from -1.5 to 1.5, PCM item
 locations from -1 to 1 with thresholds at the location -1.2, +0, +1.2.
 Fits used brms (rstan backend), 2 chains × 1500 iterations (500 warmup),
-and 1000 posterior draws.
+and 1000 posterior draws. The largest Rhat over all parameters, including
+the person locations, was above 1.01 in
+`r f1(100 * mean(rhat$rhat_max > 1.01))`% of the fits, and at most
+`r sprintf("%.3f", max(rhat$rhat_max))` (@tbl-conv).
 
 **Statistics in Study 2**, per item and method:
 
@@ -109,6 +119,10 @@ tab1 <- long1 |>
               summarise(fwer05 = 100 * mean(a), .groups = "drop"),
             by = c("cond", "Method"))
 rng1 <- function(m, v) range(tab1[[v]][tab1$Method == m])
+rs1 <- s1 |>
+  group_by(cond) |>
+  summarise(rej05 = 100 * mean(2 * pmin(ppp, 1 - ppp) < .05)) |>
+  pull(rej05)
 ```
 
 ```{r}
@@ -141,7 +155,7 @@ of items at 5% (two-sided), with an SD of the p-values of
 against 0.289 for a uniform. The theta-based ppp rejected
 `r f1(rng1("Theta", "rej05")[1])`-`r f1(rng1("Theta", "rej05")[2])`%, with
 an SD of `r sprintf("%.3f", rng1("Theta", "sd")[1])`-`r sprintf("%.3f", rng1("Theta", "sd")[2])`.
-The restscore ppp from the same fits rejected 3.1-4.5% of items
+The restscore ppp from the same fits rejected `r f1(min(rs1))`-`r f1(max(rs1))`% of items
 (`dev/restscore-calibration.qmd`).
 
 ## Study 2: a max-T adjusted p-value
@@ -232,9 +246,9 @@ observed infit to the mean SD of the replicated infit was
 `r rv("Conditional", "mean")`) for the conditional method and
 `r rv("Theta", "min")`-`r rv("Theta", "max")` (mean `r rv("Theta", "mean")`)
 for theta (@fig-ratio). It was lowest for the easiest and hardest
-dichotomous items. A likely cause is the double use of the data: the
-item parameters are fitted to the same responses whose fit is tested,
-which pulls the observed infit towards its expected value.
+dichotomous items. The cause is the double use of the data: the item
+parameters are fitted to the same responses whose fit is tested, which
+pulls the observed infit towards its expected value. @fig-true tests this.
 
 ```{r}
 #| label: fig-ratio
@@ -286,6 +300,76 @@ dichotomous models and `r sprintf("%.3f", ap("pcm")[1])` to
 `r sprintf("%.3f", ap("pcm")[2])` for the PCM (@tbl-argmax). The middle
 items, with the highest ratios, were most often the most extreme.
 
+### Test of the cause: true against estimated item parameters
+
+If estimating the item parameters is the cause, the infit computed with the
+true item parameters should vary as much as the replicated infit does.
+`dev/true_parameters.R` recreated each dataset of Study 2 from its seed and
+computed the conditional infit twice, with the true item parameters and with
+conditional maximum likelihood (CML) estimates from the same dataset.
+
+```{r}
+#| label: true-ratio
+src_levels <- c("True parameters", "CML estimates", "Posterior mean")
+s2c <- s2 |> filter(method == "conditional")
+infit_tp <- tp |>
+  filter(study == "infit") |>
+  left_join(s2c |> select(cond, rep, item, infit_obs, sd_rep),
+            by = c("cond", "rep", "item"))
+stopifnot(nrow(infit_tp) == nrow(s2c), !anyNA(infit_tp$infit_obs))
+ratio_tp <- infit_tp |>
+  group_by(cond, item) |>
+  summarise(sd_rep = mean(sd_rep), `True parameters` = sd(true) / sd_rep,
+            `CML estimates` = sd(cml) / sd_rep,
+            `Posterior mean` = sd(infit_obs) / sd_rep, .groups = "drop") |>
+  pivot_longer(all_of(src_levels), names_to = "Source",
+               values_to = "ratio") |>
+  mutate(Source = factor(Source, src_levels))
+mt <- function(s) sprintf("%.2f", mean(ratio_tp$ratio[ratio_tp$Source == s]))
+rs_ratio <- tp |>
+  filter(study == "restscore") |>
+  group_by(cond, item) |>
+  summarise(ratio = sd(cml) / sd(true), .groups = "drop")
+```
+
+With the true item parameters, the SD across datasets was on average
+`r mt("True parameters")` times the SD of the replicated infit (@fig-true,
+@tbl-true). With CML estimates it was `r mt("CML estimates")`, the same as
+for the posterior mean (`r mt("Posterior mean")`). So the replicated infit
+varies as it should, and the observed infit varies too little because the
+item parameters are estimated. This happens with CML as well, so it is not
+caused by the Bayesian estimation.
+
+The same comparison for the restscore statistic (observed minus expected
+gamma, datasets of Study 1) gave an SD with CML estimates that was
+`r sprintf("%.2f", mean(rs_ratio$ratio))` times the SD with true parameters.
+This agrees with its rejection rate being much closer to 5%.
+
+```{r}
+#| label: fig-true
+#| fig-cap: "Study 2. SD across datasets of the conditional infit divided by the mean SD of the replicated infit, with the infit computed from the true item parameters, from CML estimates and as the posterior mean, per item (ordered from easiest to hardest). The dotted line is 1."
+#| fig-height: 5
+ggplot(ratio_tp |>
+         mutate(item_no = as.integer(sub("I", "", item)),
+                Cell = cond_labs(cond)),
+       aes(item_no, ratio, colour = Source, linetype = Source,
+           shape = Source)) +
+  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey40") +
+  geom_line() +
+  geom_point(size = 1.8) +
+  facet_wrap(~ Cell, ncol = 3) +
+  scale_colour_manual(values = c("#009E73", "#D55E00", "#0072B2")) +
+  scale_shape_manual(values = c(15, 2, 16)) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotdash")) +
+  scale_x_continuous(breaks = 1:10) +
+  labs(x = "Item (easiest to hardest)", y = "SD ratio", colour = NULL,
+       linetype = NULL, shape = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+### Agreement with the package helper
+
 ```{r}
 #| label: check
 chk <- max(abs(s2$p_adj - s2$p_adj_pkg), na.rm = TRUE)
@@ -329,6 +413,17 @@ argmax |>
   transmute(Model = model_type, Method, `Top item (%)` = top,
             `Equal share (%)` = uniform, `Chi-square p` = format(signif(p, 2))) |>
   knitr::kable(digits = 1)
+```
+
+```{r}
+#| label: tbl-true
+#| tbl-cap: "Study 2. SD across datasets of the conditional infit divided by the mean SD of the replicated infit, by source of the item parameters: mean (minimum to maximum) over items."
+ratio_tp |>
+  group_by(Cell = cond_labs(cond), Source) |>
+  summarise(txt = sprintf("%.2f (%.2f to %.2f)", mean(ratio), min(ratio),
+                          max(ratio)), .groups = "drop") |>
+  pivot_wider(names_from = Source, values_from = txt) |>
+  knitr::kable(align = "lrrr")
 ```
 
 ```{r}

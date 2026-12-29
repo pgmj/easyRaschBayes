@@ -646,8 +646,23 @@ fit_statistic_rm <- function(model, criterion, group,
 #' flagged an inconsistent rater as underfitting and a rater with central
 #' tendency as overfitting. It did not react to a halo, which shows in
 #' \code{\link{q3_statistic}} instead. With rater-specific thresholds
-#' (\code{thres(gr = rater)}), the central-tendency rater fitted. See
-#' \code{vignette("mfrm-rasch-analysis", package = "easyRaschBayes")}.
+#' (\code{thres(gr = rater)}), the central-tendency rater fitted. Wind and
+#' Jones (2019) also found low infit for raters with central tendency in
+#' three incomplete rating designs, while severe and lenient raters had
+#' infit close to that of the other raters. Overfit
+#' does not always go with central tendency: both central tendency and halo
+#' can give infit above or below 1, depending on how much the items differ
+#' in difficulty (Myford & Wolfe, 2004).
+#'
+#' In simulations with a halo term in the data and the model, rater infit
+#' still flagged the inconsistent rater, in 74% of datasets with dichotomous
+#' ratings and 100% with four categories. A rater with central tendency was
+#' flagged in 96% of datasets when the item locations were between -0.8 and
+#' 0.8 logits, but in only 40% when they were between -2 and 2. No overfit
+#' does therefore not rule out central tendency. See
+#' \code{vignette("mfrm-rasch-analysis", package = "easyRaschBayes")}. The
+#' studies are reported in full at
+#' \url{https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-fit.html}.
 #'
 #' @details
 #' Both methods use the infit and outfit mean squares (Christensen et al.,
@@ -700,7 +715,8 @@ fit_statistic_rm <- function(model, criterion, group,
 #' dichotomous items, so misfit in an item far from the persons' locations
 #' is the most likely to be missed. It is suggested to also evaluate item fit with
 #' \code{\link{item_restscore_statistic}}, whose p-values were close to
-#' uniform in the same simulations.
+#' uniform in the same simulations. The simulation study is reported at
+#' \url{https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html}.
 #'
 #' With either method, the posterior predictive p-value is not a measure
 #' of the size of misfit. For a fixed amount of misfit it moves toward 0
@@ -722,10 +738,18 @@ fit_statistic_rm <- function(model, criterion, group,
 #' Applications}, \emph{7}(1).
 #' \doi{10.1186/s40488-020-00108-7}
 #'
+#' Myford, C. M. & Wolfe, E. W. (2004). Detecting and measuring rater
+#' effects using many-facet Rasch measurement: Part II. \emph{Journal of
+#' Applied Measurement}, \emph{5}(2), 189--227.
+#'
 #' Robins, J. M., van der Vaart, A. & Ventura, V. (2000). Asymptotic
 #' distribution of P values in composite null models. \emph{Journal of
 #' the American Statistical Association}, \emph{95}(452), 1143--1156.
 #' \doi{10.1080/01621459.2000.10474310}
+#'
+#' Wind, S. A. & Jones, E. (2019). The effects of incomplete rating designs
+#' in combination with rater effects. \emph{Journal of Educational
+#' Measurement}, \emph{56}(1), 76--100. \doi{10.1111/jedm.12201}
 #'
 #' @seealso
 #' \code{\link{infit_post}} for posterior predictive p-values and a plot,
@@ -1135,6 +1159,11 @@ infit_statistic <- function(model, item_var = item, person_var = id,
 #' With missing responses, the total and rest-scores are sums over the
 #' items a person answered, scored from 0. The conditional distribution
 #' is computed for each person's set of answered items.
+#'
+#' \strong{Calibration.} In simulations under a fitting Rasch model, the
+#' p-values of the conditional method were close to uniform. The simulation
+#' study is reported at
+#' \url{https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html}.
 #'
 #' Replication uses random numbers, so call \code{set.seed()} first for
 #' reproducible results.

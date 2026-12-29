@@ -53,61 +53,6 @@ ia_mock <- function(env = parent.frame(),
 
 # --- helpers ---------------------------------------------------------------
 
-test_that(".cond_block_moments() with singleton blocks equals .cond_moments()", {
-  set.seed(3)
-  n <- 30; k <- 5; C <- 3
-  theta <- rnorm(n)
-  tau <- matrix(rnorm(k * (C - 1)), k)
-  grid <- expand.grid(p = 1:n, i = 1:k)
-  grid <- grid[runif(nrow(grid)) > 0.2, ]
-  prob <- t(vapply(seq_len(nrow(grid)), function(j) {
-    lo <- c(0, cumsum(theta[grid$p[j]] - tau[grid$i[j], ]))
-    exp(lo) / sum(exp(lo))
-  }, numeric(C)))
-  x <- matrix(NA_real_, n, k)
-  x[cbind(grid$p, grid$i)] <- apply(prob, 1, function(pr) sample(0:2, 1, prob = pr))
-  st <- .cond_draw_setup(prob, grid$p, grid$i, x)
-  a <- .cond_moments(st, k)
-  b <- .cond_block_moments(st, seq_len(k), k)
-  expect_equal(b$E, a$E)
-  expect_equal(b$V, a$V)
-})
-
-test_that(".cond_block_moments() matches enumeration for block sums", {
-  set.seed(4)
-  k <- 4; C <- 3
-  tau <- matrix(rnorm(k * (C - 1)), k)
-  theta <- c(-0.5, 0.3, 1)
-  n <- length(theta)
-  grid <- expand.grid(p = 1:n, i = 1:k)
-  prob <- t(vapply(seq_len(nrow(grid)), function(j) {
-    lo <- c(0, cumsum(theta[grid$p[j]] - tau[grid$i[j], ]))
-    exp(lo) / sum(exp(lo))
-  }, numeric(C)))
-  x <- matrix(c(0, 1, 2, 1, 2, 0, 1, 2, 2, 2, 1, 0), n, k)
-  st <- .cond_draw_setup(prob, grid$p, grid$i, x)
-  block <- c(1L, 1L, 2L, 2L)
-  bm <- .cond_block_moments(st, block, 2L)
-
-  # Enumerate all patterns; item weights exp(-cumsum(tau)) (theta cancels)
-  pats <- as.matrix(expand.grid(rep(list(0:2), k)))
-  w <- apply(pats, 1, function(xx) {
-    prod(vapply(seq_len(k), function(i) {
-      exp(-sum(tau[i, seq_len(xx[i])]))
-    }, numeric(1)))
-  })
-  for (p in seq_len(n)) {
-    r <- sum(x[p, ])
-    sel <- rowSums(pats) == r
-    pw <- w[sel] / sum(w[sel])
-    s1 <- rowSums(pats[sel, 1:2, drop = FALSE])
-    e1 <- sum(pw * s1)
-    v1 <- sum(pw * s1^2) - e1^2
-    expect_equal(bm$E[p, 1], e1)
-    expect_equal(bm$V[p, 1], v1)
-  }
-})
-
 # --- interaction_statistic() -----------------------------------------------
 
 test_that("interaction = 'item' finds a rater x item bias with the right sign", {
@@ -127,7 +72,6 @@ test_that("interaction = 'item' finds a rater x item bias with the right sign", 
   expect_match(top$flag, "^Bias (detected|likely)$")
   expect_lt(top$p_adj, 0.05)
   expect_equal(dim(res$draws), c(40L, 12L))
-  expect_null(res$common)
   # Anchored on the posterior means: polishing the mean table again
   # removes nothing more
   a <- as.integer(factor(s$rater))
@@ -167,6 +111,46 @@ test_that("interaction = 'group' builds the refit model with the facet as item",
   expect_error(interaction_statistic(mk$model, facet_var = rater,
                                      cores = 2),
                "only used with")
+})
+
+test_that("the refit of interaction = 'group' has fixed facet effects", {
+  mk <- ia_mock()
+  mock <- function(f, prior = NULL) {
+    m <- mk$model
+    m$formula <- brms::bf(stats::as.formula(f))
+    m$prior <- prior
+    m
+  }
+  rhs <- function(f, prior = NULL, data = mk$data) {
+    out <- .fixed_main_effect(mock(f, prior), data, "rater", "f")
+    c(out, rhs = paste(deparse(out$model$formula$formula[[3]],
+                               width.cutoff = 500), collapse = ""))
+  }
+  a <- rhs("y ~ 1 + item + (1 | rater) + (1 | id) + (1 | rater:id)")
+  expect_equal(a$rhs, "1 + item + (1 | id) + (1 | rater:id) + rater")
+  cm <- stats::contrasts(a$data$rater)
+  expect_equal(unname(colSums(cm)), c(0, 0))
+  expect_equal(rhs("y ~ 1 + (1 | gr(rater)) + (1 | id)")$rhs,
+               "1 + (1 | id) + rater")
+  expect_equal(rhs("y ~ 1 + (1 | rater/id) + (1 | id)")$rhs,
+               "1 + (1 | rater:id) + (1 | id) + rater")
+  # Already fixed, or thresholds per rater: unchanged
+  f <- "y ~ 1 + item + rater + (1 | id)"
+  expect_equal(rhs(f)$rhs, "1 + item + rater + (1 | id)")
+  g <- "y | thres(gr = rater) ~ 1 + item + (1 | id)"
+  expect_equal(rhs(g)$rhs, "1 + item + (1 | id)")
+  # With thresholds per rater a random intercept is only removed
+  g <- "y | thres(gr = rater) ~ 1 + item + (1 | rater) + (1 | id)"
+  expect_equal(rhs(g)$rhs, "1 + item + (1 | id)")
+  # Random slopes are kept, with a message
+  expect_message(h <- rhs("y ~ 1 + (1 + item | rater) + (1 | id)"),
+                 "kept in the refit")
+  expect_match(h$rhs, "(1 + item | rater)", fixed = TRUE)
+  # The prior of the removed term goes, the others stay
+  pr <- c(brms::set_prior("normal(0, 1)", class = "sd", group = "rater"),
+          brms::set_prior("normal(0, 2)", class = "sd", group = "id"))
+  expect_equal(rhs("y ~ 1 + (1 | rater) + (1 | id)", pr)$model$prior$group,
+               "id")
 })
 
 test_that(".group_anchor() shifts every draw and keeps DSF + impact", {
@@ -220,7 +204,11 @@ test_that("interaction = 'group' summarises the refitted draws", {
                                interaction = "group", group_var = gender,
                                data = mk$data, anchor = "median")
   s <- res$summary
-  expect_equal(names(s)[1:3], c("rater", "n_reference", "n_focal"))
+  expect_equal(names(s)[1:5], c("rater", "n_reference", "n_focal",
+                                "n_reference_shared", "n_focal_shared"))
+  # Every person is rated by two raters
+  expect_equal(s$n_reference_shared, s$n_reference)
+  expect_equal(s$n_focal_shared, s$n_focal)
   expect_false("ppp" %in% names(s))
   expect_equal(as.character(s$rater), c("R1", "R2", "R3"))
   expect_equal(s$estimate, unname(truth), tolerance = 0.05)
@@ -302,31 +290,6 @@ test_that("interaction = 'item' leaves out cells without information", {
   expect_equal(ncol(res$draws), 12L)
 })
 
-test_that("interaction = 'item_group' specific DIF is unshifted when a rater lacks items", {
-  # Common DIF on c4 for all raters that rate it; R1 does not rate c4.
-  # No rater-specific DIF. Centring R1's cells before subtracting the
-  # common DIF (centred over all four items) shifted R1 by about +0.4.
-  mk <- ia_mock(
-    persons_by_rater = list(R1 = 1:300, R2 = 301:600, R3 = 601:900),
-    extra = function(d) ifelse(d$gender == "m" & d$item == "c4", 1.5, 0),
-    keep = function(d) !(d$rater == "R1" & d$item == "c4")
-  )
-  set.seed(8)
-  res <- suppressWarnings(
-    interaction_statistic(mk$model, facet_var = rater,
-                          interaction = "item_group", group_var = gender,
-                          data = mk$data)
-  )
-  s <- res$summary
-  expect_equal(nrow(s), 11L)
-  r1 <- which(s$rater == "R1")
-  expect_length(r1, 3L)
-  # Specific DIF sums to zero within R1 in every draw
-  expect_equal(rowSums(res$draws[, r1]), rep(0, nrow(res$draws)),
-               tolerance = 1e-8)
-  expect_true(all(abs(s$estimate[r1]) < 0.3))
-})
-
 test_that("interaction = 'group' stops in a nested design", {
   mk <- ia_mock(persons_by_rater = list(R1 = 1:40, R2 = 41:80, R3 = 81:120))
   expect_error(
@@ -338,30 +301,36 @@ test_that("interaction = 'group' stops in a nested design", {
   )
 })
 
-test_that("interaction = 'item_group' separates common and rater-specific DIF", {
-  # Common DIF on c4 for all raters, and extra DIF on c1 for R1 only
-  mk <- ia_mock(
-    persons_by_rater = list(R1 = 1:200, R2 = 201:400, R3 = 401:600),
-    extra = function(d) {
-      ifelse(d$gender == "m" & d$item == "c4", 1, 0) +
-        ifelse(d$gender == "m" & d$item == "c1" & d$rater == "R1", 1.2, 0)
+test_that("interaction = 'group' reports when few persons have several raters", {
+  # Persons 1-10 rated by all raters, the others by one
+  mk <- ia_mock(persons_by_rater = list(R1 = 1:40, R2 = c(1:10, 41:70),
+                                        R3 = c(1:10, 71:100)))
+  D <- matrix(rnorm(400 * 3, sd = 0.15), 400,
+              dimnames = list(NULL, c("R1", "R2", "R3")))
+  local_mocked_bindings(
+    dif_statistic = function(...) {
+      list(dif_draws = D, impact_draws = rep(0.3, 400),
+           dif_model = "fit", dif_formula = "f")
     }
   )
-  set.seed(3)
-  res <- suppressWarnings(
-    interaction_statistic(mk$model, facet_var = rater,
-                          interaction = "item_group", group_var = gender,
-                          data = mk$data)
+  expect_message(
+    res <- interaction_statistic(mk$model, facet_var = rater,
+                                 interaction = "group", group_var = gender,
+                                 data = mk$data),
+    "10 of 100 persons are rated by more than one rater"
   )
-  com <- res$common
-  expect_equal(names(com)[1:3], c("item", "n_reference", "n_focal"))
-  expect_equal(nrow(com), 4L)
-  expect_equal(as.character(com$item[which.max(com$estimate)]), "c4")
-  expect_equal(sum(com$estimate), 0, tolerance = 1e-8)
   s <- res$summary
-  expect_equal(nrow(s), 12L)
-  expect_equal(as.character(s$cell[which.max(s$estimate)]), "c1:R1")
-  expect_match(s$flag[1], "DIF|Negligible|Inconclusive")
+  expect_equal(s$n_reference + s$n_focal, rep(40L, 3))
+  expect_equal(s$n_reference_shared, rep(5L, 3))
+  expect_equal(s$n_focal_shared, rep(5L, 3))
+  # No message when all persons are shared
+  mk2 <- ia_mock()
+  expect_no_message(
+    interaction_statistic(mk2$model, facet_var = rater,
+                          interaction = "group", group_var = gender,
+                          data = mk2$data),
+    message = "more than one rater"
+  )
 })
 
 test_that("interaction_statistic() argument checks", {
@@ -449,4 +418,61 @@ test_that("adjust = 'none' gives per-row intervals, 'simultaneous' wider", {
   expect_error(interaction_statistic(mk$model, facet_var = rater,
                                      adjust = "bonferroni"),
                "should be one of")
+})
+
+test_that("the refit of interaction = 'group' has priors on the facet effects", {
+  mk <- ia_mock()
+  prior_of <- function(...) {
+    p <- as.data.frame(suppressMessages(interaction_statistic(
+      mk$model, facet_var = rater, interaction = "group", group_var = gender,
+      data = mk$data, refit = FALSE, ...))$refit_prior)
+    stats::setNames(p$prior, p$coef)
+  }
+  p <- prior_of()
+  expect_equal(unname(p[c("rater1", "rater2")]), rep("normal(0, 5)", 2))
+  expect_equal(unname(p["difc1"]), "normal(0, 1)")
+  # A prior from the user on the same coefficient wins
+  p <- prior_of(prior = brms::set_prior("normal(0, 2)", class = "b",
+                                        coef = "rater1"))
+  expect_equal(unname(p[c("rater1", "rater2")]),
+               c("normal(0, 2)", "normal(0, 5)"))
+  # A class-level prior does not reach them, with a message
+  expect_message(
+    interaction_statistic(
+      mk$model, facet_var = rater, interaction = "group", group_var = gender,
+      data = mk$data, refit = FALSE,
+      prior = brms::set_prior("normal(0, 0.3)", class = "b")),
+    "does not apply to the group and differential severity effects or to the rater"
+  )
+  expect_no_message(prior_of(), message = "does not apply")
+})
+
+test_that("interaction = 'group' does not count missing ratings", {
+  # One rater per person, but a row with NA for each of the other raters
+  mk <- ia_mock(persons_by_rater = list(R1 = 1:40, R2 = 41:80, R3 = 81:120))
+  full <- merge(expand.grid(id = 1:120, item = c("c1", "c2", "c3", "c4"),
+                            rater = c("R1", "R2", "R3"),
+                            stringsAsFactors = FALSE),
+                mk$data[c("id", "item", "rater", "y")], all.x = TRUE)
+  full$gender <- rep(c("f", "m"), length.out = 120)[full$id]
+  expect_error(
+    interaction_statistic(mk$model, facet_var = rater, interaction = "group",
+                          group_var = gender, data = full, refit = FALSE),
+    "cannot be separated"
+  )
+  # The refit data are the same with and without the NA rows, and without
+  # persons who are not in the model
+  mk <- ia_mock()
+  extra <- mk$data[1:30, ]
+  extra$y[1:20] <- NA
+  extra$id[21:30] <- 900L
+  build <- function(d) {
+    suppressMessages(interaction_statistic(
+      mk$model, facet_var = rater, interaction = "group", group_var = gender,
+      data = d, refit = FALSE))$refit_data
+  }
+  expect_equal(nrow(build(rbind(mk$data, extra))), nrow(mk$data))
+  d <- mk$data
+  d$id <- d$id + 1000L
+  expect_error(build(d), "no ratings of the persons in the model")
 })

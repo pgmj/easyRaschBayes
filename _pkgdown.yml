@@ -86,6 +86,10 @@ reference:
     q3_statistic(), plot_residual_pca() and plot_calibration() for fit
     with raters.
   contents:
+  - facet_descriptives
+  - plot_facet_design
+  - plot_facet_categories
+  - plot_facet_profile
   - facet_parameters
   - interaction_statistic
   - plot_facet_map

@@ -45,7 +45,38 @@ res <- readRDS(file.path(res_dir, "dif_covariate_sim.rds")) |>
          items = factor(ifelse(dif_item, "Items with DIF", "Items without DIF"),
                         levels = c("Items without DIF", "Items with DIF")),
          rejected = !anchor & (lower > 0 | upper < 0),
-         outside = curve_outside > 0)
+         outside_first = curve_outside > 0)
+# Second run, same datasets and fits: three bands, and Rhat and ESS by type
+band_run <- readRDS(file.path(res_dir, "dif_covariate_band_sim.rds"))
+band <- band_run$items
+res <- res |>
+  left_join(band |> select(cell_id = cell, rep, item, estimate_2 = estimate,
+                           sim_outside, point_outside, old_outside) |>
+              mutate(cell = factor(cells[cell_id], levels = cells)) |>
+              select(!cell_id),
+            by = c("cell", "rep", "item"))
+stopifnot(!anyNA(res$sim_outside), max(abs(res$estimate - res$estimate_2)) < 1e-6)
+res$outside <- res$sim_outside > 0
+diagn <- distinct(band, cell, rep, .keep_all = TRUE)
+err_tab <- res |>
+  filter(!dif_item, !anchor) |>
+  group_by(cell) |>
+  summarise(err = sd(estimate), post = sqrt(mean(((upper - lower) / 3.92)^2)))
+err_range <- paste(sprintf("%.2f", range(err_tab$err / err_tab$post)),
+                   collapse = " to ")
+# % of items without DIF with a curve outside, over the four cells in which the
+# linear DIF model describes the DIF and the latent mean
+adequate <- cells[c("null", "dif1", "dif2", "sd_changes")]
+items_out <- function(x) {
+  r <- tapply(x[res$cell %in% adequate & !res$dif_item] > 0,
+              with(res[res$cell %in% adequate & !res$dif_item, ],
+                   paste(cell, rep)), mean)
+  sprintf("%.1f%% (Monte Carlo SE %.1f)", 100 * mean(r),
+          100 * sd(r) / sqrt(length(r)))
+}
+points_out <- function(x) {
+  sprintf("%.1f%%", 100 * mean(x[res$cell %in% adequate & !res$dif_item]))
+}
 mcse <- function(x) sd(x) / sqrt(length(x))
 pct <- function(m, se) sprintf("%.1f (%.1f)", 100 * m, 100 * se)
 ```
@@ -81,11 +112,22 @@ items without DIF and power for items with DIF. Rates were computed per
 replication and then averaged, and the Monte Carlo SE is the SD across
 replications divided by the square root of their number. An anchor item cannot
 be rejected. It was left out of the Type I error rate and counts as missed in
-the power. For the plot, the measure is whether the curve leaves its 95%
-pointwise band at any of the 40 points.
+the power. For the plot, the measure is whether the curve leaves its 95% band
+at any of the 40 points.
 
-Script: `dev/dif_covariate_sim.R`. Results:
-`dev/results/dif_covariate_sim.rds`.
+**The band.** The simulated curves are corrected for what the model would have
+fitted to the simulated responses: the item's location and its linear change
+with the covariate. The band is simultaneous over the covariate, so without DIF
+about 5% of the items should have a curve that leaves it anywhere. It is not
+adjusted for the number of items.
+
+**Two runs.** The estimates and intervals come from the first run
+(`dev/dif_covariate_sim.R`, `dev/results/dif_covariate_sim.rds`). The band was
+changed after that run (see [The first band](#sec-first-band)). The second run
+(`dev/dif_covariate_band_sim.R`, `dev/results/dif_covariate_band_sim.rds`) used
+the same datasets and seeds, and gave the same DIF estimates. All results for
+the plot, and Rhat and ESS, come from the second run. Only the second run saved
+the session information.
 
 ## Results
 
@@ -140,15 +182,29 @@ in none with one.
 
 **Items with curved DIF.** The interval excluded 0 in 2% of the datasets. The
 estimate is the linear part, which is 0, so this is the expected result. The
-residual curve left the band in 77% of the datasets. The item with curved DIF
-was the anchor in 14.5% of the datasets, since its linear DIF is as small as
+item with curved DIF was the anchor in 14.5% of the datasets, since its linear DIF is as small as
 that of the other items. Its DIF is then reported as 0 by definition.
 
-**The plot under a correct model.** The curves left the band for 3% to 4% of the
-items in the cells where the DIF model is correct and the latent SD is constant
-(4% for items with DIF), and for 3% with a changing SD. At least one of the
-items without DIF left the band in 16% to 22% of these datasets. With curved
-impact and with curved DIF in another item it was about 33%.
+**Why the Type I error rate is below 5%.** Among the items that were not the
+anchor, the estimates varied less over the datasets than their posterior SD
+implies, by a factor of `r err_range` (@tbl-err). The study of DIF by group
+found the same, and there an anchor fixed in advance did not have this effect
+(`dev/dif-anchor-studies.qmd`). The Gini criterion selects an anchor close to
+most of the other items in the same data, which makes the differences to it
+smaller than with an anchor fixed in advance.
+
+**The plot when the linear DIF model is right.** In the four cells with no DIF
+or linear DIF and a linear latent mean, the curves left the band for
+`r items_out(res$sim_outside)` of the items without DIF, close to the intended
+5%. The items with linear DIF had similar rates (7.0% and 7.2%). At least one of
+the items without DIF left the band in 31% to 36% of these datasets (@tbl-any).
+
+**The plot when it is not.** The curve of the item with curved DIF left the band
+in 81.5% of the datasets. The curves of the other items did so slightly more
+often than without DIF (7.2% against 5.2%). The rate was similar with curved
+impact and no DIF (6.8%), where at least one item left the band in 44% of the
+datasets, against 31.5% with linear impact. A curve outside the band can
+therefore also come from a latent mean that is not linear in the covariate.
 
 ```{r}
 #| label: fig-flags
@@ -185,9 +241,10 @@ than 95% of the posterior is outside the ROPE. Most were flagged "DIF likely".
   conditions studied, also when the latent mean was curved or the latent SD
   changed along the covariate.
 - The estimate says nothing about curved DIF. The residual plot of the DIF model
-  found it in 77% of the datasets, so the two belong together.
-- One curve outside the band is not evidence of DIF. That occurred for at least
-  one item in about one in five datasets without DIF.
+  found it in 82% of the datasets, so the two belong together.
+- The band has about the intended rate for one item. One curve outside is still
+  weak evidence of DIF when all items are inspected: it occurred for at least
+  one of 8 items in about one in three datasets without DIF.
 - With 400 persons, items without DIF can seldom be shown to have negligible DIF.
 
 ## Limitations
@@ -196,6 +253,26 @@ One sample size, one test length and one DIF size were studied, with a uniform
 covariate. A skewed covariate has few persons at one end and was not studied,
 nor was a cell without impact. The plot was only studied for the linear DIF
 model, not as a first screen of the model without DIF.
+
+## The first band {#sec-first-band}
+
+The first version of the plot had a 95% pointwise band without the correction.
+It was too wide: in the four cells where the linear DIF model is right, only
+`r points_out(res$old_outside)` of the points on the curves of items without DIF
+were outside, not 5%. The simulated curves included variation in the item's
+location and linear trend that the model removes from the observed curves when
+it is fitted. With the correction, `r points_out(res$point_outside)` of the
+points were outside a pointwise band, but `r items_out(res$point_outside)` of
+the items then had a curve outside somewhere. The band was therefore also made
+simultaneous over the covariate. The final band is on average
+`r sprintf("%.0f%%", 100 * (1 - mean(band$sim_width) / mean(band$old_width)))`
+narrower than the first, but the item with curved DIF was found only slightly
+more often (81.5% against 79.0% of the datasets). @tbl-bands compares the three
+on the same fits.
+
+*Changed 2026-12-26:* the results for the plot were replaced by those for the
+final band. The explanation of the low Type I error rate and the convergence
+results by type of parameter were added.
 
 ## Appendix: tables
 
@@ -237,10 +314,50 @@ res |> filter(!dif_item) |>
 ```
 
 ```{r}
-#| label: rhat
+#| label: tbl-err
+#| tbl-cap: "Items without DIF that were not the anchor: SD of the DIF estimates over datasets and items, posterior SD (root mean square, from the width of the 95% interval), and their ratio."
 #| echo: false
-u <- distinct(res, cell, rep, rhat)
+err_tab |>
+  transmute(Cell = cell, `SD of estimates` = sprintf("%.3f", err),
+            `Posterior SD` = sprintf("%.3f", post),
+            Ratio = sprintf("%.2f", err / post)) |>
+  knitr::kable()
 ```
 
-The largest Rhat was `r sprintf("%.2f", max(u$rhat))`, and `r sum(u$rhat > 1.05)`
-of `r nrow(u)` models had a value above 1.05. All were kept.
+```{r}
+#| label: tbl-bands
+#| tbl-cap: "Percentage of items (Monte Carlo SE) whose curve leaves the band, for three 95% bands computed on the same fits."
+#| echo: false
+res |>
+  select(cell, items, rep, Final = sim_outside,
+         `Corrected, pointwise` = point_outside, First = old_outside) |>
+  pivot_longer(!c(cell, items, rep), names_to = "band") |>
+  mutate(band = factor(band, unique(band))) |>
+  group_by(cell, items, band, rep) |>
+  summarise(r = mean(value > 0), .groups = "drop_last") |>
+  summarise(v = pct(mean(r), mcse(r)), .groups = "drop") |>
+  pivot_wider(names_from = band, values_from = v) |>
+  mutate(DIF = ifelse(items == "Items with DIF", "Yes", "No")) |>
+  arrange(DIF, cell) |>
+  select(Cell = cell, DIF, Final, `Corrected, pointwise`, First) |>
+  knitr::kable()
+```
+
+## Appendix: convergence
+
+The largest Rhat of the `r nrow(diagn)` models was
+`r sprintf("%.2f", max(diagn$rhat_persons, diagn$rhat_other))`, and
+`r sum(pmax(diagn$rhat_persons, diagn$rhat_other) > 1.05)` models had a value
+above 1.05. All were kept. Every model had a value above 1.01, but this is the
+largest of more than 400 values per model, most of them for persons. The largest
+of that many values is about 1.01 also for independent draws with this number of
+iterations. For the DIF relative to the anchor, Rhat was at most
+`r sprintf("%.2f", max(diagn$rhat_dif))` and the bulk ESS at least
+`r round(min(diagn$ess_dif))`. The impact mixed less well: Rhat was at most
+`r sprintf("%.2f", max(diagn$rhat_impact))`, with a bulk ESS below 400 in
+`r sum(diagn$ess_impact < 400)` of the models and a minimum of
+`r round(min(diagn$ess_impact))`. An analysis of real data needs more iterations
+than the 2 × 500 used here.
+
+The second run used `r band_run$session$R.version$version.string` and brms
+`r band_run$session$otherPkgs$brms$Version`.

@@ -6,6 +6,11 @@ date: today
 bibliography: dif_anchor.bib
 ---
 
+```{=typst}
+// Let long tables continue on the next page
+#show figure.where(kind: "quarto-float-tbl"): set block(breakable: true)
+```
+
 ## Purpose
 
 `dif_statistic()` estimates DIF and the difference in latent means between
@@ -86,7 +91,11 @@ detected" in `dif_statistic()`). The Type I error rate is the percentage of
 DIF-free effects flagged and power the percentage of DIF effects flagged
 with the right sign. Both are computed per replication and then averaged.
 The Monte Carlo SE is the SD across replications divided by the square
-root of their number. The Gini anchor item counts as not flagged.
+root of their number. The item chosen as Gini anchor has a DIF of 0 by
+definition, so it counts as not flagged (for threshold-level DIF its
+thresholds can still be flagged, since only their mean is 0). This lowers
+the Gini Type I error rate slightly, and the rate without the anchor item
+is given in the text.
 
 ## Study 1: uniform DIF
 
@@ -150,6 +159,41 @@ tab1 <- per_rep1 |>
          cell_short = sprintf("n%d k%d", n, k),
          anchor = factor(anchor, names(anchor_cols)),
          scenario = factor(scenario, c("null", "unbalanced", "balanced")))
+
+rng <- function(x, d = 1) {
+  paste0(sprintf(paste0("%.", d, "f"), min(x)), "-",
+         sprintf(paste0("%.", d, "f"), max(x)))
+}
+# Gini Type I error rate per cell with and without the anchor item
+t1_gini <- it1 |>
+  filter(anchor == "gini", model == "fixed", !dif) |>
+  group_by(scenario, n, k, rep) |>
+  summarise(with = mean(rej), without = mean(rej[item != gini_item]),
+            .groups = "drop") |>
+  group_by(scenario, n, k) |>
+  summarise(across(c(with, without), ~ 100 * mean(.x)), .groups = "drop")
+
+# Error of the DIF estimates of DIF-free items against the posterior SD
+# (interval width / 3.92), fixed model. "Any DIF-free item": the differences
+# between all pairs of DIF-free items, that is, each of them as the anchor
+# regardless of the data, against the same posterior SD as for Gini.
+free1 <- it1 |> filter(model == "fixed", !dif)
+err_gini <- free1 |>
+  filter(anchor == "gini", item != gini_item) |>
+  group_by(scenario, n, k) |>
+  summarise(post_sd = mean((upper - lower) / 3.92),
+            gini = sqrt(mean(estimate^2)) / post_sd, .groups = "drop")
+m1 <- free1 |>
+  filter(anchor == "mean") |>
+  select(scenario, n, k, rep, item, estimate)
+err_any <- inner_join(m1, m1, by = c("scenario", "n", "k", "rep"),
+                      relationship = "many-to-many") |>
+  filter(item.x != item.y) |>
+  group_by(scenario, n, k) |>
+  summarise(rmse = sqrt(mean((estimate.x - estimate.y)^2)),
+            .groups = "drop")
+err1 <- left_join(err_gini, err_any, by = c("scenario", "n", "k")) |>
+  mutate(any = rmse / post_sd)
 ```
 
 ### Type I error rate
@@ -177,6 +221,19 @@ in the Appendix). Without DIF, the random-slopes model flagged almost
 nothing (0-0.2%) with any anchor, because it shrinks all DIF towards
 zero.
 
+The Gini rate was below 5% in every cell with the fixed model:
+`r rng(t1_gini$with)`%, or `r rng(t1_gini$without)`% without the anchor
+item. The width of the intervals does not explain this. A single anchor
+item adds its own estimation error, and the intervals include that error. If
+the anchor were any DIF-free item, chosen without looking at the data, the
+error of the DIF estimates would be `r rng(err1$any, 2)` times the posterior
+SD, close to 1 (@tbl-s1-err). With the Gini anchor it was
+`r rng(err1$gini, 2)` times. The likely reason is the selection: the
+criterion is computed on the same data and favours an item in the middle
+of the DIF-free items, so the other items lie closer to the anchor than
+the intervals assume. @strobl_anchor_2021 also report a false alarm rate
+of about 2% for the Gini anchor without DIF (their online appendix).
+
 ### Power
 
 ```{r}
@@ -194,14 +251,21 @@ ggplot(filter(tab1, scenario != "null"),
 ```
 
 At n = 800 every anchor detected at least 98.5% of the DIF. At n = 400 the
-Gini anchor detected 1-8 percentage points less than the true anchor.
+Gini anchor detected 1-8 percentage points less than the true anchor
+with the fixed model and 4.5-8.5 less with random slopes. The intervals with
+a single anchor item are wider than with several, which lowers the power.
 
 ### Random slopes or fixed effects
 
 The random slopes shrank the DIF estimates towards zero (bias with the
 true anchor in @tbl-s1-diag, in logits) and had divergent transitions
 in about a fifth of the fits. The fixed effects had no divergences and
-almost no bias, at about 1.5 times the fit time. The Gini anchor was a DIF
+almost no bias, at about 1.6 times the fit time. Max Rhat over all
+parameters, including the person locations, was above 1.01 in nearly all fits
+of both models, and the highest values and lowest effective sample sizes were
+found with random slopes (@tbl-s1-diag). With the true anchor the fixed
+model's Type I error rate was 4.0-5.5%, so the convergence did not visibly
+affect the intervals. The Gini anchor was a DIF
 item in 0.1% of the replications with DIF (@tbl-s1-gini).
 
 ### Impact
@@ -213,7 +277,10 @@ the true anchor were checked separately (`dev/dif-anchor-plan.md`, log 2026-12-1
 realised difference in the persons' sample means varied more than
 expected by chance in those cells' 100 datasets, and other seed blocks
 gave the expected spread, so the low coverage is chance in the person
-samples rather than a model problem.
+samples rather than a model problem. When the realised difference in
+sample means was subtracted, the remaining error of the impact in these three
+cells had an SD of 0.093, 0.060 and 0.036, against an expected 0.082,
+0.057 and 0.037 (checked 2026-12-25).
 
 ## Study 2: threshold-level DIF
 
@@ -297,7 +364,26 @@ When only one threshold had DIF, the item mean DIF was only 0.4, and the
 Gini anchor more often picked a DIF item (@tbl-s2-gini): 15% with 6 items
 and 6% with 10, against 0-3% with DIF in both thresholds.
 
-These wrong picks cost power, not extra false flags.
+```{r}
+#| label: s2-wrong
+wrong2 <- it2 |>
+  filter(anchor == "gini", scenario == "onethr", level == "item") |>
+  mutate(wrong = gini_item %in% c("I01", "I02")) |>
+  group_by(k, wrong) |>
+  summarise(reps = n_distinct(rep), t1 = 100 * mean(rej[!dif]),
+            pow = 100 * mean(hit[dif]), .groups = "drop")
+w2 <- function(k, wrong, col, d = 0) {
+  sprintf(paste0("%.", d, "f"),
+          wrong2[[col]][wrong2$k == k & wrong2$wrong == wrong])
+}
+```
+
+A wrong pick cost power and added false flags. With 6 items, the
+`r w2(6, TRUE, "reps")` replications where the anchor was a DIF item had
+an item-level power of `r w2(6, TRUE, "pow")`%, against
+`r w2(6, FALSE, "pow")`% in the others, and flagged `r w2(6, TRUE, "t1")`%
+of the DIF-free items, against `r w2(6, FALSE, "t1")`%. These replications
+are few, so the overall Type I error rate stayed below 5%.
 
 The spacing contrasts (@tbl-s2-spacing) need no anchor. They held the 5% rate and detected
 a spacing change of 0.8 in 35-42% of cases, less often than the
@@ -312,10 +398,13 @@ found the same direction for the Gini anchor: it held the error rate
 (family-wise rate .008-.027 against .05) with much lower power than the
 forward anchor [@kopf_framework_2015], for example .26 against .56 with
 one DIF item, 20 dichotomous items and n = 300 per group (numbers as
-reported in that study's README). In both studies a single anchor item
-adds its own estimation error to every comparison, which makes the
-intervals wider, so the Gini anchor flags less often. @strobl_anchor_2021
-give the same explanation.
+reported in that study's README). The z statistics of DIF-free items had an
+SD of .82-.86 with the Gini anchor in that study, which agrees with the
+ratios below 1 in @tbl-s1-err. The lower power has another cause: a
+single anchor item adds its own estimation error to every comparison, which
+makes the intervals wider. @strobl_anchor_2021 also point out that
+single-item anchors are more affected by sampling error and that short
+anchors lower the power.
 
 The Gini anchor looks better here than in easyRasch2 for four reasons:
 
@@ -331,11 +420,19 @@ The Gini anchor looks better here than in easyRasch2 for four reasons:
 4. With larger DIF, Gini rarely picked a DIF item (at most 3% with uniform
    DIF of 0.8, against up to 8.4% in easyRasch2).
 
-Not tested here: smaller DIF, more than two DIF items, and many items
-with balanced DIF, where @strobl_anchor_2021 report an inflated false
-alarm rate for the Gini anchor when the items form clusters. The anchor
+Not tested here: smaller DIF, more than two DIF items, and balanced DIF
+in a majority of the items. In that last case (60% of the items, half in
+each direction) @strobl_anchor_2021 report an inflated false alarm rate for
+the Gini anchor, because the items form three clusters of similar size and
+the anchor can fall in any of them (their online appendix). The anchor
 criterion plot (`anchor_plot` in `dif_statistic()`) shows such clusters
 as several peaks of similar height.
+
+**Correction, 2026-12-25.** An earlier version of this document attributed
+the low Type I error rate of the Gini anchor to wider intervals, and
+cited @strobl_anchor_2021 for that. It also stated that wrong picks of the
+anchor did not add false flags, and did not report the convergence of Study
+1.
 
 ## Appendix
 
@@ -381,11 +478,14 @@ s2$impact |>
 
 ```{r}
 #| label: tbl-s1-diag
-#| tbl-cap: "Study 1. Divergent transitions, fit time and DIF bias with the true anchor (logits, sign-aligned), by model."
+#| tbl-cap: "Study 1. Convergence, fit time and DIF bias with the true anchor (logits, sign-aligned), by model."
 diag1 <- s1$diag |>
   group_by(model) |>
   summarise(`Fits with divergences (%)` = 100 * mean(divergent > 0),
             `Max divergences` = max(divergent),
+            `Max Rhat > 1.01 (%)` = 100 * mean(rhat_max > 1.01),
+            `Highest max Rhat` = max(rhat_max),
+            `Min bulk ESS` = min(ess_bulk_min),
             `Median fit time (s)` = median(fit_sec),
             .groups = "drop")
 bias1 <- tab1 |>
@@ -394,7 +494,16 @@ bias1 <- tab1 |>
   summarise(`DIF bias, range` = sprintf("%.2f to %.2f", min(bias), max(bias)),
             .groups = "drop")
 left_join(diag1, bias1, by = "model") |>
-  knitr::kable(digits = 1)
+  knitr::kable(digits = c(0, 1, 0, 1, 2, 0, 0, 0))
+```
+
+```{r}
+#| label: tbl-s1-err
+#| tbl-cap: "Study 1, fixed model. Mean posterior SD of the DIF of DIF-free items with the Gini anchor (logits), and the root mean square error of their DIF estimates divided by it, for the Gini anchor and for any DIF-free item as the anchor. A ratio of 1 means that the intervals have the right width."
+err1 |>
+  transmute(Scenario = scenario, n, Items = k, `Posterior SD` = post_sd,
+            `Ratio, Gini` = gini, `Ratio, any DIF-free item` = any) |>
+  knitr::kable(digits = c(0, 0, 0, 3, 2, 2))
 ```
 
 ```{r}

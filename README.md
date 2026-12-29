@@ -22,6 +22,10 @@ vignettes analyse it side by side. For broader Rasch-analysis tutorials, see
 the [vignette](https://pgmj.github.io/raschrvignette/RaschRvign.html) for the
 archived package [`easyRasch`](https://pgmj.github.io/easyRasch/).
 
+The simulation studies behind the methods are reported in the online book
+[Rasch Measurement Explorations](https://pgmj.github.io/rasch_book/), which has
+a part on Bayesian Rasch models.
+
 ## Statement of need
 
 `brms` fits Rasch-family models flexibly, with full posterior uncertainty
@@ -48,9 +52,9 @@ Or install the development version from GitHub:
 remotes::install_github("pgmj/easyRaschBayes")
 ```
 
-The development version adds many-facet Rasch models (`facet_var`,
-`facet_parameters()`, `contr_sum_zero()`). See
-the [dev changelog](https://pgmj.github.io/easyRaschBayes/dev/news/index.html).
+The development version adds many-facet Rasch models, DIF by a numeric
+variable, a new default anchor for DIF, calibration plots, test information
+and a sum score check. See the [dev changelog](https://pgmj.github.io/easyRaschBayes/dev/news/index.html).
 
 easyRaschBayes requires `brms` 2.24.0 or later, the first version that
 fits the hurdle partial credit model (custom ordinal families with
@@ -76,8 +80,9 @@ for setup.
   follows the conditional infit of Christensen et al. (2013). Replicated
   data are drawn conditional on each person's total score. In null
   simulations the restscore and Q3 posterior predictive p-values were close
-  to uniform, while infit stays conservative, so infit and restscore are
-  meant to be used together. Posterior predictive p-values are not measures of the size of
+  to uniform, while infit flagged misfit less often than its nominal level
+  ([simulation study of item fit](https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html)),
+  so infit and restscore are meant to be used together. Posterior predictive p-values are not measures of the size of
   misfit.
 - **Output**: tibbles for tables and `ggplot2` figures. Infit,
   item-restscore and Q3 are computed per draw by `*_statistic()` functions
@@ -98,6 +103,8 @@ for setup.
   total scores, with a max-T adjustment for the number of items
 - `plot_icc()`: conditional item characteristic curves in class intervals
   of the total score
+- `plot_calibration()`: calibration of the predicted response
+  probabilities, by item or pooled, with leave-one-out predictions
 - `fit_statistic_pcm()`, `fit_statistic_rm()`: general posterior predictive
   item and person fit with user-supplied criteria
 
@@ -119,6 +126,8 @@ for setup.
   estimates the difference in latent means (impact) separately, and
   summarises the posterior of each item's DIF. With `covariate_var`, DIF by a
   numeric variable such as age, without cutting it into groups
+- `dif_reanchor()`: applies another anchor to a `dif_statistic()` result
+  without refitting the model
 - `plot_residual_covariate()`: observed minus expected item scores along a
   numeric variable such as age
 - `plot_icc()` with `dif_var`: conditional item characteristic curves by
@@ -154,11 +163,20 @@ for setup.
 ### Many-facet Rasch models
 
 - `facet_var` in `infit_statistic()`, `item_restscore_statistic()`,
-  `q3_statistic()` and `plot_residual_pca()`: fit with raters (or another
-  facet), each item x rater combination treated as an item; Q3 pairs are
+  `q3_statistic()`, `plot_residual_pca()` and `plot_calibration()`: fit with
+  raters (or another facet), each item x rater combination treated as an item; Q3 pairs are
   labelled by `pair_type` (same rater, same item, other)
+- `facet_descriptives()`: tables of the rating design, the ratings of each
+  rater and the agreement of rater pairs, from the raw data
+- `plot_facet_design()`, `plot_facet_categories()`, `plot_facet_profile()`:
+  persons shared by raters, category use by rater, and item profiles by
+  rater, from the raw data
 - `facet_parameters()`: rater severity with credible intervals, number of
   ratings, observed and fair average rating
+- `interaction_statistic()`: rater x item bias and differential severity
+  between two groups of persons
+- `plot_facet_map()`: persons, raters, items and the rating scale on one
+  logit scale
 - `contr_sum_zero()`: orthonormal sum-to-zero contrasts for a small fixed
   facet, so every level gets the same prior variance
 
@@ -169,7 +187,7 @@ for setup.
   positive categories, each with its own person location
 - `infit_statistic_hpcm()`, `q3_statistic_hpcm()`, `item_parameters_hpcm()`,
   `person_parameters_hpcm()`, `RMUreliability_hpcm()`, `plot_icc_hpcm()`,
-  `plot_targeting_hpcm()`: the diagnostics above for each part of the model
+  `plot_targeting_hpcm()`, `plot_calibration_hpcm()`: the diagnostics above for each part of the model
 
 ### Data visualization
 
@@ -192,7 +210,7 @@ for setup.
 - [Hurdle partial credit model](https://pgmj.github.io/easyRaschBayes/articles/hpcm-rasch-analysis.html),
   `phq9_nhanes` analysed with an ordinary and a hurdle partial credit model
 - [Many-facet Rasch models](https://pgmj.github.io/easyRaschBayes/articles/mfrm-rasch-analysis.html),
-  simulated ratings by raters, with rater severity, fit and halo
+  simulated ratings by raters, with rater severity, fit, bias and halo
   (development version)
 
 There is also a [comparison with frequentist Rasch tools in R](https://pgmj.github.io/rasch_bayes_comp.html).

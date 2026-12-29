@@ -36,6 +36,33 @@ cells <- cells %>%
          crit = (upper - lower) / (2 * sd))
 diag <- mm$diag
 reps <- mm$settings$reps
+exact <- readRDS("results/interaction_item_exact.rds")$results
+ex <- function(R, I, size, col) {
+  exact[[col]][exact$raters == R & exact$items == I & exact$bias == size]
+}
+kurt <- function(x) mean((x - mean(x))^4) / mean((x - mean(x))^2)^2
+# Cells without bias in the null scenario: spread of the estimates against
+# the posterior SD, and tails of estimate / SD
+nul <- mm$cells %>%
+  filter(scenario == "null", adjust == "none") %>%
+  group_by(method, raters, n, rater, item) %>%
+  summarise(emp = var(estimate), post = mean(sd^2), .groups = "drop") %>%
+  group_by(method, raters, n) %>%
+  summarise(ratio = sqrt(mean(post) / mean(emp)), .groups = "drop")
+tails <- mm$cells %>%
+  filter(scenario == "null", adjust == "none") %>%
+  group_by(method, raters) %>%
+  summarise(kurt = kurt(estimate / sd), .groups = "drop")
+# Median polish of pure normal noise with known SD 1: kurtosis of the
+# residuals, and tables with a residual beyond the simultaneous limit
+set.seed(20261227)
+noise <- lapply(c(6, 12), function(R) {
+  P <- replicate(2000, as.vector(suppressWarnings(stats::medpolish(
+    matrix(rnorm(R * 4), R), trace.iter = FALSE, maxiter = 50))$residuals))
+  lim <- quantile(replicate(10000, max(abs(rnorm(R * 4)))), 0.95)
+  c(kurt = kurt(P), table = mean(apply(abs(P), 2, max) > lim))
+})
+noise <- do.call(rbind, noise)
 pct <- function(x, d = 1) formatC(100 * x, format = "f", digits = d)
 rng <- function(x, d = 1) paste0(pct(min(x), d), "% to ", pct(max(x), d), "%")
 num <- function(x, d = 2) formatC(x, format = "f", digits = d)
@@ -145,7 +172,9 @@ Median polish per draw gave critical values of
 posterior means `r rngn(u("median_means", "simultaneous")$crit)`.
 Polishing each draw adds noise from the medians to every draw, and the
 standardised maximum over the table has heavier tails than under the true
-anchor (kurtosis of the draws about 5.3 in a check fit). Polishing the
+anchor. Median polish of pure normal noise in tables of this size gives
+residuals with a kurtosis of `r num(noise[2, "kurt"], 1)` to
+`r num(noise[1, "kurt"], 1)`, against 3 for a normal distribution. Polishing the
 posterior means leaves the draws unchanged apart from a shift, so the
 critical value matches the true anchor's.
 
@@ -163,13 +192,22 @@ flagged an unbiased cell. Median polish on the posterior means flagged
 `r rng(u("median_means", "simultaneous")$per_table, 0)` of the tables had
 at least one false flag. For the true anchor the per-table rate was
 `r rng(u("true", "simultaneous")$per_table, 0)`. Median polish on the
-posterior means is above 5% in most design cells:
+posterior means is above 5% in all design cells:
 `r rng(filter(u("median_means", "simultaneous"), raters == 6)$per_table, 0)`
 with 6 raters and
 `r rng(filter(u("median_means", "simultaneous"), raters == 12)$per_table, 0)`
 with 12.
-The offsets are estimated but treated as fixed, so their uncertainty is
-missing from the intervals. Counting "Bias detected" only, `r rng(u("median_means", "simultaneous")$per_table_det, 0)`
+The intervals are not too narrow on average. Without bias, the posterior SD was
+`r rngn(nul$ratio[nul$method == "median_means"])` times the SD of the
+estimates over replications (true anchor
+`r rngn(nul$ratio[nul$method == "true"])`), which is why fewer than 5% of the
+single cells are flagged. But the polished estimates have heavy tails. Most
+are close to zero and a few are large, with a kurtosis of estimate / SD of
+`r rngn(tails$kurt[tails$method == "median_means"], 1)` (true anchor
+`r rngn(tails$kurt[tails$method == "true"], 1)`), and the largest cell in a
+table decides whether the table has a false flag. Median polish of pure
+normal noise with known SD gives the same result, a cell outside the
+simultaneous limits in `r rng(noise[, "table"], 0)` of the tables. Counting "Bias detected" only, `r rng(u("median_means", "simultaneous")$per_table_det, 0)`
 of the tables had a false flag (true anchor `r rng(u("true", "simultaneous")$per_table_det, 0)`).
 
 ```{r fig-type1}
@@ -230,10 +268,29 @@ overestimate of the bias, was `r rngn(b("median_means", "none")$error)`
 logits with median polish on the posterior means,
 `r rngn(b("median_draw", "none")$error)` per draw and
 `r rngn(b("true", "none")$error)` with the true anchor (@fig-error). The
-true anchor overestimates the bias by about 0.1 to 0.2 logits. The cause
-is not known. The statistic is one Newton step of the conditional maximum
-likelihood estimate, and a single step from the main-effects fit may
-overshoot. Coverage of the biased cells with simultaneous intervals was
+true anchor overestimates the bias by about 0.1 to 0.2 logits.
+
+The cause is that the statistic treats each cell separately and conditions on
+each person's total score, which contains the bias. A bias in one cell
+therefore appears with the opposite sign, divided over the person's other
+ratings, and the biased cell is measured against them. An exact calculation
+for very large samples (`dev/interaction_item_exact.R`, no simulation) gives a
+true-anchor estimate of `r num(ex(6, 4, 1, "true"))` for a bias of 1 logit
+with 6 raters and `r num(ex(12, 4, 1, "true"))` with 12. For a bias of 0.1
+logits the ratio of estimate to bias is the same,
+`r num(ex(6, 4, 0.1, "true"))`, so the single Newton step is not the cause.
+The ratio follows the number of ratings per person, $K$, and is close to
+$K / (K - 1)$: `r num(ex(6, 3, 1, "true"))` for 6 ratings (3 items),
+`r num(ex(6, 4, 1, "true"))` for 8 and `r num(ex(6, 6, 1, "true"))` for 12.
+
+Median polish on the posterior means has the same limit
+(`r num(ex(6, 4, 1, "median_means"))` with 6 raters). Its small error in the
+simulation is the sum of this overestimate and an underestimate from the noise in
+the medians, which decreases with more persons per rater. With 2 items, median
+polish cannot tell which of a rater's two cells is biased, and the estimate in
+large samples is `r num(ex(6, 2, 1, "median_means"))`.
+
+Coverage of the biased cells with simultaneous intervals was
 `r rng(b("median_means", "simultaneous")$coverage, 0)` with median polish
 on the posterior means. With per-cell intervals it was
 `r rng(b("median_means", "none")$coverage, 0)`.
@@ -257,7 +314,69 @@ ggplot(filter(bia, adjust == "none"),
         axis.text.x = element_text(angle = 20, hjust = 1))
 ```
 
-No method flagged a biased cell with the wrong sign (`r wrong` flags).
+`r if (wrong == 0) "No method flagged a biased cell" else paste(wrong, "biased cells were flagged")`
+with the wrong sign.
+
+### Halo
+
+```{r halo}
+#| include: false
+hal <- readRDS("results/interaction_item_halo.rds")
+hc <- hal$cells %>%
+  mutate(method = factor(lab_m[anchor], lab_m),
+         model = factor(arm, c("halo_term", "no_term"),
+                        c("With halo term", "Without halo term")),
+         flagged = flag %in% c("Bias detected", "Bias likely"),
+         detected = flag == "Bias detected",
+         covered = lower <= truth & truth <= upper)
+hu <- hc %>% filter(truth == 0) %>%
+  group_by(model, scenario, raters, n, method, adjust) %>%
+  summarise(per_cell = mean(flagged),
+            per_table = mean(tapply(flagged, rep, any)),
+            per_table_det = mean(tapply(detected, rep, any)), .groups = "drop")
+hb <- hc %>% filter(truth != 0) %>%
+  group_by(model, scenario, raters, n, method, adjust) %>%
+  summarise(power = mean(flagged), power_det = mean(detected),
+            error = mean(estimate - truth), coverage = mean(covered),
+            .groups = "drop")
+h <- function(d, m, meth = "median_means", adj = "simultaneous") {
+  filter(d, model == m, method == lab_m[meth], adjust == adj)
+}
+HT <- "With halo term"
+NT <- "Without halo term"
+hd <- hal$diag
+hbad <- paste(hd$cell_id, hd$rep)[hd$rhat_max > 1.05]
+hu_ok <- hc %>% filter(!paste(cell_id, rep) %in% hbad, truth == 0,
+                       adjust == "simultaneous", method == lab_m["median_means"]) %>%
+  group_by(cell_id) %>%
+  summarise(per_table = mean(tapply(flagged, rep, any)))
+```
+
+A second simulation (`dev/interaction_item_halo_sim.R`) had a halo in the
+ratings, one random effect per rater and person with SD
+`r num(hal$settings$halo_sd, 1)`. The design was otherwise the same, with no bias
+or a bias of 1 logit in one cell, and `r hal$settings$reps` replications in each of
+the 8 design cells. Each dataset was fitted with and without the halo term
+`(1 | rater:id)`, and the statistic used 500 draws.
+
+The halo term made little difference (@tbl-halo). With median polish on the
+posterior means and simultaneous intervals,
+`r rng(h(hu, HT)$per_table, 0)` of the tables had a false flag with the halo term
+and `r rng(h(hu, NT)$per_table, 0)` without it. The biased cell was flagged in
+`r rng(h(hb, HT)$power, 0)` and `r rng(h(hb, NT)$power, 0)` of the datasets, and
+its mean error was `r rngn(h(hb, HT)$error)` and `r rngn(h(hb, NT)$error)` logits. A
+halo raises or lowers all of a rater's ratings of a person, and the bias of a cell
+is a difference between items within these ratings, so most of the halo cancels
+out. This differs from differential severity toward groups
+(`dev/interaction-group.qmd`), where a halo that is left out of the model gives too
+many false flags.
+
+Of the `r nrow(hd)` fits, `r sum(hd$divergent > 0)` had divergent transitions,
+nearly all with 6 raters. The largest Rhat was above 1.05 in `r length(hbad)` fits,
+with a maximum of `r num(max(hd$rhat_max))` and a smallest bulk ESS of
+`r round(min(hd$ess_bulk_min))`. These fits did not converge. Without them the
+percentage of tables with a false flag was `r rng(hu_ok$per_table, 0)` over
+the 16 conditions, against `r rng(filter(hu, method == lab_m["median_means"], adjust == "simultaneous")$per_table, 0)` with them.
 
 ### Model fits
 
@@ -277,27 +396,38 @@ user without further checks would get. The median fit took
 
 - Median polish on the posterior means, with simultaneous intervals, is
   the default in `interaction_statistic()` from 0.4.0.9003. It flags a
-  bias of 1 logit about as often as the true anchor and recovers its size
-  better.
+  bias of 1 logit about as often as the true anchor. In samples of this size
+  its estimates of the bias are close to the true value. In large samples they
+  are about 14% too large with 8 ratings per person.
 - Median polish per draw should not be used with simultaneous intervals.
   It never flagged an unbiased cell, but it missed a bias of 1 logit in
   up to `r pct(1 - min(b("median_draw", "simultaneous")$power), 0)`% of
   the biased cells.
 - With 6 raters, `r rng(filter(u("median_means", "simultaneous"), raters == 6)$per_table, 0)`
   of the tables had at least one unbiased cell flagged, against 5%
-  nominal. The "Bias detected" flag stayed at
-  `r rng(filter(u("median_means", "simultaneous"), raters == 6)$per_table_det, 0)`.
+  nominal. The "Bias detected" flag gave a
+  false flag in
+  `r rng(filter(u("median_means", "simultaneous"), raters == 6)$per_table_det, 0)`
+  of the tables with 6 raters and
+  `r rng(filter(u("median_means", "simultaneous"), raters == 12)$per_table_det, 0)`
+  with 12.
+- A halo, in the model or left out of it, changes these results little.
 - Per-cell intervals flag about 5% of the unbiased cells, which in a table
   of 24 to 48 cells means a false flag in most tables.
 
 Limits: one bias size (1 logit), two-rater linking with neighbouring
 raters, one design of items and rating scale categories, and short chains with
-divergences in about half of the 6-rater fits. Partial pooling of the cell
+divergences in about half of the 6-rater fits. One size of halo was examined,
+the same for all raters. Partial pooling of the cell
 effects in a refitted model [@gelman_why_2012] was piloted and shrank a
 single bias of 1 logit to about 0.1 to 0.5, so it was set aside for a
 later version (`dev/mfrm-tam-gap-analysis.md`).
 
 ## Appendix: tables
+
+```{=typst}
+#show figure: set block(breakable: true)
+```
 
 ```{r tbl-type1}
 #| label: tbl-type1
@@ -325,6 +455,25 @@ bia %>%
             Method = short_m[as.character(method)],
             Interval = short_a[adjust], Flagged, Detected, Error, Coverage) %>%
   knitr::kable(align = "lrrllrrrr")
+```
+
+```{r tbl-halo}
+#| label: tbl-halo
+#| tbl-cap: "Halo in the ratings, simultaneous intervals. Share of unbiased cells flagged (Cell), share of tables with any false flag (Table), share of biased cells flagged (Power) and coverage, in %, and the mean error of the biased cell in logits."
+#| echo: false
+hu %>% filter(adjust == "simultaneous") %>%
+  left_join(hb %>% filter(adjust == "simultaneous") %>%
+              select(model, scenario, raters, n, method, power, error, coverage),
+            by = c("model", "scenario", "raters", "n", "method")) %>%
+  arrange(scenario, raters, n, method, model) %>%
+  transmute(Scenario = lab_s[scenario], Raters = raters, n,
+            Method = short_m[as.character(method)],
+            `Halo term` = ifelse(model == HT, "Yes", "No"),
+            Cell = pct(per_cell), Table = pct(per_table, 0),
+            Power = ifelse(is.na(power), "", pct(power, 0)),
+            Error = ifelse(is.na(error), "", num(error)),
+            Coverage = ifelse(is.na(coverage), "", pct(coverage, 0))) %>%
+  knitr::kable(align = "lrrllrrrrr")
 ```
 
 ## References

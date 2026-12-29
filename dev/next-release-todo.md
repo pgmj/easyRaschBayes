@@ -123,3 +123,112 @@ estimates. Timings depend on the computer and vary between runs.
   notes that hurdle_acat() works with stanli), README pointer. Vignette
   fits stay on rstan. Prose added to .Rmd.orig and the knitted .Rmd.
 - Re-knit pending on the host (plot_stackedbars figures in both vignettes).
+
+## Release preparation 2026-12-25
+
+- R CMD check --as-cran on 0.4.0.9007 in the container (no CRAN incoming
+  checks, no pdflatex): tests and all examples passed. One package warning,
+  `bayesplot` used in a test but not declared: added to Suggests. `priorsense`
+  is left out of Suggests, since only the .Rmd.orig calls it.
+- Real `cumulative`, `sratio`, `cratio`, acat probit, acat `disc` and cloglog
+  fits tried (200 persons, 5 items): the link checks behave as intended.
+- NEWS regrouped and shortened, README and cran-comments updated.
+- MFRM vignette: section "Rater x criterion bias" with
+  `interaction_statistic()`. It has its own seed and restores the previous one,
+  so the later sections are unchanged. Knitted in the container.
+- Remaining: version number and NEWS release date, full check on the host with
+  the PDF manual, R-hub, win-devel, results in cran-comments.md.
+- Vignette figures compressed with tinyimg (lossy = 1), also done at the end of
+  vignettes/precompile.R. Tarball 7.0 -> 3.6 MB.
+- dif_statistic() example cut to one partial credit model with uniform DIF
+  (CPU time 465 -> 170 s). Optional later: one model instead of two in the
+  infit, restscore, q3, item/person parameter and targeting examples.
+
+Container check with the old and new band on the same fits (cells and seeds of
+`dev/dif_covariate_sim.R`):
+
+| Model, data | Datasets | Points outside, old | new | Items with any point outside, old | new |
+|---|---|---|---|---|---|
+| Linear DIF model, no DIF | 24 | 0.2% | 4.7% | 2.6% | 26% |
+| Linear DIF model, curved DIF: the DIF item | 24 | 21% | 64% | 79% | 100% |
+| Linear DIF model, curved DIF: the other items | 24 | 0.9% | 8.3% | 7.7% | 30% |
+| Model without DIF, no DIF | 20 | 2.6% | 7.1% | 16% | 34% |
+
+The band now has its nominal pointwise coverage for the linear DIF model and is
+about 40% narrower. The price is that a curve leaves the band somewhere more
+often without DIF, as expected for a pointwise band: at least one of the 8
+items did so in 88% of the 24 datasets without DIF (linear DIF model).
+Therefore the band was made simultaneous (user, 2026-12-26): `.curve_band()`
+gives mean -/+ c SD at each covariate value, with c the 95% quantile over
+the simulated curves of the largest standardised distance from their mean. 95%
+of an item's simulated curves then lie entirely within its band. There is no
+adjustment over items.
+In the last row the data have impact, which the model without
+the covariate does not include. That may explain a value above 5%, not checked.
+
+Host run done 2026-12-26 (`dev/dif_covariate_band_sim.R`, the same 1200
+datasets, 0 failed, 237 min on 3 cores). Items without DIF with a curve
+outside, over the four cells where the linear DIF model is right: 5.6% (SE 0.3)
+with the final band, 25.1% corrected and pointwise, 3.2% with the first band.
+At least one of 8 items: 31-36% of datasets. Curved DIF found in 81.5% (first
+band 79.0%). With curved impact or curved DIF in another item, 7% of the items.
+The rates are in `?plot_residual_covariate`, the PCM vignette source and
+`dev/dif-covariate-study.qmd`.
+
+Remaining:
+
+- Host: install the package, knit the PCM vignette (new figure) and render
+  `dev/dif-covariate-study.qmd`.
+
+Done 2026-12-26: `\%` replaced by `%` in the roxygen text of `dif_statistic()` and
+`plot_residual_covariate()`. With markdown on, it became `\\%` in the Rd files and
+the rest of the line was missing in the help.
+
+## Rhat in the DIF simulations (2026-12-26)
+
+Max Rhat was above 1.01 in nearly all fits (study with groups: 4 chains x 500
+draws, highest 1.05 with fixed effects; covariate study: 2 x 500, highest
+1.06). It is the largest of more than 400 Rhat values, mostly persons.
+
+- With independent draws, the largest of 430 Rhat values is already 1.008 to
+  1.014 for 2 x 500 draws and 1.005 to 1.007 for 4 x 500 (6 simulated sets).
+- Four of the covariate datasets with the highest Rhat (1.057-1.060) refitted
+  with the same settings: max Rhat 1.018-1.030, in a person parameter each
+  time. Rhat of the anchored DIF at most 1.013 with bulk ESS above 1000. The
+  impact had Rhat at most 1.006 and ESS 216-329.
+- One of them (null, rep 11) with 4 x 2000 draws: max Rhat 1.003, anchored
+  DIF ESS above 12000, impact ESS 2440.
+- DIF estimates differed by at most 0.02 logits from the saved ones (common
+  anchor), but in two of the four datasets another item became the Gini
+  anchor. With nearly equal criteria, simulation noise decides the anchor.
+- The highest values with random slopes (1.18) were not reproduced: the
+  worst dataset with n = 400 and 6 items gave 1.013 and 1 divergence.
+
+## WLE with several raters per person (2026-12-26)
+
+- `person_parameters()` compared a sum over all raters with a WLE table that has
+  each item once: 114 of 150 WLEs were `NA` in the vignette's rating scale
+  models and the others were wrong. With several responses per person and item,
+  `wle` and `wle_se` are now `NA`, `score_table` is `NULL`, and
+  `plot_targeting(person_estimate = "wle")` stops. Tests in `test-link-check.R`.
+- MFRM vignette: subsection "When the raters affect the person scores", citing
+  Koçak (2026). Text only, added to the .Rmd.orig and the knitted .Rmd.
+- Open: with one rater per person there are no repeated responses, so WLEs are
+  still returned, and they ignore the rater's severity. A `facet_var` argument
+  with WLEs per item x rater cell would solve both cases, except for models
+  with a halo term.
+
+## MFRM references and shared persons (2026-12-26)
+
+- MFRM vignette cites Robitzsch & Steinfeld (2018), Wind & Jones (2019),
+  Casabianca et al. (2023) and Wind & Ge (2021), all read in full text
+  (`articles/MFRM/`). Text only, in the .Rmd.orig and the knitted .Rmd.
+  Also cited in help pages: Robitzsch & Steinfeld in `person_parameters()`,
+  Wind & Jones in `infit_statistic()`, Wind & Ge in `interaction_statistic()`.
+- Robitzsch & Steinfeld (2018, p. 115): with random person x rater effects
+  there is no unique WLE, only the EAP. A later `facet_var` WLE should
+  therefore not cover halo models.
+- `interaction_statistic(interaction = "group")`: new columns
+  `n_reference_shared` and `n_focal_shared`, and a message when fewer than
+  half of the persons are rated by several raters. Before, it stopped only when
+  no person was. Tests in `test-interaction.R`.

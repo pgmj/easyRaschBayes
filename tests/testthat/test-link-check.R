@@ -107,6 +107,34 @@ mock_ordinal_draws <- function(env = parent.frame()) {
   d
 }
 
+test_that("no WLE when persons have several responses to the same item", {
+  # Two raters per person and item
+  mock_link_draws()
+  f <- y ~ 0 + item + (1 | id)
+  one <- person_parameters(link_shell(f, brms::bernoulli()))
+  d2 <- rbind(link_data(), link_data())
+  m <- link_shell(f, brms::bernoulli(), d2)
+  expect_message(two <- person_parameters(m, draws = FALSE),
+                 "more than one response")
+  pe <- two$person_estimates
+  expect_true(all(is.na(pe$wle)) && all(is.na(pe$wle_se)))
+  expect_null(two$score_table)
+  expect_named(two, names(one))
+  expect_equal(pe$eap, one$person_estimates$eap)
+  expect_equal(pe$sum_score, 2 * one$person_estimates$sum_score)
+  expect_error(plot_targeting(m, person_estimate = "wle"),
+               "more than one response")
+
+  # The same for a partial credit model
+  d <- mock_ordinal_draws()
+  g <- y | thres(gr = item) ~ 1 + (1 | id)
+  expect_message(pcm <- person_parameters(link_shell(g, brms::acat(),
+                                                     rbind(d, d))),
+                 "more than one response")
+  expect_true(all(is.na(pcm$person_estimates$wle)))
+  expect_null(pcm$score_table)
+})
+
 test_that("cumulative, sratio and cratio models get no WLE or information", {
   d <- mock_ordinal_draws()
   f <- y | thres(gr = item) ~ 1 + (1 | id)

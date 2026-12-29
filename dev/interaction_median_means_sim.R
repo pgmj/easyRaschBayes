@@ -55,6 +55,7 @@ smoke <- Sys.getenv("SMOKE") == "1"
 
 suppressMessages({
   devtools::load_all(".", quiet = TRUE)
+  source("dev/interaction_conditional_helpers.R")
   library(brms)
 })
 
@@ -226,6 +227,7 @@ parallel::clusterCall(cl, function(dir) {
   setwd(dir)
   suppressMessages({
     devtools::load_all(".", quiet = TRUE)
+    source("dev/interaction_conditional_helpers.R")
     library(brms)
   })
   NULL

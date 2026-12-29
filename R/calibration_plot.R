@@ -324,11 +324,13 @@
   one_event <- nlevels(droplevels(d$event)) == 1L
   brk <- c(0, 0.5, 1)
   g <- ggplot2::ggplot(d, ggplot2::aes(x = .data$p)) +
-    ggplot2::geom_abline(slope = 1, intercept = 0, colour = "grey40",
-                         linetype = "dotted") +
+    # The band covers the diagonal, so the diagonal is drawn above it, and
+    # only from 0 to 1, so it stays out of the histogram strip below 0.
     ggplot2::geom_ribbon(ggplot2::aes(ymin = .data$lower,
                                       ymax = .data$upper),
                          fill = "grey85") +
+    ggplot2::annotate("segment", x = 0, y = 0, xend = 1, yend = 1,
+                      colour = "grey40", linetype = "dotted") +
     ggplot2::geom_step(ggplot2::aes(y = .data$cep), colour = "#1c5cab",
                        linewidth = 0.6) +
     ggplot2::geom_rect(data = .calib_bars(d, panel),
@@ -485,7 +487,8 @@
 #' looked best in-sample (slope about 1, fewest outside) and the items
 #' that fitted looked worst. With LOO it had the largest share outside in
 #' 98-100% of the datasets. Use \code{loo = FALSE} only to compare with
-#' the in-sample view.
+#' the in-sample view. The simulation study is reported at
+#' \url{https://pgmj.github.io/rasch_book/chapters/bayes-pav-calibration.html}.
 #'
 #' With \code{loo = TRUE}, responses with a high Pareto \eqn{k} have
 #' unreliable LOO predictions. A message gives their number, and the

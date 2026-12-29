@@ -21,13 +21,20 @@ writing any code.
   under the null (dichotomous argmax chi-square p < 1e-6; PCM p = .03 to .07).
   Results in `dev/results/null_infit_adj*.rds` and `null_infit_adj_ecdf.png`.
 - The cause is double use of the data: the item parameters are fitted to the
-  same responses.
+  same responses. Confirmed 2026-12-25 with `dev/true_parameters.R`: the ratio
+  is 1.00 on average with the true item parameters and .83 with CML estimates,
+  the same as for the posterior mean (`dev/infit-calibration.qmd`).
 
 ## Candidate fixes (none chosen)
 
-1. Hjort, Dahl and Steinbakk (2006, JASA 101, 1157-1174) calibration: simulate
-   datasets from the fitted model, refit, recompute ppp, read the observed ppp
-   against that distribution. Recording the per-item minimum in each refit gives
+1. Calibrating the ppp by simulation: simulate datasets, refit, recompute the
+   ppp, read the observed ppp against that distribution. Hjort, Dahl and
+   Steinbakk (2006, JASA 101, 1157-1174) simulate from the prior and the model,
+   not from the fitted model (corrected 2026-12-25). This needs a proper prior
+   that gives realistic data, and the default brms prior for fixed items is
+   flat. They found the version that simulates from the posterior
+   unsatisfactory in their normal example (section 4.3), since it uses the data
+   twice again. Whether that matters for infit is untested. Recording the per-item minimum in each refit gives
    a max-T reference in the same loop. Cost about 66 s per brms fit here, so
    B = 200 is about 20-25 min on 10 cores per analysis. A null check is a double
    loop (200 x 200 = 40,000 fits, about 3 days).

@@ -158,13 +158,28 @@ ggplot(rates, aes(rate, Cell, colour = Method, shape = Method)) +
 #| label: nums
 r <- function(m, v) range(tab[[v]][tab$method == m])
 f1 <- function(x) sprintf("%.1f", x)
+# SD across datasets with CML estimates over the SD with true parameters
+tp <- readRDS(file.path(if (dir.exists("results")) "results" else
+  "dev/results", "true_parameters.rds"))$values
+sd_ratio <- function(d) {
+  d |>
+    group_by(cond, item) |>
+    summarise(ratio = sd(cml) / sd(true), .groups = "drop") |>
+    pull(ratio)
+}
+tp_ratio <- sd_ratio(filter(tp, study == "restscore"))
+tp_ratio_infit <- sd_ratio(filter(tp, study == "infit"))
 ```
 
 - **Conditional `ppp`** (0.4.0): per item, `r f1(r("ppp", "rej05")[1])`-`r f1(r("ppp", "rej05")[2])`%
   of items were rejected at 5% (two-sided), with the SD of the p-values
   `r sprintf("%.3f", r("ppp", "sd")[1])`-`r sprintf("%.3f", r("ppp", "sd")[2])`
   against 0.289 for a uniform. It is close to calibrated, slightly
-  conservative, most so for the PCM (@fig-ecdf).
+  conservative, most so for the PCM (@fig-ecdf). Estimating the item
+  parameters from the tested responses reduces the SD of observed minus
+  expected gamma across datasets by only `r f1(100 * (1 - mean(tp_ratio)))`%
+  on average, against `r f1(100 * (1 - mean(tp_ratio_infit)))`% for infit
+  (`dev/true_parameters.R`, `dev/infit-calibration.qmd`).
 - **Theta-based `ppp`** (0.3.0): `r f1(r("ppp_old", "rej05")[1])`-`r f1(r("ppp_old", "rej05")[2])`%
   per item, two to three times less often than the nominal 5%.
 - **Max-T `p_adj`**: the familywise rejection rate was

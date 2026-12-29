@@ -811,3 +811,111 @@ interaction_group_refit.rds: conditional artifact (fig per-rater means),
 prototype, refit type I (sqrt axis) and power figures, fit diagnostics,
 four appendix tables. interaction_joint_proto.rds is now tracked (removed
 from .gitignore) because the qmd reads it.
+
+### Audit of the interaction studies (2026-12-27)
+
+The state before the changes, which are listed in the next section.
+All inline numbers in the three qmds were recomputed from the saved rds, no
+missing or duplicated rows, 1600 fits per run.
+
+1. **Defect in `interaction = "group"` (refit).** With no differential
+   severity, the estimates follow rater severity: slope of estimate on
+   severity (true anchor) -0.19 (6 raters, n = 200), -0.11 (6, 400), -0.56
+   (12, 200), -0.28 (12, 400). The conditional version had none. The two most
+   lenient and two most severe raters were flagged in 15.0% (12, 200, per-rater
+   intervals), the others in 4.9%. Probable cause: `(1 | rater)` is shrunk and
+   the group indicator is 0/1, so what the shrinkage leaves out in the
+   reference group is taken up by the rater x focal contrasts. Paired check on
+   8 datasets (null, 12 raters, n = 200, 2 chains): slope -0.41 as built,
+   +0.11 with the indicator coded -0.5/0.5, +0.08 with fixed rater effects.
+   In the simulation R1 and R2 are the most lenient raters, so both are
+   shifted up; in two_mixed the signed errors cancel (12, 200: R1 +0.19, R2
+   -0.31), which hid it. Polytomous dif_statistic() has no shrunken main
+   effect and shows no such trend in dif_anchor_sim. Dichotomous models with
+   `(1 | item)` have the same structure, not checked.
+2. **The +0.1-0.2 overestimate for `"item"` is explained.** Exact large-sample
+   calculation (no MCMC): true anchor 1.145 for a bias of 1, and the same
+   factor for a bias of 0.1, so it is not Newton overshoot. It is close to
+   K / (K - 1), K = ratings per person (1.32, 1.19, 1.10 for K = 4, 6, 12):
+   the artificial bias of the other cells, since the statistic treats each
+   cell separately. Median polish has the same limit (1.144); its small error
+   in the simulation is an effect of sample size.
+3. **Table-level false flags of median polish (6-13%)** are not from too
+   narrow intervals: posterior SD / empirical SD is 1.15-1.25. The polished
+   estimates have heavy tails (kurtosis 4.7-5.0, true anchor 2.9-3.1). Pure
+   normal noise gives the same (9-10% of tables).
+4. **`"item_group"`** (approximate large-sample calculation, 6 raters, 4
+   items): DIF of 1 in one item for all raters gives 0.81 and -0.27 in the
+   three others (mean centring). DIF in one cell only gives 0.62, and -0.21 in
+   that rater's other items.
+5. No simulation of the interactions has a halo, in the data or the model.
+6. Prose to correct. interaction-anchor.qmd: median polish on the means is
+   closest to the true anchor in false flags but not in error (0.01, true 0.14,
+   Gini 0.15); the ranking differs from the table level (with 6 raters the mean
+   flags more than Gini); DIF ranges are now Gini 0.7-2.7%, median 3.8-14.8%.
+   interaction-multiplicity.qmd: kurtosis 5.3 is from simulated normal noise,
+   not a check fit; all 16 design cells are above 5%, not most; the
+   conclusions give Bias detected for 6 raters only (0-2%), 12 raters reach 6%;
+   the reasons for the false flags and the overestimate (points 2, 3).
+   interaction-group.qmd: the TAM/ConQuest sentence has no source; Rhat > 1.01
+   in about 93% of fits and the concentration of divergences in 6 raters are
+   not reported; point 1.
+
+### Changes after the audit (2026-12-27, user approved)
+
+- `"group"`: `.fixed_main_effect()` (R/brms_dif.R) replaces `(1 | facet)` with fixed facet
+  effects (`contr_sum_zero`) in the refit. Also `(1 | gr(facet))` and
+  `(1 | facet/x)`. Random slopes over the facet are kept, with a message.
+  Priors of the removed term are dropped. End-to-end check on one dataset ok.
+- `"item_group"` removed (code, `common` and `common_draws`, help, vignette,
+  README, NEWS, tests). The block and group helpers are in
+  dev/interaction_conditional_helpers.R, sourced by the older dev scripts. The
+  simplified `.interaction_draw()` gives results identical to the old one.
+- Help page: the overestimate K / (K - 1), the two-item limit, the reason for
+  fixed effects. The simulation rates for `"group"` were removed (random
+  rater effect). To be added from the new run.
+- The three qmds corrected and rendered. Large-sample calculation in
+  dev/interaction_item_exact.R.
+- Host scripts, smoke-tested, main block verified to give the datasets of the
+  earlier run: dev/interaction_severity_sim.R (44 conditions: fixed against
+  centred, 30% focal, halo) and dev/interaction_item_halo_sim.R (16
+  conditions). 100 replications each.
+- After the runs: update interaction-group.qmd and interaction-multiplicity.qmd,
+  the help page and vignette rates, then the book chapter.
+
+### Results of interaction_severity_sim.R (host run 2026-12-27)
+
+4400 fits, 0 errors, no divergences with fixed rater effects, largest Rhat 1.04.
+Written up in dev/interaction-group.qmd, rates in the help page and vignette.
+
+- The trend over rater severity is gone: slopes -0.03, -0.06, -0.02, 0.04
+  (random effect: -0.19, -0.56, -0.11, -0.28; order 6/200, 12/200, 6/400,
+  12/400). Pooled over three independent sets of datasets with 12 raters and 200
+  persons: -0.06 (SE 0.02), at most 0.03 logits for the extreme raters.
+- The fixed rater effects had flat priors in this run. The package has set
+  normal(0, 5) since 2026-12-29. The estimates change by at most 0.002 logits in
+  eight refitted datasets, so the study was not rerun
+  (dev/code-review/code-review-2026-12-29.md).
+- A centred indicator with a random rater effect is not enough: with 30% focal
+  persons its slopes were 0.09 and 0.28, against 0.01 and -0.01 with fixed effects.
+- Gini, simultaneous: false flag in 0-6% of the tables (no halo). Power with 12
+  raters and 200 persons 15-19% (true anchor 28-42%). The earlier 31-57% was
+  raised by the trend.
+- Halo SD 0.6 without the halo term: 4-17% of the tables with a false flag
+  (Gini), with the term 0-7%.
+
+### Results of interaction_item_halo_sim.R (host run 2026-12-27)
+
+1600 fits, 0 errors. 11 fits (all 6 raters) with Rhat above 1.05, maximum 1.45. Removing
+them does not change the ranges. Written up in dev/interaction-multiplicity.qmd.
+
+- Median polish on the posterior means, simultaneous: false flag in 4-11% of the
+  tables with the halo term, 4-8% without. Bias of 1 logit flagged in 55-100% and
+  52-99%, mean error -0.01 to 0.08 and -0.11 to -0.03.
+- Most of the halo cancels in the rater x item bias, which is a comparison within
+  a rater's ratings of the same person. It does not in the "group" interaction.
+
+Help page, vignette and book chapter count a rater with differential severity that is
+chosen as the Gini anchor as not found (power 15-18% with 12 raters and 200 persons).
+dev/interaction-group.qmd leaves the anchor out of the rates (15-19%).
+Book chapter drafted 2026-12-27: rasch_book/chapters/bayes-mfrm-interaction.qmd.

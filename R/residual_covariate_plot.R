@@ -34,7 +34,8 @@
 #'   leave-one-out (LOO) predictions, computed with the \pkg{loo} package. If
 #'   \code{FALSE}, they are in-sample, and each response is then used in its
 #'   own prediction.
-#' @param prob Numeric in \eqn{(0, 1)}. Width of the band. Default is 0.95.
+#' @param prob Numeric in \eqn{(0, 1)}. Share of the simulated curves of an
+#'   item that lie entirely within its band. Default is 0.95.
 #' @param B Integer. Number of replicated datasets for the band. Default is
 #'   1000.
 #' @param ndraws_use Optional positive integer, the number of posterior
@@ -60,14 +61,28 @@
 #' among the item's responses.
 #'
 #' The band shows where the curves fall for responses simulated from the
-#' model's predictions. It is pointwise and covers one item at a time, so
-#' with several items some curves leave it also without DIF. Read the shape
-#' and size of a departure, not whether the band is crossed. In a simulation
-#' with 400 persons and 8 items without DIF, the curves of the linear DIF
-#' model left the band somewhere for 3\% of the items, and for at least one
-#' item in 19\% of the datasets. For an item with DIF that rose and then fell
-#' (range 0.8 logits), the curve left the band in 77\% of the datasets. The
-#' plot was not studied for the model without DIF.
+#' model's predictions. The model has been fitted to the observed responses,
+#' so each item's residuals are already close to 0 on average, and with the
+#' linear DIF model for the same covariate they also have almost no linear
+#' trend. The simulated curves are corrected for this: what the model would
+#' have fitted to the simulated responses, the item's location and, for
+#' that DIF model, its linear change with the covariate, is removed from
+#' them.
+#'
+#' The band is simultaneous over the covariate: with \code{prob = 0.95}, 95%
+#' of an item's simulated curves lie within it at all covariate values. It
+#' covers one item at a time, so with several items the chance that some
+#' curve leaves its band without DIF is higher than 5%. Read the shape and
+#' size of a departure as well.
+#'
+#' In a simulation with 400 persons, 8 items with 4 categories and no DIF, the
+#' linear DIF model gave a curve outside the band for about 5% of the items,
+#' and for at least one item in about one dataset of three. When one item had
+#' DIF that rose and then fell along the covariate, by 0.8 logits, its curve
+#' left the band in 82% of the datasets. About 7% of the items without DIF
+#' then did so, and also when there was no DIF but the latent mean was not
+#' linear in the covariate. The simulation study is reported at
+#' \url{https://pgmj.github.io/rasch_book/chapters/bayes-dif.html}.
 #'
 #' A difference in the latent variable along the covariate is not DIF. The
 #' expected scores follow each person's responses to the other items, so
@@ -151,8 +166,8 @@ plot_residual_covariate <- function(model,
     stop("'span' must be a single number above 0 and at most 1.",
          call. = FALSE)
   }
-  if (!one_num(B) || B < 1) {
-    stop("'B' must be a positive integer.", call. = FALSE)
+  if (!one_num(B) || B < 2) {
+    stop("'B' must be an integer of at least 2.", call. = FALSE)
   }
   if (!is.logical(loo) || length(loo) != 1L || is.na(loo)) {
     stop("'loo' must be TRUE or FALSE.", call. = FALSE)
@@ -226,7 +241,8 @@ plot_residual_covariate <- function(model,
 
   d <- .residual_curves(P, y, item, x, item_levels,
                         grid = .covariate_grid(x[!duplicated(id)]),
-                        span = span, prob = prob, B = as.integer(B))
+                        span = span, prob = prob, B = as.integer(B),
+                        trend = .has_linear_dif(model_data, x))
   names(d)[1:2] <- c(item_name, cov_name)
   if (output == "data") return(d)
   .residual_covariate_plot(d, item_name, cov_name, ncol, span, prob, B, loo)
@@ -316,18 +332,66 @@ plot_residual_covariate <- function(model,
   }, numeric(length(x))))
 }
 
-# Smoothed observed minus expected score per item, with a pointwise band
-# from responses drawn from P. y is scored from 0. NA at grid points outside
-# the item's own covariate range, where the smoother would extrapolate.
+# Is the model the linear DIF model of dif_statistic(covariate_var = ) for
+# this covariate? Its scaled covariate `difvalue` is then a line in x.
 #' @keywords internal
 #' @noRd
-.residual_curves <- function(P, y, item, x, item_levels, grid, span, prob, B) {
+.has_linear_dif <- function(model_data, x) {
+  v <- model_data[["difvalue"]]
+  ok <- !is.na(x)
+  if (!is.numeric(v) || !"difc1" %in% names(model_data) ||
+      length(unique(x[ok])) < 3L) {
+    return(FALSE)
+  }
+  isTRUE(abs(stats::cor(v[ok], x[ok])) > 1 - 1e-8)
+}
+
+# The smoother for simulated residuals, corrected for what the model would
+# have fitted if it had been estimated from the simulated responses: the
+# item's location and, with `trend`, its linear change with x. A shift of the
+# item location changes the expected score by the score variance v times the
+# shift, so the estimated part of the residuals is
+# v Z (Z' diag(v) Z)^-1 Z' r (one Newton step), with Z = 1 or (1, x). An item
+# without score variance has nothing to estimate, and one with variance at a
+# single x has no slope.
+#' @keywords internal
+#' @noRd
+.refit_smoother <- function(s, v, x, trend) {
+  Z <- cbind(rep(1, length(x)), if (trend) (x - mean(x)) / stats::sd(x))
+  if (sum(v) < 1e-8) return(s)
+  A <- crossprod(Z, v * Z)
+  if (trend && rcond(A) < 1e-10) return(.refit_smoother(s, v, x, FALSE))
+  s - (s %*% (v * Z)) %*% solve(A, t(Z))
+}
+
+# Simultaneous band for simulated curves (grid x B): mean -/+ c SD at each grid
+# point, with c the prob quantile of each curve's largest standardised
+# distance from the mean. Returns lower and upper limits as rows.
+#' @keywords internal
+#' @noRd
+.curve_band <- function(curves, prob) {
+  m <- rowMeans(curves)
+  s <- apply(curves, 1L, stats::sd)
+  # Curves without variation at a grid point have no distance there
+  z <- abs(curves - m) / ifelse(s > 1e-12, s, Inf)
+  crit <- stats::quantile(apply(z, 2L, max), prob, names = FALSE)
+  rbind(m - crit * s, m + crit * s)
+}
+
+# Smoothed observed minus expected score per item, with a simultaneous band
+# from responses drawn from P. y is scored from 0. NA at grid points outside
+# the item's own covariate range, where the smoother would extrapolate.
+# trend: does the model have a linear effect of x for each item?
+#' @keywords internal
+#' @noRd
+.residual_curves <- function(P, y, item, x, item_levels, grid, span, prob, B,
+                             trend = FALSE) {
   K <- ncol(P)
   expected <- drop(P %*% (seq_len(K) - 1L))
+  score_var <- drop(P %*% (seq_len(K) - 1L)^2) - expected^2
   cum <- P
   for (k in seq_len(K)[-1L]) cum[, k] <- cum[, k - 1L] + P[, k]
   cum <- cum[, -K, drop = FALSE]
-  a <- (1 - prob) / 2
   out <- lapply(item_levels, function(i) {
     r <- which(item == i & !is.na(x))
     if (length(unique(x[r])) < 2L) {
@@ -349,13 +413,14 @@ plot_residual_covariate <- function(model,
     u <- matrix(stats::runif(n * B), n)
     yrep <- matrix(0, n, B)
     for (k in seq_len(K - 1L)) yrep <- yrep + (u > cum[r, k])
-    q <- apply(s %*% (yrep - expected[r]), 1L, stats::quantile,
-               probs = c(a, 1 - a), names = FALSE)
+    s_rep <- .refit_smoother(s, score_var[r], x[r], trend)
+    q <- .curve_band(s_rep %*% (yrep - expected[r]), prob)
     e <- drop(s %*% (y[r] - expected[r]))
     d$residual[inside] <- e
     d$lower[inside] <- q[1L, ]
     d$upper[inside] <- q[2L, ]
-    d$outside[inside] <- e < q[1L, ] | e > q[2L, ]
+    # Tolerance for items without score variance, where the band has no width
+    d$outside[inside] <- e < q[1L, ] - 1e-8 | e > q[2L, ] + 1e-8
     d
   })
   dplyr::bind_rows(out)
@@ -368,9 +433,9 @@ plot_residual_covariate <- function(model,
   caption <- paste0(
     "Blue: observed minus expected item score, smoothed over ", cov_name,
     " (nearest ", round(100 * span), "% of the responses). Grey: ",
-    prob * 100, "% pointwise band of the curves of ", B, " datasets ",
-    "simulated from the ", if (loo) "LOO" else "in-sample", " predictions. ",
-    "With several items, some curves leave the band also without DIF."
+    prob * 100, "% simultaneous band, one item at a time, from ", B,
+    " datasets simulated from the ", if (loo) "LOO" else "in-sample",
+    " predictions."
   )
   d <- d[!is.na(d$residual), ]
   ggplot2::ggplot(d, ggplot2::aes(x = .data[[cov_name]])) +

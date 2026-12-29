@@ -14,7 +14,9 @@ library(ggplot2)
 cond <- readRDS("results/interaction_group.rds")
 refit <- readRDS("results/interaction_group_refit.rds")
 proto <- readRDS("results/interaction_joint_proto.rds")
-reps <- refit$settings$reps
+sev <- readRDS("results/interaction_severity.rds")
+sev$cells$method <- sev$cells$anchor
+reps <- sev$settings$reps
 
 lab_s <- c(null = "No bias", one = "R1 +1", two_same = "R1 +1, R2 +1",
            two_mixed = "R1 +1, R2 -1")
@@ -35,7 +37,9 @@ prep <- function(d, rename = NULL) {
 }
 cc <- prep(cond$cells, c(mean = "mean", median_means = "median",
                          gini_draw = "gini", true = "true"))
-rc <- prep(refit$cells)
+rr <- prep(refit$cells)              # random rater effect
+sa <- prep(sev$cells)                # the new simulation, all blocks
+rc <- filter(sa, block == "main", arm == "fixed")
 unb <- function(d) d %>% filter(truth == 0) %>%
   group_by(scenario, raters, raters_f, n, n_f, anchor, adjust) %>%
   summarise(per_row = mean(flagged),
@@ -49,6 +53,8 @@ bia <- function(d) d %>% filter(truth != 0) %>%
             coverage = mean(covered), .groups = "drop")
 cu <- unb(cc); cb <- bia(cc)
 ru <- unb(rc); rb <- bia(rc)
+ou <- unb(rr); ob <- bia(rr)
+sub_s <- function(b, a) filter(sa, block == b, arm == a)
 pick <- function(d, a, adj, null = NULL) {
   d <- filter(d, anchor == lab_a[a], adjust == adj)
   if (isTRUE(null)) d <- filter(d, scenario == "No bias")
@@ -87,12 +93,18 @@ model. This report covers three steps:
    other raters of the same persons with the opposite sign.
 2. A small prototype comparing the conditional statistic, a joint version
    of it, and a refit with fixed rater x group effects.
-3. A simulation of the refit, now the method of `interaction_statistic()`,
-   with the same four anchors.
+3. Two simulations of the refit with the same four anchors. In the first, the
+   raters kept the random effect of the main model. Its results contain a
+   trend over rater severity, described below, and
+   `interaction_statistic()` now uses fixed rater effects in the refit. The
+   second simulation (`dev/interaction_severity_sim.R`) evaluates this
+   version, also with unequal groups and with a halo in the ratings.
 
 ## Design
 
-The same datasets were used in both simulations (same seeds).
+The same datasets were used for the conditional statistic and for both
+versions of the refit (same seeds). The conditions with unequal groups and
+with a halo have their own datasets.
 
 - **Raters and persons**: 6 or 12 raters, 200 or 400 persons. Each person
   is rated by two neighbouring raters (r and r + 1, wrapping around).
@@ -117,7 +129,19 @@ The same datasets were used in both simulations (same seeds).
   simultaneous intervals over the raters [the single-step max-T interval
   of @hothorn_simultaneous_2008].
 
-There are 16 design cells with `r reps` replications each. The Monte
+The second simulation of the refit has three blocks:
+
+- **Main**: the 16 design cells above, with fixed rater effects (sum-to-zero
+  contrasts). The cells without differential severity were also fitted with a
+  random rater effect and the group indicator coded -0.5 and 0.5 (centred).
+- **Unequal groups**: 30% of the persons in the focal group, 200 persons, no
+  differential severity or R1 +1 with R2 -1, fixed and centred versions.
+- **Halo**: one random effect per rater and person, SD
+  `r num(sev$settings$halo_sd, 1)` logits, added to the ratings. 200 and 400
+  persons, no differential severity or R1 +1 with R2 -1. Fitted with and
+  without the halo term `(1 | rater:id)`, both with fixed rater effects.
+
+There are 16 design cells in the main block with `r reps` replications each. The Monte
 Carlo SE of a rate of 5% is `r num(100 * sqrt(0.05 * 0.95 / reps), 1)`
 percentage points.
 
@@ -205,8 +229,7 @@ raters in 8 datasets, 12 raters in 2), with 500 draws:
   persons. In a connected design this identifies the differences between
   raters, up to the common shift that the anchor fixes.
 - **Refit**: the main model plus a group effect and one effect per rater
-  for the focal group, as `dif_statistic()` does for items. This is how
-  TAM and ConQuest estimate interactions, as terms in the model.
+  for the focal group, as `dif_statistic()` does for items.
 
 With the true anchor, raters without differential severity were flagged
 in `r g("diag", "fl0")` of `r g("diag", "n0")` cases by the conditional
@@ -224,16 +247,121 @@ the Appendix has the estimates per rater.
 
 ## The refit
 
-`interaction_statistic(interaction = "group")` now refits the model. It
-calls `dif_statistic()` with the rater in the role of the item:
+The refit calls `dif_statistic()` with the rater in the role of the item:
 sum-to-zero rater x focal contrasts with normal(0, 1) priors and a group
 effect for the impact. The four anchors are applied to the draws of the
-refitted model. In the simulation the refit was compiled once per worker
-and number of raters and updated with new data, which gives the same
-model.
+refitted model.
+
+### Trend over rater severity
+
+```{r trend}
+#| include: false
+sl <- function(d) d %>%
+  filter(scenario == "No bias", anchor == "True anchor", adjust == "none") %>%
+  mutate(sev = -0.5 + (as.integer(sub("R", "", rater)) - 1) / (raters - 1),
+         end = as.integer(sub("R", "", rater)) %in% c(1, 2) |
+           as.integer(sub("R", "", rater)) >= raters - 1)
+st_r <- sl(rr)
+st_f <- sl(rc)
+st_c <- sl(cc)
+slope <- function(d) d %>% group_by(raters, n) %>%
+  summarise(b = coef(lm(estimate ~ sev))[[2]], .groups = "drop")
+sr <- slope(st_r)
+sc <- slope(st_c)
+sf <- slope(st_f)
+# slope per replication, for the Monte Carlo SE
+srep <- function(d) d %>%
+  mutate(sev = -0.5 + (as.integer(sub("R", "", rater)) - 1) / (raters - 1)) %>%
+  filter(scenario == "No bias", anchor == "True anchor", adjust == "none") %>%
+  group_by(block, arm, raters, n, rep) %>%
+  summarise(b = coef(lm(estimate ~ sev))[[2]], .groups = "drop")
+sl_all <- srep(sa)
+sl_sum <- sl_all %>% group_by(block, arm, raters, n) %>%
+  summarise(m = mean(b), se = sd(b) / sqrt(n()), .groups = "drop")
+small <- sl_all %>%
+  filter(raters == 12, n == 200, (block != "halo" & arm == "fixed") |
+           arm == "halo_term")
+f12 <- filter(st_f, raters == 12, n == 200)
+uq <- function(a, r, col = "m") sl_sum[[col]][sl_sum$block == "unequal" &
+  sl_sum$arm == a & sl_sum$raters == r]
+g12 <- filter(st_r, raters == 12, n == 200)
+r12 <- rr %>% filter(scenario == "R1 +1, R2 -1", anchor == "True anchor",
+                     adjust == "none", raters == 12, n == 200) %>%
+  group_by(rater) %>% summarise(e = mean(estimate - truth))
+```
+
+Without differential severity, every estimate should be zero on average.
+@fig-trend shows that the estimates of the refit with a random rater effect
+follow the raters' severity.
+Lenient raters appear to favour the focal group and severe raters the
+reference group. The slope of the estimate on rater severity was
+`r num(sr$b[sr$raters == 6 & sr$n == 200])` (6 raters, 200 persons),
+`r num(sr$b[sr$raters == 6 & sr$n == 400])` (6, 400),
+`r num(sr$b[sr$raters == 12 & sr$n == 200])` (12, 200) and
+`r num(sr$b[sr$raters == 12 & sr$n == 400])` (12, 400). The conditional
+statistic had no such trend (slopes `r rngn(sc$b)`). With 12 raters and 200
+persons, `r pct(mean(g12$flagged[g12$end]))`% of the estimates of the two most
+lenient and two most severe raters were flagged with per-rater intervals,
+against `r pct(mean(g12$flagged[!g12$end]))`% of the others.
+
+The probable cause is the random rater effect, which is shrunk toward zero.
+The group indicator is 0 in the reference group and 1 in the focal group.
+The part of a rater's severity that the shrinkage leaves out can then be taken
+up by the rater x group effects, but only in the focal group. In a check of 8
+of the datasets without differential severity (12 raters, 200 persons), the
+slope was -0.41 with the random rater effect, 0.08 with fixed rater effects
+and 0.11 with a random rater effect and the indicator coded -0.5 and 0.5.
+
+R1 and R2, the raters with differential severity, are the two most lenient
+raters. Both were therefore estimated too high. When R1 has +1 and R2 -1 (12
+raters, 200 persons), the mean errors were
+`r num(r12$e[r12$rater == "R1"])` and `r num(r12$e[r12$rater == "R2"])`.
+
+With fixed rater effects the slopes in the same datasets were
+`r num(sf$b[sf$raters == 6 & sf$n == 200])` (6, 200),
+`r num(sf$b[sf$raters == 6 & sf$n == 400])` (6, 400),
+`r num(sf$b[sf$raters == 12 & sf$n == 200])` (12, 200) and
+`r num(sf$b[sf$raters == 12 & sf$n == 400])` (12, 400). With 12 raters and 200
+persons, `r pct(mean(f12$flagged[f12$end]))`% of the estimates of the two most
+lenient and two most severe raters were flagged, against
+`r pct(mean(f12$flagged[!f12$end]))`% of the others. Pooled over the three
+blocks (the halo block with the halo term), the slope with 12 raters and 200
+persons was `r num(mean(small$b))` (Monte Carlo SE
+`r num(sd(small$b) / sqrt(nrow(small)))`). A small trend may therefore remain
+with 33 persons per rater. It corresponds to
+`r num(abs(mean(small$b)) / 2)` logits for the most lenient and most severe
+rater, against a posterior SD of about `r num(mean(f12$sd), 1)`.
+
+The centred version gave the same slopes as the fixed version with groups of
+equal size, but not with 30% focal persons, where its slopes were
+`r num(uq("centred", 6))` (6 raters) and `r num(uq("centred", 12))` (12
+raters), against `r num(uq("fixed", 6))` and `r num(uq("fixed", 12))` with fixed
+effects. Fixed rater effects are therefore the better solution.
+
+```{r}
+#| label: fig-trend
+#| fig-cap: "Mean estimate per rater without differential severity, against the rater's severity. True anchor (the mean of all raters)."
+#| fig-height: 5
+bind_rows(st_c %>% mutate(route = "Conditional"),
+          st_r %>% mutate(route = "Refit, random rater effect"),
+          st_f %>% mutate(route = "Refit, fixed rater effects")) %>%
+  group_by(route, raters_f, n_f, sev) %>%
+  summarise(estimate = mean(estimate), .groups = "drop") %>%
+  ggplot(aes(sev, estimate, colour = route, shape = route,
+             linetype = route)) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey40") +
+  geom_line() + geom_point(size = 2.2) +
+  facet_grid(n_f ~ raters_f) +
+  scale_colour_manual(values = c("#D55E00", "#0072B2", "#009E73"), name = NULL) +
+  scale_shape_manual(values = c(16, 17, 15), name = NULL) +
+  scale_linetype_manual(values = c("solid", "dashed", "dotdash"), name = NULL) +
+  labs(x = "Rater severity (logits)", y = "Mean estimate (logits)") +
+  theme_bw() + theme(legend.position = "bottom")
+```
 
 ### Raters without differential severity
 
+The results from here on are for the refit with fixed rater effects.
 @fig-refit-type1 shows the share of tables with at least one false flag
 with simultaneous intervals. With differential severity present, the Gini
 anchor gave `r rng(pick(ru, "gini", "simultaneous", FALSE)$per_table, 0)`,
@@ -242,15 +370,15 @@ the median `r rng(pick(ru, "median", "simultaneous", FALSE)$per_table, 0)`
 and the mean `r rng(pick(ru, "mean", "simultaneous", FALSE)$per_table, 0)`.
 The mean fails when two raters favour the same group, because their mean
 moves every other rater the other way, the same mean-anchor problem as in
-DIF. The median failed most with 6 raters and one rater with differential
-severity. Without differential severity the rates were
+DIF. The median anchor's highest rates were with 6 raters, when one or two
+raters favoured the same group. Without differential severity the rates were
 `r rng(pick(ru, "gini", "simultaneous", TRUE)$per_table, 0)` (Gini) and
 `r rng(pick(ru, "true", "simultaneous", TRUE)$per_table, 0)` (true anchor
 and mean, which are the same there).
 
 ```{r}
 #| label: fig-refit-type1
-#| fig-cap: "Refit, simultaneous intervals. Share of tables with at least one rater without differential severity flagged. The dotted line marks 5% and the grey band its Monte Carlo 95% interval. The y axis is on a square-root scale."
+#| fig-cap: "Refit with fixed rater effects, simultaneous intervals. Share of tables with at least one rater without differential severity flagged. The dotted line marks 5% and the grey band its Monte Carlo 95% interval. The y axis is on a square-root scale."
 #| fig-height: 5.5
 ggplot(filter(ru, adjust == "simultaneous"),
        aes(scenario, 100 * per_table, colour = anchor, shape = anchor,
@@ -272,10 +400,9 @@ ggplot(filter(ru, adjust == "simultaneous"),
 With per-rater intervals, the Gini anchor flagged
 `r rng(pick(ru, "gini", "none")$per_row)` of the raters without differential
 severity and the true anchor `r rng(pick(ru, "true", "none")$per_row)`. The
-true anchor's highest rates were with 12 raters and 200 persons, about 33
-persons per rater, where the refit's intervals are somewhat too narrow.
-The Gini anchor chose a rater with differential severity in
-`r pct(max(tapply(refit$diag$gini_anchor_biased[refit$diag$model == "refit"], paste(refit$diag$scenario, refit$diag$raters, refit$diag$n)[refit$diag$model == "refit"], mean)), 0)`%
+lower rate of the Gini anchor comes from the uncertainty of its single anchor
+rater, which widens the intervals of the others. The Gini anchor chose a rater with differential severity in
+`r pct(with(filter(sev$cells, block == "main", arm == "fixed", scenario != "null", anchor == "gini", adjust == "none", is_anchor), max(tapply(truth != 0, cell_id, mean))), 0)`%
 of the fits at most.
 
 ### Raters with differential severity
@@ -286,17 +413,28 @@ were flagged with simultaneous intervals: Gini
 `r rng(pick(rb, "true", "simultaneous")$power, 0)`, median
 `r rng(pick(rb, "median", "simultaneous")$power, 0)` and mean
 `r rng(pick(rb, "mean", "simultaneous")$power, 0)`. The Gini anchor lost
-the most with 12 raters and 200 persons. Its single anchor rater adds that
-rater's uncertainty to every other rater, which widens the intervals. The
+the most with 12 raters and 200 persons. With the other
+anchors the rates there were
+`r rng(filter(rb, adjust == "simultaneous", anchor != "Gini", raters == 12, n == 200)$power, 0)`. The
 mean error was `r rngn(pick(rb, "gini", "none")$error)` logits with the
 Gini anchor, `r rngn(pick(rb, "true", "none")$error)` with the true anchor,
 `r rngn(pick(rb, "median", "none")$error)` with the median and
-`r rngn(pick(rb, "mean", "none")$error)` with the mean. No flagged rater
-had the wrong sign (`r wrong(rc)` flags).
+`r rngn(pick(rb, "mean", "none")$error)` with the mean.
+`r if (wrong(rc) == 0) "No flagged rater" else paste(wrong(rc), "flagged raters")`
+had the wrong sign.
+
+The detection rates are lower than with the random rater effect (@tbl-old in the
+Appendix), mostly with 12 raters. With the Gini anchor, 12 raters and 200
+persons, a single rater with +1 was flagged in
+`r pct(filter(pick(ob, "gini", "simultaneous"), scenario == "R1 +1", raters == 12, n == 200)$power, 0)`%
+of the tables with the random effect and
+`r pct(filter(pick(rb, "gini", "simultaneous"), scenario == "R1 +1", raters == 12, n == 200)$power, 0)`%
+with fixed effects. R1 is the most lenient rater, so the trend was added to its
+differential severity, which raised the earlier rates.
 
 ```{r}
 #| label: fig-refit-power
-#| fig-cap: "Refit, simultaneous intervals. Share of raters with differential severity flagged (Bias detected or likely)."
+#| fig-cap: "Refit with fixed rater effects, simultaneous intervals. Share of raters with differential severity flagged (Bias detected or likely)."
 #| fig-height: 5
 ggplot(filter(rb, adjust == "simultaneous"),
        aes(scenario, 100 * power, colour = anchor, shape = anchor,
@@ -312,53 +450,150 @@ ggplot(filter(rb, adjust == "simultaneous"),
                      axis.text.x = element_text(angle = 20, hjust = 1))
 ```
 
+### Unequal groups
+
+```{r unequal}
+#| include: false
+qu <- unb(sub_s("unequal", "fixed")); qb <- bia(sub_s("unequal", "fixed"))
+eq_b <- filter(rb, scenario == "R1 +1, R2 -1", n == 200)
+```
+
+With 30% of 200 persons in the focal group and fixed rater effects, the Gini
+anchor gave a false flag in `r rng(pick(qu, "gini", "simultaneous")$per_table, 0)`
+of the tables and the true anchor in
+`r rng(pick(qu, "true", "simultaneous")$per_table, 0)`. With R1 +1 and R2 -1, the
+Gini anchor flagged
+`r rng(pick(qb, "gini", "simultaneous")$power, 0)` of the two raters, against
+`r rng(pick(eq_b, "gini", "simultaneous")$power, 0)` with groups of equal size.
+
+### Halo
+
+```{r halo}
+#| include: false
+hs <- bind_rows(sub_s("halo", "halo_term") %>% mutate(model = "With halo term"),
+                sub_s("halo", "fixed") %>% mutate(model = "Without halo term"))
+hu <- hs %>% group_by(model) %>% group_modify(~ unb(.x)) %>% ungroup()
+hb <- hs %>% group_by(model) %>% group_modify(~ bia(.x)) %>% ungroup()
+hp <- function(d, m, a, adj = "simultaneous")
+  filter(pick(d, a, adj), model == m)
+hsd <- hs %>% filter(adjust == "none", anchor == "True anchor") %>%
+  group_by(model, scenario, raters, n, rater) %>%
+  summarise(post = mean(sd), emp = sd(estimate), .groups = "drop") %>%
+  group_by(model) %>% summarise(ratio = mean(post) / sqrt(mean(emp^2)))
+hr <- function(m) num(hsd$ratio[hsd$model == m])
+```
+
+A halo makes the ratings of a person by the same rater more alike. A model
+without the halo term treats them as independent and gives posterior SDs that
+are too small: they were `r hr("Without halo term")` times the empirical SD of
+the estimates over the replications, against `r hr("With halo term")` with the
+halo term. @fig-halo shows the consequence. With the true anchor,
+`r rng(hp(hu, "Without halo term", "true")$per_table, 0)` of the tables had a
+false flag without the halo term and
+`r rng(hp(hu, "With halo term", "true")$per_table, 0)` with it. The Gini anchor
+gave `r rng(hp(hu, "Without halo term", "gini")$per_table, 0)` and
+`r rng(hp(hu, "With halo term", "gini")$per_table, 0)`. The halo term belongs in
+the main model when the ratings have a halo, and the refit keeps it.
+
+With the halo term the raters with differential severity were flagged less
+often, because the halo leaves less information about them: Gini
+`r rng(hp(hb, "With halo term", "gini")$power, 0)`, true anchor
+`r rng(hp(hb, "With halo term", "true")$power, 0)`. The higher rates without the
+halo term (Gini `r rng(hp(hb, "Without halo term", "gini")$power, 0)`) come with
+intervals that are too narrow.
+
+```{r}
+#| label: fig-halo
+#| fig-cap: "Ratings with a halo, simultaneous intervals. Share of tables with at least one rater without differential severity flagged, for models with and without the halo term. The dotted line marks 5% and the grey band its Monte Carlo 95% interval."
+#| fig-height: 5
+hu %>%
+  filter(adjust == "simultaneous", anchor %in% c("Gini", "True anchor")) %>%
+  ggplot(aes(scenario, 100 * per_table, colour = model, shape = anchor,
+             linetype = model, group = interaction(model, anchor))) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 100 * (0.05 - mc5),
+           ymax = 100 * (0.05 + mc5), fill = "grey85") +
+  geom_hline(yintercept = 5, linetype = "dotted") +
+  geom_line(position = position_dodge(0.2)) +
+  geom_point(size = 2.5, position = position_dodge(0.2)) +
+  facet_grid(n_f ~ raters_f) +
+  scale_colour_manual(values = c("#0072B2", "#D55E00"), name = NULL) +
+  scale_shape_manual(values = c(15, 18), name = NULL) +
+  scale_linetype_manual(values = c("solid", "dashed"), name = NULL) +
+  labs(x = NULL, y = "Tables with a false flag (%)") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
 ### Model fits
 
 ```{r diag}
 #| include: false
-dg <- refit$diag %>% group_by(model) %>%
-  summarise(div = sum(divergent > 0), rhat = max(rhat_max),
-            ess = min(ess_bulk_min), sec = median(fit_sec))
-dd <- function(m, col) dg[[col]][dg$model == m]
+sd_ <- sev$diag
+fx <- filter(sd_, arm != "centred")
+ce <- filter(sd_, arm == "centred")
 ```
 
-Of `r nrow(refit$diag) / 2` fits per model, `r dd("main", "div")` main
-fits and `r dd("refit", "div")` refits had divergent transitions. The
-largest Rhat was `r num(dd("main", "rhat"))` and `r num(dd("refit", "rhat"))`,
-the smallest bulk ESS `r round(dd("main", "ess"))` and
-`r round(dd("refit", "ess"))`. All fits were kept. The median fit took
-`r round(dd("main", "sec"))` s and the refit `r round(dd("refit", "sec"))` s.
+`r if (any(fx$divergent > 0)) sum(fx$divergent > 0) else "None"` of the
+`r nrow(fx)` fits with fixed rater effects had divergent transitions. The largest Rhat was `r num(max(fx$rhat_max))` and the
+smallest bulk ESS `r round(min(fx$ess_bulk_min))`. The largest Rhat of a fit was
+above 1.01 in `r pct(mean(fx$rhat_max > 1.01), 0)`% of the fits and never above
+1.05. With a random rater effect, divergent transitions were common with 6
+raters: in `r pct(mean(ce$divergent[ce$raters == 6] > 0), 0)`% of the centred
+fits (12 raters:
+`r pct(mean(ce$divergent[ce$raters == 12] > 0), 0)`%), and in
+`r pct(mean(refit$diag$divergent[refit$diag$model == "refit" & refit$diag$raters == 6] > 0), 0)`%
+of the refits in the first simulation. All fits were kept. The median fit with
+fixed effects took `r round(median(fx$fit_sec[fx$n == 200]))` s with 200 persons
+and `r round(median(fx$fit_sec[fx$n == 400]))` s with 400, with 12 fits running
+at the same time.
 
 ## Conclusions
 
 - The score-conditional statistic should not be used for differential
   rater severity when persons are rated by few raters. It moves a rater's
   differential severity to its co-raters with the opposite sign.
-- `interaction_statistic(interaction = "group")` refits the model with
-  rater x group effects, as `dif_statistic()` does for items, and uses the
-  Gini anchor by default. With simultaneous intervals it gave a false flag
-  in at most `r pct(max(pick(ru, "gini", "simultaneous")$per_table), 0)`% of
-  the tables, at the cost of less power with many raters and few persons
-  per rater.
+- A refit with rater x group effects, as `dif_statistic()` does for items, does
+  not have this problem. But when the raters keep a random effect, its
+  shrinkage appears as differential severity in the most lenient and most severe
+  raters. `interaction_statistic(interaction = "group")` therefore replaces the
+  random rater effect with fixed effects in the refit.
+- With fixed rater effects the trend disappeared, apart from a possible trend
+  of negligible size with 33 persons per rater. A random rater effect with a
+  centred group indicator has the trend when the groups are unequal.
+- The Gini anchor is the default. With simultaneous intervals and without a
+  halo it gave a false flag in at most
+  `r pct(max(pick(ru, "gini", "simultaneous")$per_table, pick(qu, "gini", "simultaneous")$per_table), 0)`%
+  of the tables. The cost is less power with many raters and few persons per
+  rater. With 12 raters and 200 persons it flagged
+  `r rng(filter(pick(rb, "gini", "simultaneous"), raters == 12, n == 200)$power, 0)`
+  of the raters with a differential severity of 1 logit, and the true anchor
+  `r rng(filter(pick(rb, "true", "simultaneous"), raters == 12, n == 200)$power, 0)`.
+  A table without flags is therefore weak evidence of no differential severity in
+  such designs.
+- When the ratings have a halo, the halo term should be in the model. Without
+  it, too many raters are flagged.
 - The mean anchor should not be used when several raters can favour the
   same group.
 - The rater x item interaction (`"item"`) uses the same conditional
   statistic. Each person contributes 8 cells there, so the shift is spread
   more thinly, and its false flags were near 5% per cell
-  (`dev/interaction-multiplicity.qmd`). It may explain the overestimate
-  of about 0.1 to 0.2 logits by the true anchor in that study.
-  `"item_group"` also uses the conditional statistic and has not been
-  checked.
+  (`dev/interaction-multiplicity.qmd`). It explains the overestimate of about
+  0.1 to 0.2 logits by the true anchor in that study.
+- An interaction of rater, item and group (`"item_group"`) also used the
+  conditional statistic. It was not evaluated and has been removed from the
+  package.
 
 Limits: one size of differential severity (1 logit), two raters per
-person in a ring, 4 items, and divergent transitions in about a third of
-the fits.
+person in a ring, 4 items, one size of halo, and 30% or 50% focal persons.
 
 ## Appendix: tables
 
+```{=typst}
+#show figure: set block(breakable: true)
+```
+
 ```{r}
 #| label: tbl-refit-unb
-#| tbl-cap: "Refit. Raters without differential severity: share flagged with per-rater intervals (Per rater), share of tables with any flag with simultaneous intervals (Table) and with any Bias detected flag (Detected), in %."
+#| tbl-cap: "Refit with fixed rater effects. Raters without differential severity: share flagged with per-rater intervals (Per rater), share of tables with any flag with simultaneous intervals (Table) and with any Bias detected flag (Detected), in %."
 #| echo: false
 ru %>%
   select(scenario, raters, n, anchor, adjust, per_row, per_table,
@@ -375,7 +610,7 @@ ru %>%
 
 ```{r}
 #| label: tbl-refit-bias
-#| tbl-cap: "Refit. Raters with differential severity: share flagged with per-rater and simultaneous intervals, share Bias detected, coverage of the simultaneous intervals (all in %) and mean error in logits (positive = overestimated)."
+#| tbl-cap: "Refit with fixed rater effects. Raters with differential severity: share flagged with per-rater and simultaneous intervals, share Bias detected, coverage of the simultaneous intervals (all in %) and mean error in logits (positive = overestimated)."
 #| echo: false
 rb %>%
   select(scenario, raters, n, anchor, adjust, power, power_det, error,
@@ -390,6 +625,50 @@ rb %>%
             Coverage = pct(coverage_simultaneous, 0),
             Error = num(error_none)) %>%
   knitr::kable(align = "lrrlrrrrr")
+```
+
+```{r}
+#| label: tbl-halo
+#| tbl-cap: "Refit with fixed rater effects, simultaneous intervals, unequal groups (30% focal, no halo) and halo (SD 0.6, 50% focal). Share of tables with a false flag (Table), share of raters with differential severity flagged (Power), both in %, and their mean error in logits."
+#| echo: false
+hx <- bind_rows(sub_s("unequal", "fixed") %>% mutate(model = "Unequal groups"),
+                hs %>% mutate(model = paste0("Halo, ", tolower(model))))
+hxu <- hx %>% group_by(model) %>% group_modify(~ unb(.x)) %>% ungroup() %>%
+  filter(adjust == "simultaneous")
+hxb <- hx %>% group_by(model) %>% group_modify(~ bia(.x)) %>% ungroup() %>%
+  filter(adjust == "simultaneous")
+hxu %>% select(model, scenario, raters, n, anchor, per_table) %>%
+  left_join(hxb %>% select(model, scenario, raters, n, anchor, power, error),
+            by = c("model", "scenario", "raters", "n", "anchor")) %>%
+  filter(anchor %in% c("Gini", "True anchor")) %>%
+  arrange(desc(model), scenario, raters, n, anchor) %>%
+  transmute(Condition = model, Scenario = scenario, Raters = raters, n,
+            Anchor = anchor, Table = pct(per_table, 0),
+            Power = ifelse(is.na(power), "", pct(power, 0)),
+            Error = ifelse(is.na(error), "", num(error))) %>%
+  knitr::kable(align = "llrrlrrr")
+```
+
+```{r}
+#| label: tbl-old
+#| tbl-cap: "Refit with a random rater effect (first simulation) and with fixed rater effects, the same datasets, simultaneous intervals. Share of tables with a false flag (Table) and share of raters with differential severity flagged (Power), in %."
+#| echo: false
+two <- function(u, b, v) u %>%
+  filter(adjust == "simultaneous", anchor %in% c("Gini", "True anchor")) %>%
+  select(scenario, raters, n, anchor, per_table) %>%
+  left_join(b %>% filter(adjust == "simultaneous") %>%
+              select(scenario, raters, n, anchor, power),
+            by = c("scenario", "raters", "n", "anchor")) %>%
+  mutate(version = v)
+bind_rows(two(ou, ob, "random"), two(ru, rb, "fixed")) %>%
+  pivot_wider(names_from = version, values_from = c(per_table, power)) %>%
+  arrange(scenario, raters, n, anchor) %>%
+  transmute(Scenario = scenario, Raters = raters, n, Anchor = anchor,
+            `Table, random` = pct(per_table_random, 0),
+            `Table, fixed` = pct(per_table_fixed, 0),
+            `Power, random` = ifelse(is.na(power_random), "", pct(power_random, 0)),
+            `Power, fixed` = ifelse(is.na(power_fixed), "", pct(power_fixed, 0))) %>%
+  knitr::kable(align = "lrrlrrrr")
 ```
 
 ```{r}

@@ -170,3 +170,70 @@ test_that("LOO weights use the relative ESS only when all draws are used", {
   run(ndraws_use = 150)
   expect_true(is.na(seen))
 })
+
+test_that("simulated curves leave out what the model would have fitted", {
+  set.seed(5)
+  n <- 400
+  x <- runif(n, 20, 80)
+  theta <- rnorm(n)
+  p <- plogis(theta)
+  v <- p * (1 - p)
+  s <- .smoother_matrix(x, .covariate_grid(x), 0.6)
+  # Residuals that are only a shift, or a shift and a trend, are removed
+  shift <- v * 0.5
+  bend <- v * (0.5 + 0.02 * (x - 50))
+  expect_lt(max(abs(.refit_smoother(s, v, x, FALSE) %*% shift)), 1e-10)
+  expect_gt(max(abs(.refit_smoother(s, v, x, FALSE) %*% bend)), 0.01)
+  expect_lt(max(abs(.refit_smoother(s, v, x, TRUE) %*% bend)), 1e-10)
+  # Close to refitting a logistic model with the person locations known
+  y <- rbinom(n, 1, p)
+  m <- suppressWarnings(glm(y ~ x, family = binomial(), offset = theta))
+  expect_equal(drop(.refit_smoother(s, v, x, TRUE) %*% (y - p)),
+               drop(s %*% (y - fitted(m))), tolerance = 0.1)
+})
+
+test_that("a linear DIF model for the same covariate is recognised", {
+  x <- c(20, 35, 50, 80)
+  d <- data.frame(difvalue = (x - 40) / 30, difc1 = 1)
+  expect_true(.has_linear_dif(d, x))
+  expect_true(.has_linear_dif(d, c(x[1:3], NA)))
+  expect_false(.has_linear_dif(d, c(1, 5, 2, 3)))
+  expect_false(.has_linear_dif(data.frame(difgroup = c(0, 1, 1, 0)), x))
+})
+
+test_that("the band contains the stated share of whole curves", {
+  set.seed(6)
+  curves <- apply(matrix(rnorm(20 * 2000), 20), 2, cumsum) + 3
+  b <- .curve_band(curves, 0.9)
+  inside <- colSums(curves < b[1, ] | curves > b[2, ]) == 0
+  expect_equal(mean(inside), 0.9, tolerance = 0.002)
+  # Wider than the pointwise band everywhere, and wider where curves vary more
+  q <- apply(curves, 1, quantile, c(0.05, 0.95))
+  expect_true(all(b[1, ] < q[1, ] & b[2, ] > q[2, ]))
+  expect_gt(diff(b[, 20]), diff(b[, 1]))
+  # A grid point without variation
+  b0 <- .curve_band(rbind(curves, 0), 0.9)
+  expect_equal(b0[, 21], c(0, 0))
+  expect_equal(b0[, 1:20], b)
+})
+
+test_that("an item without score variance does not stop the plot", {
+  set.seed(4)
+  x <- rep(runif(100, 20, 70), 2)
+  item <- rep(c("a", "b"), each = 100)
+  P <- rbind(matrix(0.5, 100, 2), cbind(rep(0, 100), 1))
+  y <- c(rbinom(100, 1, 0.5), rep(1, 100))
+  for (trend in c(FALSE, TRUE)) {
+    d <- .residual_curves(P, y, item, x, c("a", "b"),
+                          .covariate_grid(x[1:100]), 0.6, 0.95, 100L, trend)
+    b <- d[d$item == "b", ]
+    expect_equal(b$residual, rep(0, 40))
+    expect_false(any(b$outside))
+    expect_true(all(is.finite(d$lower)))
+  }
+  # Variance at one value of x only: the location is still corrected
+  s <- .smoother_matrix(x[1:100], c(30, 50), 0.6)
+  v <- c(0.25, rep(0, 99))
+  expect_equal(.refit_smoother(s, v, x[1:100], TRUE),
+               .refit_smoother(s, v, x[1:100], FALSE))
+})

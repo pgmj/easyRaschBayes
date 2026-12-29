@@ -817,3 +817,72 @@ so `p3` is NULL; the title reads "Item\nthresholds". With
 "Item average" panel stays. The single "Rating scale" row is gone.
 pkgdown workflow now builds with `examples = FALSE` (the runner's binary
 rstan has no BH, so every brm() example failed on the site).
+
+## Audit for rasch_book (2026-12-26)
+
+`dev/mfrm-studies.qmd` recomputed from the saved rds files: all numbers
+reproduced. Corrected in the qmd and in the vignette (.Rmd.orig and .Rmd,
+prose only):
+- A Q3-only flag can also mean a rater who shares persons with a halo rater
+  (38 of 129 such flags in the RSM, 7 of 21 in the RM).
+- The familywise rate of `q3_p_adj` is now over all 280 pairs: 4.5-8.0%
+  without a halo (6.2% over 1200 datasets), 1.5-5.0% with the halo modelled.
+- The threshold spread of the inconsistent rater was 1.7, not 2.2-2.4.
+Only in the qmd: the Myford & Wolfe (2004) citation, the explanation in study
+2, why pooled infit rejects too rarely, why severity intervals fail with an
+unmodelled halo (Wang & Wilson, 2005), convergence for studies 3 and 4.
+
+Help pages of `q3_statistic()` and `infit_statistic()` got the same corrections
+(halo partners, overfit not specific to central tendency, Myford & Wolfe 2004).
+
+Done 2026-12-27 (results below): detection of an inconsistent and a
+central-tendency rater when the model has a halo term. Script `dev/halo_model_power.R`, 7 fits per
+replication, 100 replications, 500 draws for the statistics. Extended before
+the first run (2026-12-26) with
+- items from -2 to 2 (RSM): expected infit of the central-tendency rater goes
+  from 0.80 to 0.92 (true parameters, person SD 1), so the 90% detection in
+  study 4 may depend on the narrow item range (Myford & Wolfe, 2004);
+- `thres(gr = rater)` with a halo term (RSM), the third vignette model.
+Left out: a halo SD per rater (Wang & Wilson, 2005), other designs.
+
+Halo definitions for the chapter: ours is a person x rater shift. In the
+mixture models of Jin and Eckes (2026, equation 3), illusory halo means that
+the rater uses the same thresholds for all criteria. If a rater always does
+this, it is a rater x criterion pattern, which `interaction_statistic()` could
+show. Not studied.
+
+Sources for the halo section of the chapter (read 2026-12-26, in
+articles/MFRM):
+- Three processes behind illusory halo (Fisicaro & Lance, 1990, as cited in
+  Lai et al., 2015, and Eckes & Jin, 2022): a general impression of the
+  person, one salient feature, or a rater who does not discriminate between
+  the criteria. Our person x rater term is closest to the first.
+- Lai et al. (2015, p. 106): a rater-by-ratee interaction is one of five
+  established ways to define halo. They agree with Cooper (1981) that it does
+  not separate true from illusory halo.
+- Eckes & Jin (2022): a latent class per rater for the third process. They
+  repeat Myford and Wolfe's point that halo gives overfit when the criteria
+  differ little in difficulty and underfit when they differ a lot.
+Not available: Jin & Eckes (2025), Marais & Andrich (2011).
+
+Results of `dev/halo_model_power.R` (host run 2026-12-27, 700 fits, 0 failed),
+written up as study 5 in `dev/mfrm-studies.qmd`:
+- Rater infit with the halo term finds the inconsistent rater in 74% (RM) and
+  100% (RSM, both item ranges). Without the term in the same RM data: 82%.
+- Central tendency: 96% with items from -0.8 to 0.8, 40% with items from -2 to
+  2. The halo term makes little difference (92% and 40% without it).
+- `thres(gr = rater)` with a halo term: no infit flag for R5, its threshold
+  spread is the largest in all 100 datasets (mean 4.14, generating 4.32).
+- False flags with the halo term: any fitting rater in at most 3% (infit) and
+  1% (Q3) of datasets.
+- Without the halo term, Q3 flags the inconsistent rater much less often than
+  the other halo raters (RSM 28% against 91%).
+- Restscore per cell finds the inconsistent rater in 7-29% with the halo term
+  and common thresholds.
+Added to the vignette (.Rmd.orig and .Rmd) and the `infit_statistic()` help
+page 2026-12-27.
+
+Chapter drafted 2026-12-27: `rasch_book/chapters/bayes-mfrm-fit.qmd`, with
+standalone scripts in `scripts/bayes-mfrm/`. Studies 1, 2, 4 and 5 here are
+studies 1 to 4 there. The pooled halo test (study 3) is left out, since it is
+not in the package.

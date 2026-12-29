@@ -55,6 +55,7 @@ smoke <- Sys.getenv("SMOKE") == "1"
 
 suppressMessages({
   devtools::load_all(".", quiet = TRUE)
+  source("dev/interaction_conditional_helpers.R")
   library(brms)
 })
 
@@ -154,6 +155,13 @@ refit_draws <- function(fit, d, seed) {
   rf <- suppressMessages(interaction_statistic(
     fit, facet_var = rater, interaction = "group", group_var = group,
     data = d, refit = FALSE))
+  # The refit had the random rater effect of the main model until 2026-12-27.
+  # The package now uses fixed rater effects (dev/interaction_severity_sim.R).
+  rf$refit_formula <- brms::bf(stats::as.formula(sub(
+    "+ rater + difgroup", "+ (1 | rater) + difgroup",
+    paste(deparse(rf$refit_formula$formula, width.cutoff = 500), collapse = ""),
+    fixed = TRUE)))
+  rf$refit_prior <- subset(rf$refit_prior, !grepl("^rater[0-9]+$", coef))
   rd <- rf$refit_data
   key <- paste0("r", length(unique(rd$rater)))
   t0 <- Sys.time()
@@ -239,6 +247,7 @@ parallel::clusterCall(cl, function(dir) {
   setwd(dir)
   suppressMessages({
     devtools::load_all(".", quiet = TRUE)
+    source("dev/interaction_conditional_helpers.R")
     library(brms)
   })
   NULL

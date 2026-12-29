@@ -3,10 +3,10 @@
 #' Checks whether a rater (or other facet element) rates some items, or
 #' some groups of persons, differently than the model with main effects
 #' only predicts. This is the bias or interaction analysis of many-facet
-#' Rasch measurement (Myford & Wolfe, 2003, 2004). Facet x item and facet
-#' x item x group interactions are computed without refitting the model,
-#' conditional on each person's total score. Facet x group interactions
-#' (differential severity) refit the model with the interaction.
+#' Rasch measurement (Myford & Wolfe, 2003, 2004). Facet x item
+#' interactions are computed without refitting the model, conditional on
+#' each person's total score. Facet x group interactions (differential
+#' severity) refit the model with the interaction.
 #'
 #' @param model A fitted \code{\link[brms]{brmsfit}} many-facet Rasch
 #'   model (\code{bernoulli} or \code{acat} with logit link, as for the
@@ -14,12 +14,11 @@
 #' @param facet_var Unquoted name of the facet variable, for example
 #'   \code{rater}.
 #' @param interaction Which interaction to check, see Details:
-#'   \code{"item"} (facet x item, the default), \code{"group"} (facet x
-#'   person group) or \code{"item_group"} (facet x item x person group,
-#'   that is, DIF within each facet element).
+#'   \code{"item"} (facet x item, the default) or \code{"group"} (facet x
+#'   person group).
 #' @param group_var Unquoted name of a person-level grouping variable with
-#'   exactly two levels. Required for \code{interaction = "group"} and
-#'   \code{"item_group"}. The second factor level is the focal group.
+#'   exactly two levels. Required for \code{interaction = "group"}. The
+#'   second factor level is the focal group.
 #' @param item_var Unquoted name of the item variable. Default \code{item}.
 #' @param person_var Unquoted name of the person variable. Default
 #'   \code{id}.
@@ -59,22 +58,19 @@
 #' \describe{
 #'   \item{summary}{A \code{\link[tibble]{tibble}} with one row per
 #'     interaction element. For \code{"item"}: \code{cell}, the item
-#'     column, the facet column. For \code{"group"}: the facet column.
-#'     For \code{"item_group"}: \code{cell}, the item column, the facet
-#'     column, and the rater-specific DIF. Then \code{n_persons} (for the
-#'     group interactions \code{n_reference} and \code{n_focal}), the
-#'     persons with information on the element, \code{estimate},
+#'     column, the facet column and \code{n_persons}, the persons with
+#'     information on the cell. For \code{"group"}: the facet column,
+#'     \code{n_reference} and \code{n_focal} are all persons the element
+#'     rated, and \code{n_reference_shared} and \code{n_focal_shared}
+#'     those also rated by another element. Then \code{estimate},
 #'     \code{sd}, \code{lower}, \code{upper}, \code{pd},
 #'     \code{rope_percentage}, \code{flag}, \code{ppp} and
 #'     \code{p_adj}. \code{"group"} has no \code{ppp}, and the Gini anchor
 #'     element has the flag \code{"Anchor"}. Cells without persons with
 #'     information (all with extreme total scores) are left out, with a
 #'     message.}
-#'   \item{common}{For \code{"item_group"}: the same columns for the DIF
-#'     shared by all facet elements, one row per item. \code{NULL}
-#'     otherwise.}
-#'   \item{draws, common_draws}{Matrices (draws x elements) behind the
-#'     estimates and intervals.}
+#'   \item{draws}{Matrix (draws x elements) behind the estimates and
+#'     intervals.}
 #'   \item{impact, impact_draws}{For \code{"group"}: the difference in
 #'     latent means, focal minus reference group, with the same anchor
 #'     (posterior mean, SD and interval), and its draws.}
@@ -89,20 +85,26 @@
 #' }
 #'
 #' @details
-#' \strong{The statistic} (\code{"item"} and \code{"item_group"}). For
+#' \strong{The statistic} (\code{"item"}). For
 #' each posterior draw, the item parameters and the facet effects are taken
 #' as known, and each person's responses are compared with their expected
 #' values given the person's total score, as in the conditional
-#' \code{\link{infit_statistic}}. For an interaction element (one facet x
-#' item cell, or one facet element's ratings of one item for one group of
-#' persons), let \eqn{s_n} be person \eqn{n}'s summed score in the
-#' element. The score \eqn{T = \sum_n (s_n - E[s_n | r_n])} and the
-#' information \eqn{I = \sum_n Var(s_n | r_n)} give \eqn{T / I}, one
-#' Newton step from zero of the conditional maximum likelihood estimate of
-#' a shift in the element's location, in logits. When an element holds
-#' several of a person's ratings, \eqn{Var(s_n | r_n)} is that of their sum,
-#' from the elementary symmetric functions, not the sum of their
-#' variances.
+#' \code{\link{infit_statistic}}. For one facet x item cell, let \eqn{s_n}
+#' be person \eqn{n}'s score in the cell. The score \eqn{T = \sum_n (s_n -
+#' E[s_n | r_n])} and the information \eqn{I = \sum_n Var(s_n | r_n)} give
+#' \eqn{T / I}, one Newton step from zero of the conditional maximum
+#' likelihood estimate of a shift in the cell's location, in logits.
+#'
+#' Each cell is treated separately, and a person's total score contains the
+#' bias of the cell. A bias in one cell therefore gives the person's other
+#' ratings a small shift in the opposite direction, and the estimated bias
+#' is measured against them. In large samples it is too large by a factor of
+#' about \eqn{K / (K - 1)}, with \eqn{K} the number of ratings per person:
+#' about 14% with 8 ratings and 10% with 12. With 33 to 133 persons per
+#' rater and 8 ratings per person, the mean error in simulations was -0.07
+#' to 0.09 logits for a bias of 1 logit. With only two items, the anchoring
+#' described below cannot tell which of a rater's two cells is biased, and a
+#' bias is divided between them.
 #'
 #' The same quantity is computed for data replicated from the model,
 #' conditional on each person's total score. The estimate, interval, pd
@@ -150,12 +152,11 @@
 #'     difference in latent means. Impact and differential severity are
 #'     identified only up to a common shift, which the anchor fixes in each
 #'     draw. With \code{anchor = "gini"} the anchor element has
-#'     differential severity zero by definition.
-#'   \item \code{"item_group"}: \code{common} holds the item DIF shared by
-#'     all facet elements, and \code{summary} the part specific to each
-#'     element (its own item DIF minus the common DIF). Both are centred on
-#'     the mean over items, within each element for the specific part.
-#'     Positive means higher ratings for the focal group.
+#'     differential severity zero by definition. A random facet intercept
+#'     \code{(1 | facet)} is replaced by fixed effects in the refit. A
+#'     random effect is shrunk toward zero, and what the shrinkage leaves
+#'     out would appear as differential severity in the most lenient and
+#'     most severe elements.
 #' }
 #'
 #' \strong{Nested designs.} With one rater per person (for example,
@@ -165,8 +166,12 @@
 #' group difference with the other raters' only under the assumption that
 #' the true group difference is the same for every rater's persons, so for
 #' \code{"group"} the function stops if no person is rated by more than one
-#' facet element. \code{"item_group"} is identified within persons and
-#' works in nested designs.
+#' facet element. When only some persons are rated by several elements, the
+#' estimates for an element with few shared persons rest mainly on the same
+#' assumption. The columns \code{n_reference_shared} and
+#' \code{n_focal_shared} give the number of shared persons, and a message is
+#' shown when fewer than half of all persons are shared. How well such bias
+#' is detected depends on the rating design (Wind & Ge, 2021).
 #'
 #' \strong{Decision rule.} The flags follow \code{\link{dif_statistic}}:
 #' interval excluding zero and under 5% of the draws inside the ROPE gives
@@ -180,19 +185,27 @@
 #' standardised deviation over the rows (a single-step max-T interval;
 #' Hothorn, Bretz & Westfall, 2008), so that the intervals hold jointly.
 #' The ROPE criterion of \code{"detected"} is a criterion of size and is
-#' not adjusted. For \code{"item_group"}, the common and the specific
-#' tables are adjusted separately. In simulations of rater x item tables
+#' not adjusted. In simulations of rater x item tables
 #' (6 or 12 raters, 4 items, 200 or 400 persons), the simultaneous flags
 #' gave at least one false flag in 6% to 13% of the tables and flagged
-#' 54% to 100% of the cells with a bias of 1 logit. For \code{"group"}
-#' with the Gini anchor (same design, half the persons in each group,
-#' differential severity of 1 logit for none, one or two raters), at most
-#' 5% of the tables had a false flag, and 31% to 100% of the raters with
-#' differential severity were flagged, the fewest with 12 raters and 200
-#' persons. The median anchor flagged more of them but gave false flags in
-#' up to 22% of the tables, the mean in up to 93% when two raters favoured
-#' the same group. \code{"item_group"} has not yet been evaluated in
-#' simulations.
+#' 54% to 100% of the cells with a bias of 1 logit. With a halo of SD 0.6
+#' logits in the ratings and \code{(1 | facet:person)} in the model, this was
+#' 4% to 11% and 55% to 100%, and the results were similar without the term.
+#'
+#' For \code{"group"}, simulations with two raters per person (6 or 12
+#' raters, 4 items, 200 or 400 persons) gave at least one false flag in 0% to
+#' 6% of the tables with the Gini anchor. It flagged 56% to 98% of the raters
+#' with a differential severity of 1 logit, but only 15% to 18% with 12 raters
+#' and 200 persons (33 persons per rater), where the mean of the unaffected
+#' raters as anchor flagged 28% to 42%. A table without flags is weak evidence
+#' of no differential severity in such designs. The mean anchor should not be
+#' used when several raters can favour the same group, because their mean
+#' moves all other raters in the other direction. If the ratings have a halo,
+#' include \code{(1 | facet:person)} in \code{model}. In simulations with a
+#' halo SD of 0.6 logits, 4% to 17% of the tables had a false flag without
+#' this term and 0% to 7% with it (Gini anchor). The studies are reported in
+#' full at
+#' \url{https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-interaction.html}.
 #'
 #' @references
 #' Andrich, D., & Hagquist, C. (2012). Real and artificial differential item
@@ -219,6 +232,10 @@
 #' (2021). Anchor point selection: Scale alignment based on an inequality
 #' criterion. \emph{Applied Psychological Measurement}, \emph{45}(3),
 #' 214--230. \doi{10.1177/0146621621990743}
+#'
+#' Wind, S. A., & Ge, Y. (2021). Detecting rater biases in sparse
+#' rater-mediated assessment networks. \emph{Educational and Psychological
+#' Measurement}, \emph{81}(5), 996--1022. \doi{10.1177/0013164420988108}
 #'
 #' @seealso \code{\link{facet_parameters}}, \code{\link{infit_statistic}},
 #'   \code{\link{dif_statistic}}
@@ -253,8 +270,7 @@
 #' }
 #' @export
 interaction_statistic <- function(model, facet_var,
-                                  interaction = c("item", "group",
-                                                  "item_group"),
+                                  interaction = c("item", "group"),
                                   group_var = NULL, item_var = item,
                                   person_var = id, data = NULL,
                                   prob = 0.95, rope = 0.5,
@@ -277,7 +293,7 @@ interaction_statistic <- function(model, facet_var,
   }
   if (interaction == "item" && !is.null(group_name)) {
     stop("`", fun, "()`: `group_var` is only used with interaction = ",
-         "\"group\" or \"item_group\".", call. = FALSE)
+         "\"group\".", call. = FALSE)
   }
   if (interaction != "item" && is.null(group_name)) {
     stop("`", fun, "()`: interaction = \"", interaction, "\" needs ",
@@ -315,320 +331,76 @@ interaction_statistic <- function(model, facet_var,
   ci <- match(cell_lab, levels(fr$cell))
   cell_item  <- fr$cell_item[ci]
   cell_facet <- fr$cell_facet[ci]
-  k <- length(cell_lab)
-  persons <- sort(unique(fs$model$data[[person_name]]))
-
-  gi <- NULL
-  group_levels <- NULL
-  if (!is.null(group_name)) {
-    gm <- .interaction_person_groups(model, data, persons, person_name,
-                                     group_name, fun)
-    gi <- gm$index
-    group_levels <- gm$levels
-  }
 
   facet_block <- match(cell_facet, fr$facet_levels)
   item_block  <- match(cell_item, fr$item_levels)
-  layers <- switch(
-    interaction,
-    item = list(cell = list(block = NULL, n_block = k, split = FALSE)),
-    item_group = list(
-      cell = list(block = NULL, n_block = k, split = TRUE),
-      item = list(block = item_block, n_block = length(fr$item_levels),
-                  split = TRUE)
-    )
-  )
 
   draw_ids <- .select_draw_ids(model, ndraws_use)
   per_draw <- .cond_map_draws(fs$model, draw_ids, dd$n_cat_max,
                               .interaction_draw,
                               person_idx = dd$person_idx,
-                              item_idx = dd$item_idx, x_obs = dd$x_obs,
-                              layers = layers, gi = gi)
-  stack <- function(layer, what) {
-    do.call(rbind, lapply(per_draw, function(x) x[[layer]][[what]]))
-  }
-  counts <- lapply(names(layers), function(l) per_draw[[1L]][[l]]$n)
-  names(counts) <- names(layers)
+                              item_idx = dd$item_idx, x_obs = dd$x_obs)
+  counts <- per_draw[[1L]]$n
 
+  # Severity sign: positive = lower ratings than expected. Anchored by
+  # median polish of the posterior means of observed minus replicated,
+  # the same offsets for every draw, so a main
+  # effect that the model shrank (a random facet) does not show up as
+  # bias in every cell, and a biased cell does not spread into the other
+  # cells of its element and item, as it does with mean centring
+  # (dev/interaction-anchor.qmd). Polishing each draw instead gives
+  # heavy-tailed draws and simultaneous intervals far too wide
+  # (dev/interaction-multiplicity.qmd). The offsets are taken from the
+  # observed values, so observed minus replicated are the residuals.
+  obs <- -do.call(rbind, lapply(per_draw, `[[`, "obs"))
+  rep <- -do.call(rbind, lapply(per_draw, `[[`, "rep"))
+  # A cell whose persons all have an extreme total score has no
+  # conditional variance, so no information and NA in every draw
+  keep <- counts > 0 & colSums(!is.finite(obs)) == 0
+  if (!any(keep)) {
+    stop("`", fun, "()`: no ", item_name, " x ", facet_name, " cell has ",
+         "persons with information (all have extreme total scores).",
+         call. = FALSE)
+  }
+  if (!all(keep)) {
+    message("`", fun, "()`: ", sum(!keep), " ", item_name, " x ",
+            facet_name, " cell(s) have no persons with information and ",
+            "are left out.")
+  }
+  obs <- obs[, keep, drop = FALSE]
+  rep <- rep[, keep, drop = FALSE]
+  off <- .median_polish_offsets(matrix(colMeans(obs - rep), 1L),
+                                facet_block[keep], item_block[keep])[1L, ]
+  obs <- sweep(obs, 2L, off)
+  lab <- tibble::tibble(.cell = factor(cell_lab[keep],
+                                       levels = levels(fr$cell)))
+  lab <- .label_cells(lab, fr, item_name, facet_name)
+  lab$n_persons <- counts[keep]
+  res <- .interaction_summary(obs, rep, lab, prob, rope, "Bias", adjust)
   settings <- list(interaction = interaction, prob = prob, rope = rope,
-                   adjust = adjust,
-                   item_var = item_name, facet_var = facet_name,
-                   person_var = person_name, group_var = group_name,
-                   group_levels = group_levels)
-
-  if (interaction == "item") {
-    # Severity sign: positive = lower ratings than expected. Anchored by
-    # median polish of the posterior means of observed minus replicated,
-    # the same offsets for every draw, so a main
-    # effect that the model shrank (a random facet) does not show up as
-    # bias in every cell, and a biased cell does not spread into the other
-    # cells of its element and item, as it does with mean centring
-    # (dev/interaction-anchor.qmd). Polishing each draw instead gives
-    # heavy-tailed draws and simultaneous intervals far too wide
-    # (dev/interaction-multiplicity.qmd). The offsets are taken from the
-    # observed values, so observed minus replicated are the residuals.
-    obs <- -stack("cell", "obs")
-    rep <- -stack("cell", "rep")
-    # A cell whose persons all have an extreme total score has no
-    # conditional variance, so no information and NA in every draw
-    keep <- counts$cell > 0 & colSums(!is.finite(obs)) == 0
-    if (!any(keep)) {
-      stop("`", fun, "()`: no ", item_name, " x ", facet_name, " cell has ",
-           "persons with information (all have extreme total scores).",
-           call. = FALSE)
-    }
-    if (!all(keep)) {
-      message("`", fun, "()`: ", sum(!keep), " ", item_name, " x ",
-              facet_name, " cell(s) have no persons with information and ",
-              "are left out.")
-    }
-    obs <- obs[, keep, drop = FALSE]
-    rep <- rep[, keep, drop = FALSE]
-    off <- .median_polish_offsets(matrix(colMeans(obs - rep), 1L),
-                                  facet_block[keep], item_block[keep])[1L, ]
-    obs <- sweep(obs, 2L, off)
-    lab <- tibble::tibble(.cell = factor(cell_lab[keep],
-                                         levels = levels(fr$cell)))
-    lab <- .label_cells(lab, fr, item_name, facet_name)
-    lab$n_persons <- counts$cell[keep]
-    res <- .interaction_summary(obs, rep, lab, prob, rope, "Bias", adjust)
-    return(list(summary = res$summary, common = NULL, draws = res$draws,
-                common_draws = NULL, settings = settings))
-  }
-
-  # item_group: common item DIF and the facet-specific part
-  ni <- length(fr$item_levels)
-  n_ref_c <- counts$cell[seq_len(k)]
-  n_foc_c <- counts$cell[k + seq_len(k)]
-  n_ref_i <- counts$item[seq_len(ni)]
-  n_foc_i <- counts$item[ni + seq_len(ni)]
-  keep_c <- n_ref_c > 0 & n_foc_c > 0
-  keep_i <- n_ref_i > 0 & n_foc_i > 0
-  if (sum(keep_i) < 2L) {
-    stop("`", fun, "()`: fewer than two items are rated in both groups, ",
-         "so item DIF is not defined.", call. = FALSE)
-  }
-  if (!all(keep_c)) {
-    message("`", fun, "()`: ", sum(!keep_c), " ", item_name, " x ",
-            facet_name, " cell(s) have no persons with information in one ",
-            "of the groups and are left out.")
-  }
-  item_contrast <- function(m) {
-    d <- m[, ni + seq_len(ni), drop = FALSE] - m[, seq_len(ni), drop = FALSE]
-    d[, !keep_i] <- NA
-    d - rowMeans(d, na.rm = TRUE)
-  }
-  cell_contrast <- function(m, common) {
-    d <- m[, k + seq_len(k), drop = FALSE] - m[, seq_len(k), drop = FALSE]
-    d[, !keep_c] <- NA
-    # Subtract the common item DIF, then centre within each facet element
-    # over the items it has. In that order the specific DIF sums to zero
-    # within every element also when an element lacks items (incomplete
-    # designs, cells dropped by keep_c); the common DIF is centred over
-    # all items, so centring first would leave a constant shift.
-    d <- d - common[, item_block, drop = FALSE]
-    for (f in unique(facet_block)) {
-      cols <- which(facet_block == f)
-      d[, cols] <- d[, cols, drop = FALSE] -
-        rowMeans(d[, cols, drop = FALSE], na.rm = TRUE)
-    }
-    d
-  }
-  com_obs <- item_contrast(stack("item", "obs"))
-  com_rep <- item_contrast(stack("item", "rep"))
-  spec_obs <- cell_contrast(stack("cell", "obs"), com_obs)
-  spec_rep <- cell_contrast(stack("cell", "rep"), com_rep)
-
-  lab_i <- tibble::tibble(i = factor(fr$item_levels[keep_i],
-                                     levels = fr$item_levels),
-                          n_reference = n_ref_i[keep_i],
-                          n_focal = n_foc_i[keep_i])
-  names(lab_i)[1] <- item_name
-  com <- .interaction_summary(com_obs[, keep_i, drop = FALSE],
-                              com_rep[, keep_i, drop = FALSE], lab_i, prob,
-                              rope, "DIF", adjust)
-  lab_c <- tibble::tibble(.cell = factor(cell_lab[keep_c],
-                                         levels = levels(fr$cell)))
-  lab_c <- .label_cells(lab_c, fr, item_name, facet_name)
-  lab_c$n_reference <- n_ref_c[keep_c]
-  lab_c$n_focal <- n_foc_c[keep_c]
-  spec <- .interaction_summary(spec_obs[, keep_c, drop = FALSE],
-                               spec_rep[, keep_c, drop = FALSE], lab_c,
-                               prob, rope, "DIF", adjust)
-  list(summary = spec$summary, common = com$summary, draws = spec$draws,
-       common_draws = com$draws, settings = settings)
+                   adjust = adjust, item_var = item_name,
+                   facet_var = facet_name, person_var = person_name)
+  list(summary = res$summary, draws = res$draws, settings = settings)
 }
 
-# Person to group mapping for interaction_statistic(). Returns
-# list(index = 1/2 per person in `persons` order, levels).
-.interaction_person_groups <- function(model, data, persons, person_name,
-                                       group_name, fun) {
-  src <- if (is.null(data)) model$data else as.data.frame(data)
-  for (v in c(person_name, group_name)) {
-    if (!v %in% names(src)) {
-      stop("`", fun, "()`: variable '", v, "' not found in ",
-           if (is.null(data)) "the model data" else "`data`", ".",
-           if (is.null(data) && v == group_name)
-             " Variables not in the model formula are dropped by brms, so pass the original data via `data`.",
-           call. = FALSE)
-    }
-  }
-  g <- src[[group_name]]
-  if (!is.factor(g)) g <- factor(g)
-  g <- droplevels(g)
-  pid <- as.character(src[[person_name]])
-  ok <- !is.na(g)
-  pairs <- unique(data.frame(p = pid[ok], g = as.character(g[ok]),
-                             stringsAsFactors = FALSE))
-  if (anyDuplicated(pairs$p)) {
-    stop("`", fun, "()`: '", group_name, "' must have one value per ",
-         person_name, ", but some persons have several.", call. = FALSE)
-  }
-  pg <- pairs$g[match(as.character(persons), pairs$p)]
-  if (anyNA(pg)) {
-    stop("`", fun, "()`: ", sum(is.na(pg)), " ", person_name,
-         "(s) in the model have no value of '", group_name, "'.",
-         call. = FALSE)
-  }
-  lev <- intersect(levels(g), unique(pg))
-  if (length(lev) != 2L) {
-    stop("`", fun, "()`: '", group_name, "' must have exactly 2 levels ",
-         "among the persons in the model. Found: ", length(lev), ".",
-         call. = FALSE)
-  }
-  list(index = match(pg, lev), levels = lev)
-}
-
-# Score distribution of a set of items: the convolution of their weight
-# rows (n x C), scaled to a maximum of 1.
-.esf_vector <- function(W) {
-  out <- 1
-  for (i in seq_len(nrow(W))) {
-    out <- .conv_full(out, W[i, ])
-    out <- out / max(out)
-  }
-  out
-}
-
-# Full (open) convolution of two non-negative vectors.
-.conv_full <- function(a, b) {
-  la <- length(a)
-  out <- numeric(la + length(b) - 1L)
-  for (j in seq_along(b)) {
-    if (b[j] == 0) next
-    idx <- j:(j + la - 1L)
-    out[idx] <- out[idx] + b[j] * a
-  }
-  out
-}
-
-# Conditional mean and variance of each person's summed score in each
-# block of items, given the person's total score. block maps the k item
-# columns to 1..n_block. Returns list(E, V), n_persons x n_block, NA where
-# a person has no items in a block.
-.cond_block_moments <- function(st, block, n_block) {
-  n_persons <- length(st$r)
-  E <- V <- matrix(NA_real_, nrow = n_persons, ncol = n_block)
-  for (u in seq_along(st$groups)) {
-    g <- st$groups[[u]]
-    na <- sum(g$answered)
-    if (na == 0L) next
-    pos_items <- st$pos_item[u, seq_len(na)]
-    Wu <- matrix(st$W[u, seq_len(na), ], nrow = na)
-    b_u <- block[pos_items]
-    ub <- unique(b_u)
-    gam <- lapply(ub, function(b) .esf_vector(Wu[b_u == b, , drop = FALSE]))
-    idx <- match(st$r[g$members], g$r_vals)
-    for (j in seq_along(ub)) {
-      rest <- 1
-      for (j2 in seq_along(ub)[-j]) {
-        rest <- .conv_full(rest, gam[[j2]])
-        rest <- rest / max(rest)
-      }
-      s <- seq_along(gam[[j]]) - 1L
-      nr <- length(rest)
-      P <- matrix(0, nrow = length(g$r_vals), ncol = length(s))
-      for (si in seq_along(s)) {
-        t <- g$r_vals - s[si]
-        ok <- t >= 0L & t < nr
-        P[ok, si] <- gam[[j]][si] * rest[t[ok] + 1L]
-      }
-      tot <- rowSums(P)
-      if (any(!is.finite(tot) | tot <= 0)) {
-        stop("Conditional probabilities underflowed. The test may have ",
-             "too many items or too extreme thresholds for this method.",
-             call. = FALSE)
-      }
-      P <- P / tot
-      e <- as.vector(P %*% s)
-      v <- as.vector(P %*% s^2) - e^2
-      E[g$members, ub[j]] <- e[idx]
-      V[g$members, ub[j]] <- pmax(v[idx], 0)
-    }
-  }
-  list(E = E, V = V)
-}
-
-# Summed scores per person and block (n_persons x n_block), NA where a
-# person has no items in the block.
-.block_sums <- function(x, block, n_block) {
-  B <- matrix(0, nrow = length(block), ncol = n_block)
-  B[cbind(seq_along(block), block)] <- 1
-  has <- (!is.na(x)) %*% B > 0
-  x0 <- x
-  x0[is.na(x0)] <- 0
-  S <- x0 %*% B
-  S[!has] <- NA
-  S
-}
-
-# One draw of interaction_statistic(). For each layer (a partition of the
-# item columns into blocks, optionally split by person group) returns
-# obs and rep (T / I per element, higher-than-expected positive) and n
-# (persons with information per element).
-.interaction_draw <- function(prob, person_idx, item_idx, x_obs, layers,
-                              gi = NULL) {
-  k <- ncol(x_obs)
+# One draw of interaction_statistic(interaction = "item"). Returns obs and
+# rep (T / I per cell, higher-than-expected positive) and n (persons with
+# information per cell).
+.interaction_draw <- function(prob, person_idx, item_idx, x_obs) {
   st <- .cond_draw_setup(prob, person_idx, item_idx, x_obs)
   x_rep <- .cond_replicate(st)
   x_rep[is.na(x_obs)] <- NA
-  mo <- NULL
-  out <- lapply(layers, function(L) {
-    if (is.null(L$block)) {
-      if (is.null(mo)) mo <<- .cond_moments(st, k)
-      E <- mo$E
-      V <- mo$V
-      S_obs <- x_obs
-      S_rep <- x_rep
-    } else {
-      bm <- .cond_block_moments(st, L$block, L$n_block)
-      E <- bm$E
-      V <- bm$V
-      S_obs <- .block_sums(x_obs, L$block, L$n_block)
-      S_rep <- .block_sums(x_rep, L$block, L$n_block)
-    }
-    nb <- L$n_block
-    n_elem <- if (L$split) 2L * nb else nb
-    elem <- col(E)
-    if (L$split) elem <- elem + (gi - 1L) * nb
-    use <- which(!is.na(V) & V > 1e-12)
-    e <- elem[use]
-    sum_by <- function(v) {
-      res <- numeric(n_elem)
-      s <- rowsum(v, e)
-      res[as.integer(rownames(s))] <- s[, 1L]
-      res
-    }
-    info <- sum_by(V[use])
-    n <- sum_by(rep(1, length(use)))
-    info[info <= 0] <- NA
-    list(obs = sum_by(S_obs[use] - E[use]) / info,
-         rep = sum_by(S_rep[use] - E[use]) / info,
-         n = as.integer(n))
-  })
-  names(out) <- names(layers)
-  out
+  mo <- .cond_moments(st, ncol(x_obs))
+  use <- !is.na(mo$V) & mo$V > 1e-12
+  sum_by <- function(v) {
+    v[!use] <- 0
+    colSums(v)
+  }
+  info <- sum_by(mo$V)
+  info[info <= 0] <- NA
+  list(obs = sum_by(x_obs - mo$E) / info,
+       rep = sum_by(x_rep - mo$E) / info,
+       n = as.integer(colSums(use)))
 }
 
 # Summary rows from the observed and replicated draws (draws x elements).
@@ -751,7 +523,8 @@ interaction_statistic <- function(model, facet_var,
                                      person_name, item_name, prob, rope,
                                      adjust, anchor, refit, fun, ...) {
   src <- if (is.null(data)) model$data else as.data.frame(data)
-  for (v in c(person_name, facet_name, group_name)) {
+  resp_name <- all.vars(stats::formula(model)$formula[[2L]])[1L]
+  for (v in c(person_name, facet_name, group_name, resp_name)) {
     if (!v %in% names(src)) {
       stop("`", fun, "()`: variable '", v, "' not found in ",
            if (is.null(data)) "the model data" else "`data`", ".",
@@ -760,14 +533,23 @@ interaction_statistic <- function(model, facet_var,
            call. = FALSE)
     }
   }
+  # Only the ratings behind the model: brms drops rows with a missing response
+  # or predictor, and they must not count as ratings below
+  model_vars <- intersect(all.vars(stats::formula(model)$formula), names(src))
+  src <- src[stats::complete.cases(src[model_vars]) &
+               as.character(src[[person_name]]) %in%
+                 as.character(model$data[[person_name]]), , drop = FALSE]
+  if (!nrow(src)) {
+    stop("`", fun, "()`: `data` has no ratings of the persons in the model.",
+         call. = FALSE)
+  }
   g <- src[[group_name]]
   if (!is.factor(g)) g <- factor(g)
   g <- droplevels(g)
   pid <- as.character(src[[person_name]])
   # brms would drop the ratings of persons without a group from the refit
   # without saying so; stop as the other interactions do
-  in_model <- pid %in% as.character(model$data[[person_name]])
-  no_group <- unique(pid[in_model & is.na(g)])
+  no_group <- unique(pid[is.na(g)])
   if (length(no_group)) {
     stop("`", fun, "()`: ", length(no_group), " ", person_name,
          "(s) in the model have no value of '", group_name, "'.",
@@ -793,8 +575,7 @@ interaction_statistic <- function(model, facet_var,
          facet_name, " element. In such a design differential severity ",
          "toward a group cannot be separated from the persons' locations, ",
          "except by assuming that the groups differ by the same amount ",
-         "among every ", facet_name, " element's persons. ",
-         "interaction = \"item_group\" works in such designs.",
+         "among every ", facet_name, " element's persons.",
          call. = FALSE)
   }
   ok <- !is.na(g)
@@ -808,24 +589,57 @@ interaction_statistic <- function(model, facet_var,
          "groups, so their differential severity cannot be estimated.",
          call. = FALSE)
   }
+  # Persons rated by several elements, who separate differential severity
+  # from the persons' locations
+  shared <- pairs$p %in% names(n_per_person)[n_per_person > 1L]
+  n_shared <- table(factor(pairs$f[shared], levels = lev), pairs$g[shared])
+  n_several <- sum(n_per_person > 1L)
+  if (n_several < length(n_per_person) / 2) {
+    message("`", fun, "()`: ", n_several, " of ", length(n_per_person),
+            " persons are rated by more than one ", facet_name, " element. ",
+            "With few such persons, the estimates rest mainly on the ",
+            "assumption that the groups differ by the same amount among ",
+            "every ", facet_name, " element's persons.")
+  }
   settings <- list(interaction = "group", prob = prob, rope = rope,
                    adjust = adjust, anchor = anchor, anchor_element = NULL,
                    item_var = item_name, facet_var = facet_name,
                    person_var = person_name, group_var = group_name,
                    group_levels = levels(g))
 
+  # Fixed facet main effects, so that shrinkage does not reach the contrasts
+  fx <- .fixed_main_effect(model, src, facet_name, fun)
+
+  # dif_statistic() sees the facet as already fixed, so its priors are set here.
+  # A prior from the user on the same coefficient wins.
+  dots <- list(...)
+  if (.has_class_b_prior(dots$prior)) {
+    message("`", fun, "()`: the prior on class \"b\" does not apply to the ",
+            "group and differential severity effects",
+            if (fx$added) paste0(" or to the ", facet_name, " effects that ",
+                                 "replace the random intercept"),
+            ", which keep their own priors. Set priors on them by ",
+            "coefficient (see ?dif_statistic, Details).")
+  }
+  if (fx$added) {
+    dots$prior <- .merge_priors(
+      dots$prior, .main_effect_prior(facet_name, nlevels(fx$data[[facet_name]]))
+    )
+  }
+
   # The facet takes the place of the item in dif_statistic()
-  res <- suppressMessages(dif_statistic(
-    model, group_var = !!rlang::sym(group_name),
-    item_var = !!rlang::sym(facet_name),
-    person_var = !!rlang::sym(person_name), data = src, anchor = "mean",
-    prob = prob, rope = rope, refit = refit, ...
-  ))
+  res <- suppressMessages(do.call(dif_statistic, c(
+    list(fx$model, group_var = as.name(group_name),
+         item_var = as.name(facet_name), person_var = as.name(person_name),
+         data = fx$data, anchor = "mean", prob = prob, rope = rope,
+         refit = refit),
+    dots
+  )))
   if (!refit) {
     message("`", fun, "()`: refit model constructed but not fitted ",
             "(refit = FALSE).")
-    return(list(summary = NULL, impact = NULL, common = NULL, draws = NULL,
-                common_draws = NULL, impact_draws = NULL,
+    return(list(summary = NULL, impact = NULL, draws = NULL,
+                impact_draws = NULL,
                 refit_model = NULL, refit_formula = res$dif_formula,
                 refit_data = res$dif_data, refit_prior = res$dif_prior,
                 settings = settings))
@@ -837,7 +651,9 @@ interaction_statistic <- function(model, facet_var,
   settings$anchor_element <- anc$element
   lab <- tibble::tibble(f = factor(lev, levels = lev),
                         n_reference = as.integer(n_tab[, 1L]),
-                        n_focal = as.integer(n_tab[, 2L]))
+                        n_focal = as.integer(n_tab[, 2L]),
+                        n_reference_shared = as.integer(n_shared[, 1L]),
+                        n_focal_shared = as.integer(n_shared[, 2L]))
   names(lab)[1] <- facet_name
   summ <- .draws_summary(anc$draws, lab, prob, rope, "Bias", adjust)
   if (!is.null(anc$element)) {
@@ -854,8 +670,8 @@ interaction_statistic <- function(model, facet_var,
                                lower = imp$lower, upper = imp$upper)
   draws <- anc$draws
   colnames(draws) <- NULL
-  list(summary = summ, impact = impact_tbl, common = NULL, draws = draws,
-       common_draws = NULL, impact_draws = impact,
+  list(summary = summ, impact = impact_tbl, draws = draws,
+       impact_draws = impact,
        refit_model = res$dif_model, refit_formula = res$dif_formula,
        settings = settings)
 }

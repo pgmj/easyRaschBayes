@@ -180,7 +180,7 @@
 #'   \item \strong{Dichotomous models}
 #'     (\code{family = bernoulli()}): The baseline
 #'     \code{response ~ 1 + (1 | item) + (1 | id)} becomes
-#'     \code{response ~ 1 + (1 | item) + (1 | id) + g + difc1 + ... +
+#'     \code{response ~ 1 + (1 | id) + item + g + difc1 + ... +
 #'     difc(K-1)}.
 #'   \item \strong{Polytomous uniform DIF}
 #'     (\code{dif_type = "uniform"}): The baseline
@@ -216,6 +216,15 @@
 #' \code{dif_prior}. A prior on the whole class \code{"b"} does not
 #' change them, because brms gives coefficient-specific priors
 #' precedence.
+#'
+#' A random item intercept \code{(1 | item)} in the baseline model is
+#' replaced by fixed item effects in the DIF model (sum-to-zero contrasts
+#' from \code{\link{contr_sum_zero}} with normal(0, 5) priors). A random
+#' effect is shrunk toward zero, and what the shrinkage leaves out would
+#' appear as DIF in the easiest and the most difficult items. In a small
+#' simulation with 8 items this was about 0.13 logits for items at -1.5 and
+#' 1.5 logits with 100 persons, and 0.04 with 400. If the baseline model has no
+#' intercept (\code{0 + (1 | item)}), the DIF model gets one.
 #'
 #' The baseline model must not contain \code{group_var} for these two
 #' models, since the DIF model adds the group effect itself.
@@ -265,12 +274,13 @@
 #' In simulations of uniform DIF with a 3-category partial credit model,
 #' 6 or 10 items, 400 or 800 persons and DIF of 0.8 logits in none or two
 #' items, items without DIF were flagged (credible interval excluding
-#' zero) in 4.0--5.5\% of cases with the true anchor, 0.9--3.0\% with the
-#' Gini anchor and up to 72\% with the mean anchor when both DIF items
+#' zero) in 4.0--5.5% of cases with the true anchor, 0.9--3.0% with the
+#' Gini anchor and up to 72% with the mean anchor when both DIF items
 #' favoured the same group. The Gini anchor detected DIF somewhat less
 #' often than the true anchor at 400 persons. A smaller simulation of
-#' threshold-level DIF gave the same pattern. Results and code are in the
-#' package's development repository (\code{dev/dif-anchor-studies.qmd}).
+#' threshold-level DIF gave the same pattern. The studies are reported in
+#' full at
+#' \url{https://pgmj.github.io/rasch_book/chapters/bayes-dif.html}.
 #'
 #' \strong{Continuous covariate.} With \code{covariate_var}, the 0/1
 #' indicator \code{g} is replaced by \code{(covariate - mean) / (high -
@@ -287,11 +297,11 @@
 #' \code{dif_model}.
 #' The person distribution has the same variance at every covariate value.
 #' In a simulation with 400 persons, 8 items with 4 categories and the Gini
-#' anchor, 3.1--4.3\% of the items without DIF had an interval that excluded
+#' anchor, 3.1--4.3% of the items without DIF had an interval that excluded
 #' zero, also when the latent mean was curved or the latent variance changed
-#' along the covariate. A linear DIF of 0.8 logits was found in 91\% of
-#' cases, and DIF that rose and then fell by the same amount in 2\%
-#' (\code{dev/dif-covariate-study.qmd} in the development repository).
+#' along the covariate. A linear DIF of 0.8 logits was found in 91% of
+#' cases, and DIF that rose and then fell by the same amount in 2%. This
+#' study is reported in the same chapter.
 #'
 #' \strong{Spacing.} For \code{dif_type = "non-uniform"}, the element
 #' \code{spacing} compares the distances between adjacent thresholds
@@ -351,40 +361,6 @@
 #' library(tidyr)
 #' library(tibble)
 #'
-#' # --- Dichotomous Rasch with DIF testing ---
-#'
-#' set.seed(123)
-#' df <- expand.grid(item = paste0("I", 1:10), id = 1:200) %>%
-#'   mutate(
-#'     gender = rep(sample(c("M", "F"), 200, TRUE), each = 10),
-#'     theta  = rep(rnorm(200), each = 10),
-#'     delta  = rep(seq(-2, 2, length.out = 10), 200),
-#'     dif    = ifelse(item == "I3" & gender == "F", 1.0,
-#'              ifelse(item == "I7" & gender == "F", -0.8, 0)),
-#'     p      = plogis(theta - delta - dif),
-#'     response = rbinom(n(), 1, p)
-#'   )
-#'
-#' fit_base <- brm(
-#'   response ~ 1 + (1 | item) + (1 | id),
-#'   data   = df,
-#'   family = bernoulli(),
-#'   chains = 4, 
-#'   cores  = 2, # use more cores if you have
-#'   iter   = 1000 # use at least 2000 
-#' )
-#'
-#' dif_result <- dif_statistic(
-#'   model     = fit_base,
-#'   group_var = gender,
-#'   data      = df
-#' )
-#'
-#' dif_result$summary
-#' dif_result$plot
-#'
-#' # --- Partial Credit Model: uniform DIF ---
-#'
 #' # The first 200 persons with gender recorded
 #' df_pcm <- na.omit(phq9[, 1:10])[1:200, ] %>%
 #'   mutate(across(q1:q9, ~ .x + 1)) %>%
@@ -403,27 +379,25 @@
 #'
 #' # Uniform DIF (default): one shift per item, Gini anchor
 #' dif_uni <- dif_statistic(fit_pcm, group_var = gender, data = df_pcm)
+#' dif_uni$summary
 #' dif_uni$plot
 #' dif_uni$anchor_criterion
 #' dif_uni$anchor_plot
 #'
-#' # Non-uniform DIF: threshold-level effects
-#' dif_nu <- dif_statistic(fit_pcm, group_var = gender, data = df_pcm,
-#'                          dif_type = "non-uniform")
-#' dif_nu$summary
-#' dif_nu$plot
+#' # Not run here, to save time:
 #'
-#' # DIF by age, comparing persons aged 65 and 25
-#' df_age <- na.omit(phq9[, c(paste0("q", 1:9), "age")])[1:200, ] %>%
-#'   mutate(across(q1:q9, ~ .x + 1)) %>%
-#'   rownames_to_column("id") %>%
-#'   pivot_longer(!c(id, age),
-#'                names_to = "item", values_to = "response")
-#' fit_age <- update(fit_pcm, newdata = df_age)
-#' dif_age <- dif_statistic(fit_age, covariate_var = age, data = df_age,
-#'                          covariate_values = c(25, 65))
-#' dif_age$summary
-#' dif_age$plot
+#' # Non-uniform DIF: threshold-level effects
+#' # dif_nu <- dif_statistic(fit_pcm, group_var = gender, data = df_pcm,
+#' #                         dif_type = "non-uniform")
+#'
+#' # DIF by age, comparing persons aged 65 and 25. The model has to be fitted
+#' # to data with an age column, here called df_age.
+#' # dif_age <- dif_statistic(fit_age, covariate_var = age, data = df_age,
+#' #                          covariate_values = c(25, 65))
+#'
+#' # Dichotomous Rasch models work in the same way, for example
+#' # brm(response ~ 1 + (1 | item) + (1 | id), data = df,
+#' #     family = bernoulli())
 #' }
 #'
 #' @importFrom brms brm bf as_draws_df ndraws
@@ -588,6 +562,18 @@ dif_statistic <- function(
          "effect.", call. = FALSE)
   }
 
+  # Fixed item effects, so that shrinkage does not reach the DIF contrasts.
+  # fit_model is the model that is updated; `model` is returned unchanged.
+  fit_model <- model
+  item_added <- FALSE
+  if (!is_ordinal || dif_type == "uniform") {
+    fx <- .fixed_main_effect(model, dif_data, item_name, "dif_statistic")
+    fit_model <- fx$model
+    dif_data <- fx$data
+    item_added <- fx$added
+    base_formula <- formula(fit_model)$formula
+  }
+
   resp_text <- deparse(base_formula[[2]], width.cutoff = 500)
   rhs_text  <- deparse(base_formula[[3]], width.cutoff = 500)
 
@@ -632,7 +618,10 @@ dif_statistic <- function(
       )),
       lapply(contrast_names, function(nm) {
         brms::set_prior("normal(0, 1)", class = "b", coef = nm)
-      })
+      }),
+      # Wide, but proper: with a flat prior, an item that all persons answer
+      # in the same way would have no proper posterior
+      if (item_added) list(.main_effect_prior(item_name, n_items))
     ))
   } else {
     # Non-uniform: thresholds per item x group. Labels are built from
@@ -660,22 +649,18 @@ dif_statistic <- function(
   # same coefficient. A class-level "b" prior does not: brms ranks our
   # coefficient-specific priors above it.
   dots <- list(...)
-  if (!is.null(dif_prior) && inherits(dots$prior, "brmsprior")) {
-    up <- as.data.frame(dots$prior)
-    class_b <- up$class == "b" & up$coef == "" & up$dpar == "" &
-      up$nlpar == ""
-    if (any(class_b)) {
-      message("The prior on class \"b\" does not apply to the DIF and ",
-              "group effects, which keep their own priors. Set priors on ",
-              "them by coefficient (see ?dif_statistic, Details).")
-    }
+  if (!is.null(dif_prior) && .has_class_b_prior(dots$prior)) {
+    message("The prior on class \"b\" does not apply to the DIF and ",
+            "group effects (or to the item effects that replace a ",
+            "random item intercept), which keep their own priors. Set priors on ",
+            "them by coefficient (see ?dif_statistic, Details).")
   }
   fit_prior <- .merge_priors(dots$prior, dif_prior)
 
   if (refit) {
     if (!is.null(fit_prior)) dots$prior <- fit_prior
     dif_model <- do.call(stats::update, c(
-      list(model, formula. = dif_formula, newdata = dif_data),
+      list(fit_model, formula. = dif_formula, newdata = dif_data),
       dots
     ))
   }
@@ -687,8 +672,9 @@ dif_statistic <- function(
             deparse(dif_formula$formula, width.cutoff = 500))
     # update() would also keep the baseline model's own priors. Add those
     # that apply to the DIF model, so brm() with dif_prior reproduces it.
-    base_user <- if (!is.null(model$prior) && "source" %in% names(model$prior)) {
-      model$prior[model$prior$source == "user", , drop = FALSE]
+    base_user <- if (!is.null(fit_model$prior) &&
+                       "source" %in% names(fit_model$prior)) {
+      fit_model$prior[fit_model$prior$source == "user", , drop = FALSE]
     }
     full_prior <- .merge_priors(fit_prior, base_user)
     if (!is.null(full_prior)) {
@@ -1237,6 +1223,22 @@ dif_reanchor <- function(dif_result, anchor = NULL,
   pr[!duplicated(as.data.frame(pr)[, key]), ]
 }
 
+# Does the user's prior have an entry for the whole class "b"?
+#' @keywords internal
+.has_class_b_prior <- function(prior) {
+  if (!inherits(prior, "brmsprior")) return(FALSE)
+  p <- as.data.frame(prior)
+  any(p$class == "b" & p$coef == "" & p$dpar == "" & p$nlpar == "")
+}
+
+# Priors of the k - 1 sum-to-zero contrasts that .fixed_main_effect() adds
+#' @keywords internal
+.main_effect_prior <- function(var, k) {
+  do.call(rbind, lapply(paste0(var, seq_len(k - 1L)), function(nm) {
+    brms::set_prior("normal(0, 5)", class = "b", coef = nm)
+  }))
+}
+
 # Keep the priors that correspond to a parameter of the model, as
 # update.brmsfit() allows invalid ones but brm() does not.
 #' @keywords internal
@@ -1588,4 +1590,135 @@ dif_reanchor <- function(dif_result, anchor = NULL,
   list(estimate = unname(est), sd = unname(sds), lower = unname(lower),
        upper = unname(upper), pd = unname(pd), rope_pct = unname(rope_pct),
        flag = flag)
+}
+
+
+# ── Internal: fixed main effects in the refitted models ──────────
+# Replace the random intercepts of `var` (the item in dif_statistic(), the
+# facet in interaction_statistic(interaction = "group")) with fixed effects
+# (sum-to-zero contrasts). A random effect is shrunk toward zero, and the
+# group indicator is 0/1. The part of a level's location that shrinkage
+# leaves out in the reference group is then taken up by the var x group
+# contrasts, so easy items or lenient raters appear to favour the focal group
+# (dev/interaction-group.qmd, dev/dif-anchor-plan.md).
+# (1 | var), (1 || var) and (1 | gr(var)) are replaced, and (1 | var / x)
+# becomes the fixed effect plus (1 | var:x). With thres(gr = var) or a fixed
+# effect the main effect is not shrunk, and a random intercept is only
+# removed. Priors of the removed term go with it. In a model without an
+# intercept, R would give var one dummy per level instead of the contrasts, so
+# the intercept is put back (.restore_intercept()). Returns the model, the data
+# and whether a fixed effect was added.
+#' @keywords internal
+.fixed_main_effect <- function(model, data, var, fun) {
+  terms <- .sum_terms(model$formula$formula[[3L]])
+  is_bar <- function(x) {
+    is.call(x) && as.character(x[[1L]])[1L] %in% c("|", "||")
+  }
+  bar <- function(x) {
+    while (is.call(x) && identical(x[[1L]], as.name("("))) x <- x[[2L]]
+    if (is_bar(x)) x else NULL
+  }
+  grp <- function(b) {
+    g <- b[[3L]]
+    # (1 | id | facet): the middle part is a correlation label
+    if (is.call(g) && identical(g[[1L]], as.name("gr"))) g <- g[[2L]]
+    g
+  }
+  removed <- FALSE
+  keep <- list()
+  for (tm in terms) {
+    b <- bar(tm)
+    g <- if (!is.null(b)) grp(b)
+    nested <- is.call(g) && identical(g[[1L]], as.name("/")) &&
+      identical(g[[2L]], as.name(var))
+    if (is.null(b) || !(identical(g, as.name(var)) || nested)) {
+      keep <- c(keep, list(tm))
+      next
+    }
+    lhs <- if (is_bar(b[[2L]])) b[[2L]][[2L]] else b[[2L]]
+    if (!identical(as.numeric(if (is.numeric(lhs)) lhs else NA), 1)) {
+      # Random slopes: the intercept cannot be removed without changing them
+      keep <- c(keep, list(tm))
+      next
+    }
+    removed <- TRUE
+    if (nested) {
+      inner <- call(":", g[[2L]], g[[3L]])
+      keep <- c(keep, list(call("(", call("|", 1, inner))))
+    }
+  }
+  roles <- .formula_roles(model, var)
+  if (removed) {
+    model$formula$formula[[3L]] <- if (length(keep)) {
+      Reduce(function(a, b) call("+", a, b), keep)
+    } else 1
+  }
+  if (.formula_roles(model, var)$random) {
+    message("`", fun, "()`: the model has a random term over ", var,
+            " that is not a plain (1 | ", var, "), and it is kept in ",
+            "the refit. Its shrinkage can appear as group differences in ",
+            "the most extreme ", var, " levels.")
+  }
+  if (!removed) return(list(model = model, data = data, added = FALSE))
+  added <- !roles$fixed && !roles$thres
+  if (added) {
+    data[[var]] <- droplevels(factor(data[[var]]))
+    stats::contrasts(data[[var]]) <-
+      contr_sum_zero(levels(data[[var]]))
+    without <- model$formula$formula
+    model$formula$formula[[3L]] <- call("+", without[[3L]], as.name(var))
+    fixed <- Filter(function(tm) is.null(bar(tm)), keep)
+    if (.no_intercept(fixed) &&
+        .n_coef(model, model$formula$formula, data) -
+          .n_coef(model, without, data) == nlevels(data[[var]])) {
+      model <- .restore_intercept(model)
+    }
+  }
+  if (!is.null(model$prior) && "group" %in% names(model$prior)) {
+    model$prior <- model$prior[model$prior$group != var, ,
+                               drop = FALSE]
+  }
+  list(model = model, data = data, added = added)
+}
+
+# Do these fixed terms (a list of calls) leave out the intercept?
+#' @keywords internal
+.no_intercept <- function(terms) {
+  if (!length(terms)) return(FALSE)
+  rhs <- Reduce(function(a, b) call("+", a, b), terms)
+  attr(stats::terms(stats::as.formula(call("~", rhs))), "intercept") == 0L
+}
+
+# Number of population-level coefficients brms gives a formula
+#' @keywords internal
+.n_coef <- function(model, formula, data) {
+  bf <- model$formula
+  bf$formula <- formula
+  p <- as.data.frame(brms::default_prior(bf, data = data,
+                                         family = stats::family(model)))
+  sum(p$class == "b" & p$coef != "" & p$dpar == "" & p$nlpar == "")
+}
+
+# Replace "0 +" with an ordinary intercept
+#' @keywords internal
+.restore_intercept <- function(model) {
+  terms <- .sum_terms(model$formula$formula[[3L]])
+  terms <- terms[!vapply(terms, is.numeric, logical(1))]
+  model$formula$formula[[3L]] <-
+    Reduce(function(a, b) call("+", a, b), terms, 1)
+  model
+}
+
+# The addends of the right-hand side of a formula, as a list of calls. A
+# final "- 1" becomes the term 0, which means the same. Other subtractions are
+# kept as one term with what precedes them.
+.sum_terms <- function(x) {
+  if (is.call(x) && identical(x[[1L]], as.name("-")) && length(x) == 3L &&
+      is.numeric(x[[3L]]) && x[[3L]] == 1) {
+    return(c(.sum_terms(x[[2L]]), list(0)))
+  }
+  if (is.call(x) && identical(x[[1L]], as.name("+")) && length(x) == 3L) {
+    return(c(.sum_terms(x[[2L]]), .sum_terms(x[[3L]])))
+  }
+  list(x)
 }

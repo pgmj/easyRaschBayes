@@ -224,6 +224,12 @@ f_bia <- fc |> filter(truth != 0) |>
   group_by(scenario, raters, raters_f, n, n_f, anchor) |>
   summarise(power = mean(flagged),
             error = mean((estimate - truth) * sign(truth)), .groups = "drop")
+dif_ub <- readRDS("results/dif_anchor_sim.rds")$items |>
+  filter(scenario == "unbalanced", truth == 0,
+         anchor == "median" | (anchor == "gini" & item != gini_item)) |>
+  group_by(anchor, n, k, model) |>
+  summarise(false = mean(flag %in% c("DIF detected", "DIF likely")),
+            .groups = "drop")
 fu <- function(a, null = FALSE) {
   d <- filter(f_unb, anchor == lab_a[a])
   if (null) filter(d, scenario == "No bias") else filter(d, scenario != "No bias")
@@ -324,11 +330,17 @@ ggplot(f_bia, aes(scenario, error, colour = anchor, shape = anchor,
                      legend.position = "bottom")
 ```
 
-With fitted models the ranking is the same as in the table-level
-comparison for two-way tables: median polish keeps the false flags near
+As in the table-level comparison, median polish keeps the false flags near
 or below 5% and recovers the bias, the mean spreads the bias and Gini
-flags too many unbiased cells. Median polish on the posterior means is
-the closest to the true anchor in both false flags and error.
+flags too many unbiased cells. The order of the mean and Gini differs: with
+6 raters the mean flagged
+`r pct(mean(fu("mean")$false[fu("mean")$raters == 6]))`% of the unbiased
+cells and Gini
+`r pct(mean(fu("gini_means")$false[fu("gini_means")$raters == 6]))`%, while
+Gini flagged more than the mean in the 6 x 4 tables above. Median polish on
+the posterior means was closest to the true anchor in false flags. Its
+estimates were closest to the true bias, while the true anchor and Gini
+overestimated it by about the same amount.
 `dev/interaction-multiplicity.qmd` compares the two forms of median polish
 with simultaneous intervals.
 
@@ -344,8 +356,10 @@ with simultaneous intervals.
   With per-draw intervals that noise widens the intervals instead. The DIF
   anchor study with fitted models (`dev/dif-anchor-studies.qmd`, Study 1)
   compared the same one-way anchors per draw: with unbalanced DIF, Gini
-  flagged 0.5% to 2.0% of DIF-free items and the per-draw median 3.8% to
-  14.8%, the highest rates with 6 items. The fixed-SE rule here therefore
+flagged `r rng(dif_ub$false[dif_ub$anchor == "gini"])` of DIF-free items
+(without the anchor item) and the per-draw median
+`r rng(dif_ub$false[dif_ub$anchor == "median"])`, the highest rates with 6
+items. The fixed-SE rule here therefore
   overstates Gini's false flags and understates the median's. For one-way
   contrasts that evidence favours Gini.
 - With 3 raters no method separates a bias from the main effects well.
@@ -357,8 +371,8 @@ with simultaneous intervals.
 Limits of the table-level comparison: independent noise of equal size in
 every cell, a fixed flag rule instead of the per-draw intervals, and only
 effects of 1 logit. The DIF study shows that the flag rule can reverse the
-ranking of Gini and the median. For two-way tables the fitted models gave
-the same ranking as the table-level comparison. The fitted models share
+ranking of Gini and the median. For two-way tables, median polish was the
+best practical choice in both comparisons. The fitted models share
 the limits listed in `dev/interaction-multiplicity.qmd`.
 
 ## Appendix: tables
