@@ -2,14 +2,14 @@
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes locally.
+0 errors | 0 warnings | 0 notes 
 
 ## Test environments
 
 * Local: macOS 26.7.4, R 4.6.2
 * win-devel: Windows, R-devel
 * Local container: Ubuntu 24.04 (aarch64), R 4.6.1
-* TODO: R-hub
+* R-hub: linux and windows R-devel
 
 ## Notes
 
