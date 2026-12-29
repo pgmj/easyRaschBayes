@@ -12,9 +12,7 @@ The frequentist counterpart is
 [`easyRasch2`](https://pgmj.github.io/easyRasch2/), which uses
 conditional maximum likelihood and simulation-based critical values.
 Both packages include the same `phq9` example data, and their vignettes
-analyse it side by side. For broader Rasch-analysis tutorials, see the
-[vignette](https://pgmj.github.io/raschrvignette/RaschRvign.html) for
-the archived package [`easyRasch`](https://pgmj.github.io/easyRasch/).
+both analyse it.
 
 The simulation studies behind the methods are reported in the online
 book [Rasch Measurement
@@ -261,9 +259,6 @@ for setup.
   models](https://pgmj.github.io/easyRaschBayes/articles/mfrm-rasch-analysis.html),
   simulated ratings by raters, with rater severity, fit, bias and halo
   (development version)
-
-There is also a [comparison with frequentist Rasch tools in
-R](https://pgmj.github.io/rasch_bayes_comp.html).
 
 ## Example
 
