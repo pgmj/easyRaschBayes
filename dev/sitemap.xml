@@ -14,6 +14,7 @@
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/dot-gk_gamma_from_tab.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/easyRaschBayes-package.html</loc></url>
+<url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/facet_descriptives.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/facet_parameters.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/fit_statistic_pcm.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/fit_statistic_rm.html</loc></url>
@@ -38,7 +39,10 @@
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_bars.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration_hpcm.html</loc></url>
+<url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_categories.html</loc></url>
+<url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_design.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_map.html</loc></url>
+<url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_profile.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_icc.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_icc_hpcm.html</loc></url>
 <url><loc>https://pgmj.github.io/easyRaschBayes/dev/reference/plot_information.html</loc></url>

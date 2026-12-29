@@ -25,7 +25,7 @@ person locations instead."><meta name="robots" content="noindex"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9006</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -228,14 +228,21 @@ its power for the other pairs, so no minimum number of shared persons is
 applied. The facet variable must be in the model formula.</p>
 <p>Positive same-rater Q3 is not specific to a halo. In simulations, a
 rater with central tendency also showed it when the model had common
-thresholds, and so did the raters who shared persons with an
-inconsistent rater, while the inconsistent rater did not. Rater infit
-(<code><a href="infit_statistic.html">infit_statistic</a></code> with <code>by = "facet"</code>) separates
-these cases: an inconsistent rater underfits, a rater with central
-tendency overfits, and a halo leaves infit near 1. A halo in a single
+thresholds, and so did some raters who shared persons with a halo rater
+or with an inconsistent rater, while the inconsistent rater did not.
+Rater infit (<code><a href="infit_statistic.html">infit_statistic</a></code> with <code>by = "facet"</code>)
+helps to separate these cases: in the simulations an inconsistent rater
+underfitted, a rater with central tendency overfitted, and a halo left
+infit near 1. When several raters have positive same-rater Q3 and infit
+near 1, the one with the largest difference from the replicated values is
+the most likely halo rater. Central tendency and halo can both give infit
+above or below 1, depending on how much the items differ in difficulty
+(Myford &amp; Wolfe, 2004). A halo in a single
 rater was flagged in about half of the simulated datasets with 300
 persons and four categories, and rarely with dichotomous ratings. See
-<code><a href="../articles/mfrm-rasch-analysis.html">vignette("mfrm-rasch-analysis", package = "easyRaschBayes")</a></code>.</p>
+<code><a href="../articles/mfrm-rasch-analysis.html">vignette("mfrm-rasch-analysis", package = "easyRaschBayes")</a></code>. The
+studies with raters are reported in full at
+<a href="https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-fit.html" class="external-link">https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-fit.html</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -248,6 +255,9 @@ values for Yen's Q3: Identification of local dependence in the
 Rasch model using residual correlations.
 <em>Applied Psychological Measurement</em>, <em>41</em>(3), 178–194.
 <a href="https://doi.org/10.1177/0146621616677520" class="external-link">doi:10.1177/0146621616677520</a></p>
+<p>Myford, C. M. &amp; Wolfe, E. W. (2004). Detecting and measuring rater
+effects using many-facet Rasch measurement: Part II. <em>Journal of
+Applied Measurement</em>, <em>5</em>(2), 189–227.</p>
 <p>Bürkner, P.-C. (2021). Bayesian Item Response Modeling in R with
 brms and Stan. <em>Journal of Statistical Software</em>, <em>100</em>,
 1–54. <a href="https://doi.org/10.18637/jss.v100.i05" class="external-link">doi:10.18637/jss.v100.i05</a></p>

@@ -17,7 +17,7 @@ DIF effects."><meta name="robots" content="noindex"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9006</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -325,7 +325,7 @@ the function adds to the data (see below):</p>
 <ul><li><p><strong>Dichotomous models</strong>
 (<code>family = bernoulli()</code>): The baseline
 <code>response ~ 1 + (1 | item) + (1 | id)</code> becomes
-<code>response ~ 1 + (1 | item) + (1 | id) + g + difc1 + ... +
+<code>response ~ 1 + (1 | id) + item + g + difc1 + ... +
     difc(K-1)</code>.</p></li>
 <li><p><strong>Polytomous uniform DIF</strong>
 (<code>dif_type = "uniform"</code>): The baseline
@@ -359,6 +359,14 @@ have such columns). Use <code>refit = FALSE</code> to see them in
 <code>dif_prior</code>. A prior on the whole class <code>"b"</code> does not
 change them, because brms gives coefficient-specific priors
 precedence.</p>
+<p>A random item intercept <code>(1 | item)</code> in the baseline model is
+replaced by fixed item effects in the DIF model (sum-to-zero contrasts
+from <code><a href="contr_sum_zero.html">contr_sum_zero</a></code> with normal(0, 5) priors). A random
+effect is shrunk toward zero, and what the shrinkage leaves out would
+appear as DIF in the easiest and the most difficult items. In a small
+simulation with 8 items this was about 0.13 logits for items at -1.5 and
+1.5 logits with 100 persons, and 0.04 with 400. If the baseline model has no
+intercept (<code>0 + (1 | item)</code>), the DIF model gets one.</p>
 <p>The baseline model must not contain <code>group_var</code> for these two
 models, since the DIF model adds the group effect itself.</p>
 <p><strong>Identification.</strong> DIF and a difference in latent means
@@ -401,12 +409,13 @@ high.</p>
 <p>In simulations of uniform DIF with a 3-category partial credit model,
 6 or 10 items, 400 or 800 persons and DIF of 0.8 logits in none or two
 items, items without DIF were flagged (credible interval excluding
-zero) in 4.0–5.5\<!-- % of cases with the true anchor, 0.9--3.0\\% with the -->
-Gini anchor and up to 72\<!-- % with the mean anchor when both DIF items -->
+zero) in 4.0–5.5% of cases with the true anchor, 0.9–3.0% with the
+Gini anchor and up to 72% with the mean anchor when both DIF items
 favoured the same group. The Gini anchor detected DIF somewhat less
 often than the true anchor at 400 persons. A smaller simulation of
-threshold-level DIF gave the same pattern. Results and code are in the
-package's development repository (<code>dev/dif-anchor-studies.qmd</code>).</p>
+threshold-level DIF gave the same pattern. The studies are reported in
+full at
+<a href="https://pgmj.github.io/rasch_book/chapters/bayes-dif.html" class="external-link">https://pgmj.github.io/rasch_book/chapters/bayes-dif.html</a>.</p>
 <p><strong>Continuous covariate.</strong> With <code>covariate_var</code>, the 0/1
 indicator <code>g</code> is replaced by <code>(covariate - mean) / (high -
 low)</code>, where <code>low</code> and <code>high</code> are <code>covariate_values</code>.
@@ -422,11 +431,11 @@ Check this with <code><a href="plot_residual_covariate.html">plot_residual_covar
 <code>dif_model</code>.
 The person distribution has the same variance at every covariate value.
 In a simulation with 400 persons, 8 items with 4 categories and the Gini
-anchor, 3.1–4.3\<!-- % of the items without DIF had an interval that excluded -->
+anchor, 3.1–4.3% of the items without DIF had an interval that excluded
 zero, also when the latent mean was curved or the latent variance changed
-along the covariate. A linear DIF of 0.8 logits was found in 91\<!-- % of -->
-cases, and DIF that rose and then fell by the same amount in 2\<!-- % -->
-(<code>dev/dif-covariate-study.qmd</code> in the development repository).</p>
+along the covariate. A linear DIF of 0.8 logits was found in 91% of
+cases, and DIF that rose and then fell by the same amount in 2%. This
+study is reported in the same chapter.</p>
 <p><strong>Spacing.</strong> For <code>dif_type = "non-uniform"</code>, the element
 <code>spacing</code> compares the distances between adjacent thresholds
 across groups. A common shift of all of an item's thresholds cancels
@@ -488,40 +497,6 @@ differential item functioning within the family of Rasch models.
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org" class="external-link">tidyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tibble.tidyverse.org/" class="external-link">tibble</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># --- Dichotomous Rasch with DIF testing ---</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
-<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span>item <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"I"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span>, id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">200</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    gender <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"M"</span>, <span class="st">"F"</span><span class="op">)</span>, <span class="fl">200</span>, <span class="cn">TRUE</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
-<span>    theta  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">200</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
-<span>    delta  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2</span>, <span class="fl">2</span>, length.out <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>, <span class="fl">200</span><span class="op">)</span>,</span>
-<span>    dif    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">item</span> <span class="op">==</span> <span class="st">"I3"</span> <span class="op">&amp;</span> <span class="va">gender</span> <span class="op">==</span> <span class="st">"F"</span>, <span class="fl">1.0</span>,</span>
-<span>             <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">item</span> <span class="op">==</span> <span class="st">"I7"</span> <span class="op">&amp;</span> <span class="va">gender</span> <span class="op">==</span> <span class="st">"F"</span>, <span class="op">-</span><span class="fl">0.8</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    p      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">theta</span> <span class="op">-</span> <span class="va">delta</span> <span class="op">-</span> <span class="va">dif</span><span class="op">)</span>,</span>
-<span>    response <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">p</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span></span>
-<span><span class="va">fit_base</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brm.html" class="external-link">brm</a></span><span class="op">(</span></span>
-<span>  <span class="va">response</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">item</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">id</span><span class="op">)</span>,</span>
-<span>  data   <span class="op">=</span> <span class="va">df</span>,</span>
-<span>  family <span class="op">=</span> <span class="fu"><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">bernoulli</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  chains <span class="op">=</span> <span class="fl">4</span>, </span>
-<span>  cores  <span class="op">=</span> <span class="fl">2</span>, <span class="co"># use more cores if you have</span></span>
-<span>  iter   <span class="op">=</span> <span class="fl">1000</span> <span class="co"># use at least 2000 </span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">dif_result</span> <span class="op">&lt;-</span> <span class="fu">dif_statistic</span><span class="op">(</span></span>
-<span>  model     <span class="op">=</span> <span class="va">fit_base</span>,</span>
-<span>  group_var <span class="op">=</span> <span class="va">gender</span>,</span>
-<span>  data      <span class="op">=</span> <span class="va">df</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">dif_result</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="va">dif_result</span><span class="op">$</span><span class="va">plot</span></span>
-<span></span>
-<span><span class="co"># --- Partial Credit Model: uniform DIF ---</span></span>
-<span></span>
 <span><span class="co"># The first 200 persons with gender recorded</span></span>
 <span><span class="va">df_pcm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">phq9</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="op">]</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="va">q1</span><span class="op">:</span><span class="va">q9</span>, <span class="op">~</span> <span class="va">.x</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
@@ -540,27 +515,25 @@ differential item functioning within the family of Rasch models.
 <span></span>
 <span><span class="co"># Uniform DIF (default): one shift per item, Gini anchor</span></span>
 <span><span class="va">dif_uni</span> <span class="op">&lt;-</span> <span class="fu">dif_statistic</span><span class="op">(</span><span class="va">fit_pcm</span>, group_var <span class="op">=</span> <span class="va">gender</span>, data <span class="op">=</span> <span class="va">df_pcm</span><span class="op">)</span></span>
+<span><span class="va">dif_uni</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="va">dif_uni</span><span class="op">$</span><span class="va">plot</span></span>
 <span><span class="va">dif_uni</span><span class="op">$</span><span class="va">anchor_criterion</span></span>
 <span><span class="va">dif_uni</span><span class="op">$</span><span class="va">anchor_plot</span></span>
 <span></span>
-<span><span class="co"># Non-uniform DIF: threshold-level effects</span></span>
-<span><span class="va">dif_nu</span> <span class="op">&lt;-</span> <span class="fu">dif_statistic</span><span class="op">(</span><span class="va">fit_pcm</span>, group_var <span class="op">=</span> <span class="va">gender</span>, data <span class="op">=</span> <span class="va">df_pcm</span>,</span>
-<span>                         dif_type <span class="op">=</span> <span class="st">"non-uniform"</span><span class="op">)</span></span>
-<span><span class="va">dif_nu</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="va">dif_nu</span><span class="op">$</span><span class="va">plot</span></span>
+<span><span class="co"># Not run here, to save time:</span></span>
 <span></span>
-<span><span class="co"># DIF by age, comparing persons aged 65 and 25</span></span>
-<span><span class="va">df_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">phq9</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"q"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">9</span><span class="op">)</span>, <span class="st">"age"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="op">]</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/across.html" class="external-link">across</a></span><span class="op">(</span><span class="va">q1</span><span class="op">:</span><span class="va">q9</span>, <span class="op">~</span> <span class="va">.x</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/rownames.html" class="external-link">rownames_to_column</a></span><span class="op">(</span><span class="st">"id"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">age</span><span class="op">)</span>,</span>
-<span>               names_to <span class="op">=</span> <span class="st">"item"</span>, values_to <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span></span>
-<span><span class="va">fit_age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">fit_pcm</span>, newdata <span class="op">=</span> <span class="va">df_age</span><span class="op">)</span></span>
-<span><span class="va">dif_age</span> <span class="op">&lt;-</span> <span class="fu">dif_statistic</span><span class="op">(</span><span class="va">fit_age</span>, covariate_var <span class="op">=</span> <span class="va">age</span>, data <span class="op">=</span> <span class="va">df_age</span>,</span>
-<span>                         covariate_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">65</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">dif_age</span><span class="op">$</span><span class="va">summary</span></span>
-<span><span class="va">dif_age</span><span class="op">$</span><span class="va">plot</span></span>
+<span><span class="co"># Non-uniform DIF: threshold-level effects</span></span>
+<span><span class="co"># dif_nu &lt;- dif_statistic(fit_pcm, group_var = gender, data = df_pcm,</span></span>
+<span><span class="co">#                         dif_type = "non-uniform")</span></span>
+<span></span>
+<span><span class="co"># DIF by age, comparing persons aged 65 and 25. The model has to be fitted</span></span>
+<span><span class="co"># to data with an age column, here called df_age.</span></span>
+<span><span class="co"># dif_age &lt;- dif_statistic(fit_age, covariate_var = age, data = df_age,</span></span>
+<span><span class="co">#                          covariate_values = c(25, 65))</span></span>
+<span></span>
+<span><span class="co"># Dichotomous Rasch models work in the same way, for example</span></span>
+<span><span class="co"># brm(response ~ 1 + (1 | item) + (1 | id), data = df,</span></span>
+<span><span class="co">#     family = bernoulli())</span></span>
 <span><span class="co"># }</span></span>
 <span></span></code></pre></div>
     </div>

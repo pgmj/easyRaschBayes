@@ -140,6 +140,8 @@ in only 81% to 90% of cases, against 91% to 95% when the model matched
 the data. The intervals were as wide as without a halo, while the
 estimates were further from the truth. See
 [`vignette("mfrm-rasch-analysis", package = "easyRaschBayes")`](https://pgmj.github.io/easyRaschBayes/dev/articles/mfrm-rasch-analysis.md).
+The simulation study is reported at
+<https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-fit.html>.
 
 **Fair average.** The observed average rating of a rater depends on
 which persons and items the rater happened to rate. The fair average is

@@ -277,7 +277,7 @@ the data (see below):
 
 - **Dichotomous models** (`family = bernoulli()`): The baseline
   `response ~ 1 + (1 | item) + (1 | id)` becomes
-  `response ~ 1 + (1 | item) + (1 | id) + g + difc1 + ... + difc(K-1)`.
+  `response ~ 1 + (1 | id) + item + g + difc1 + ... + difc(K-1)`.
 
 - **Polytomous uniform DIF** (`dif_type = "uniform"`): The baseline
   `response | thres(gr = item) ~ 1 + (1 | id)` becomes
@@ -307,6 +307,16 @@ are `difgroup` and `difc1` to `difc<K-1>` (with an `x` appended if the
 data already have such columns). Use `refit = FALSE` to see them in
 `dif_prior`. A prior on the whole class `"b"` does not change them,
 because brms gives coefficient-specific priors precedence.
+
+A random item intercept `(1 | item)` in the baseline model is replaced
+by fixed item effects in the DIF model (sum-to-zero contrasts from
+[`contr_sum_zero`](https://pgmj.github.io/easyRaschBayes/dev/reference/contr_sum_zero.md)
+with normal(0, 5) priors). A random effect is shrunk toward zero, and
+what the shrinkage leaves out would appear as DIF in the easiest and the
+most difficult items. In a small simulation with 8 items this was about
+0.13 logits for items at -1.5 and 1.5 logits with 100 persons, and 0.04
+with 400. If the baseline model has no intercept (`0 + (1 | item)`), the
+DIF model gets one.
 
 The baseline model must not contain `group_var` for these two models,
 since the DIF model adds the group effect itself.
@@ -355,11 +365,12 @@ items whose Gini criterion is about equally high.
 In simulations of uniform DIF with a 3-category partial credit model, 6
 or 10 items, 400 or 800 persons and DIF of 0.8 logits in none or two
 items, items without DIF were flagged (credible interval excluding zero)
-in 4.0–5.5\\ Gini anchor and up to 72\\ favoured the same group. The
-Gini anchor detected DIF somewhat less often than the true anchor at 400
-persons. A smaller simulation of threshold-level DIF gave the same
-pattern. Results and code are in the package's development repository
-(`dev/dif-anchor-studies.qmd`).
+in 4.0–5.5% of cases with the true anchor, 0.9–3.0% with the Gini anchor
+and up to 72% with the mean anchor when both DIF items favoured the same
+group. The Gini anchor detected DIF somewhat less often than the true
+anchor at 400 persons. A smaller simulation of threshold-level DIF gave
+the same pattern. The studies are reported in full at
+<https://pgmj.github.io/rasch_book/chapters/bayes-dif.html>.
 
 **Continuous covariate.** With `covariate_var`, the 0/1 indicator `g` is
 replaced by `(covariate - mean) / (high - low)`, where `low` and `high`
@@ -375,11 +386,11 @@ linear. Check this with
 [`plot_residual_covariate`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_covariate.md),
 applied to `dif_model`. The person distribution has the same variance at
 every covariate value. In a simulation with 400 persons, 8 items with 4
-categories and the Gini anchor, 3.1–4.3\\ zero, also when the latent
-mean was curved or the latent variance changed along the covariate. A
-linear DIF of 0.8 logits was found in 91\\ cases, and DIF that rose and
-then fell by the same amount in 2\\ (`dev/dif-covariate-study.qmd` in
-the development repository).
+categories and the Gini anchor, 3.1–4.3% of the items without DIF had an
+interval that excluded zero, also when the latent mean was curved or the
+latent variance changed along the covariate. A linear DIF of 0.8 logits
+was found in 91% of cases, and DIF that rose and then fell by the same
+amount in 2%. This study is reported in the same chapter.
 
 **Spacing.** For `dif_type = "non-uniform"`, the element `spacing`
 compares the distances between adjacent thresholds across groups. A
@@ -451,40 +462,6 @@ library(dplyr)
 library(tidyr)
 library(tibble)
 
-# --- Dichotomous Rasch with DIF testing ---
-
-set.seed(123)
-df <- expand.grid(item = paste0("I", 1:10), id = 1:200) %>%
-  mutate(
-    gender = rep(sample(c("M", "F"), 200, TRUE), each = 10),
-    theta  = rep(rnorm(200), each = 10),
-    delta  = rep(seq(-2, 2, length.out = 10), 200),
-    dif    = ifelse(item == "I3" & gender == "F", 1.0,
-             ifelse(item == "I7" & gender == "F", -0.8, 0)),
-    p      = plogis(theta - delta - dif),
-    response = rbinom(n(), 1, p)
-  )
-
-fit_base <- brm(
-  response ~ 1 + (1 | item) + (1 | id),
-  data   = df,
-  family = bernoulli(),
-  chains = 4, 
-  cores  = 2, # use more cores if you have
-  iter   = 1000 # use at least 2000 
-)
-
-dif_result <- dif_statistic(
-  model     = fit_base,
-  group_var = gender,
-  data      = df
-)
-
-dif_result$summary
-dif_result$plot
-
-# --- Partial Credit Model: uniform DIF ---
-
 # The first 200 persons with gender recorded
 df_pcm <- na.omit(phq9[, 1:10])[1:200, ] %>%
   mutate(across(q1:q9, ~ .x + 1)) %>%
@@ -503,26 +480,24 @@ fit_pcm <- brm(
 
 # Uniform DIF (default): one shift per item, Gini anchor
 dif_uni <- dif_statistic(fit_pcm, group_var = gender, data = df_pcm)
+dif_uni$summary
 dif_uni$plot
 dif_uni$anchor_criterion
 dif_uni$anchor_plot
 
-# Non-uniform DIF: threshold-level effects
-dif_nu <- dif_statistic(fit_pcm, group_var = gender, data = df_pcm,
-                         dif_type = "non-uniform")
-dif_nu$summary
-dif_nu$plot
+# Not run here, to save time:
 
-# DIF by age, comparing persons aged 65 and 25
-df_age <- na.omit(phq9[, c(paste0("q", 1:9), "age")])[1:200, ] %>%
-  mutate(across(q1:q9, ~ .x + 1)) %>%
-  rownames_to_column("id") %>%
-  pivot_longer(!c(id, age),
-               names_to = "item", values_to = "response")
-fit_age <- update(fit_pcm, newdata = df_age)
-dif_age <- dif_statistic(fit_age, covariate_var = age, data = df_age,
-                         covariate_values = c(25, 65))
-dif_age$summary
-dif_age$plot
+# Non-uniform DIF: threshold-level effects
+# dif_nu <- dif_statistic(fit_pcm, group_var = gender, data = df_pcm,
+#                         dif_type = "non-uniform")
+
+# DIF by age, comparing persons aged 65 and 25. The model has to be fitted
+# to data with an age column, here called df_age.
+# dif_age <- dif_statistic(fit_age, covariate_var = age, data = df_age,
+#                          covariate_values = c(25, 65))
+
+# Dichotomous Rasch models work in the same way, for example
+# brm(response ~ 1 + (1 | item) + (1 | id), data = df,
+#     family = bernoulli())
 # }
 ```

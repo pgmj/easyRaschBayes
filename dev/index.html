@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9006</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,6 +62,7 @@
 
 <p><code>easyRaschBayes</code> provides Rasch measurement theory analysis workflows for Bayesian item response theory models fitted with <a href="https://paulbuerkner.com/brms/" class="external-link">brms</a>. It supports dichotomous Rasch models, partial credit and rating scale models, many-facet Rasch models (for example items rated by raters), and a hurdle partial credit model for data with many zero responses. All output exposes the full posterior distribution.</p>
 <p>The frequentist counterpart is <a href="https://pgmj.github.io/easyRasch2/" class="external-link"><code>easyRasch2</code></a>, which uses conditional maximum likelihood and simulation-based critical values. Both packages include the same <code>phq9</code> example data, and their vignettes analyse it side by side. For broader Rasch-analysis tutorials, see the <a href="https://pgmj.github.io/raschrvignette/RaschRvign.html" class="external-link">vignette</a> for the archived package <a href="https://pgmj.github.io/easyRasch/" class="external-link"><code>easyRasch</code></a>.</p>
+<p>The simulation studies behind the methods are reported in the online book <a href="https://pgmj.github.io/rasch_book/" class="external-link">Rasch Measurement Explorations</a>, which has a part on Bayesian Rasch models.</p>
 <div class="section level2">
 <h2 id="statement-of-need">Statement of need<a class="anchor" aria-label="anchor" href="#statement-of-need"></a>
 </h2>
@@ -77,7 +78,7 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes") # if needed</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"pgmj/easyRaschBayes"</span><span class="op">)</span></span></code></pre></div>
-<p>The development version adds many-facet Rasch models (<code>facet_var</code>, <code><a href="reference/facet_parameters.html">facet_parameters()</a></code>, <code><a href="reference/contr_sum_zero.html">contr_sum_zero()</a></code>). See the <a href="https://pgmj.github.io/easyRaschBayes/dev/news/index.html">dev changelog</a>.</p>
+<p>The development version adds many-facet Rasch models, DIF by a numeric variable, a new default anchor for DIF, calibration plots, test information and a sum score check. See the <a href="https://pgmj.github.io/easyRaschBayes/dev/news/index.html">dev changelog</a>.</p>
 <p>easyRaschBayes requires <code>brms</code> 2.24.0 or later, the first version that fits the hurdle partial credit model (custom ordinal families with item-specific thresholds).</p>
 <p><strong>Faster fitting (optional).</strong> With <code>brms</code> 2.24.0 or later, <code>brm(..., backend = "stanli")</code> samples without compiling the model. See the <a href="https://pgmj.github.io/easyRaschBayes/articles/pcm-rasch-analysis.html">PCM vignette</a> for setup.</p>
 </div>
@@ -88,7 +89,7 @@
 <li>
 <strong>Estimation</strong>: models are fitted with <code>brms</code> and Stan. Item thresholds are read from the posterior draws in the same way by every function, for partial credit models (<code>thres(gr = item)</code>), rating scale models and dichotomous models with fixed or random item effects. Person locations are posterior means (EAP), with Warm’s weighted likelihood estimates (WLE) as an alternative.</li>
 <li>
-<strong>Inference</strong>: posterior predictive checks. For Rasch-family models the total score is sufficient for the person location, and item fit and local dependence are computed conditional on it: item-restscore associations are compared with their expected values given the total scores (Kreiner, 2011), and infit follows the conditional infit of Christensen et al. (2013). Replicated data are drawn conditional on each person’s total score. In null simulations the restscore and Q3 posterior predictive p-values were close to uniform, while infit stays conservative, so infit and restscore are meant to be used together. Posterior predictive p-values are not measures of the size of misfit.</li>
+<strong>Inference</strong>: posterior predictive checks. For Rasch-family models the total score is sufficient for the person location, and item fit and local dependence are computed conditional on it: item-restscore associations are compared with their expected values given the total scores (Kreiner, 2011), and infit follows the conditional infit of Christensen et al. (2013). Replicated data are drawn conditional on each person’s total score. In null simulations the restscore and Q3 posterior predictive p-values were close to uniform, while infit flagged misfit less often than its nominal level (<a href="https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html" class="external-link">simulation study of item fit</a>), so infit and restscore are meant to be used together. Posterior predictive p-values are not measures of the size of misfit.</li>
 <li>
 <strong>Output</strong>: tibbles for tables and <code>ggplot2</code> figures. Infit, item-restscore and Q3 are computed per draw by <code>*_statistic()</code> functions and summarised and plotted by <code>*_post()</code> functions, so the draws stay available for further analysis.</li>
 <li>
@@ -108,6 +109,8 @@
 <code><a href="reference/item_restscore_statistic.html">item_restscore_statistic()</a></code> + <code><a href="reference/item_restscore_post.html">item_restscore_post()</a></code>: item-restscore association (Goodman-Kruskal’s gamma) against its expected value given the total scores, with a max-T adjustment for the number of items</li>
 <li>
 <code><a href="reference/plot_icc.html">plot_icc()</a></code>: conditional item characteristic curves in class intervals of the total score</li>
+<li>
+<code><a href="reference/plot_calibration.html">plot_calibration()</a></code>: calibration of the predicted response probabilities, by item or pooled, with leave-one-out predictions</li>
 <li>
 <code><a href="reference/fit_statistic_pcm.html">fit_statistic_pcm()</a></code>, <code><a href="reference/fit_statistic_rm.html">fit_statistic_rm()</a></code>: general posterior predictive item and person fit with user-supplied criteria</li>
 </ul>
@@ -134,6 +137,8 @@
 <ul>
 <li>
 <code><a href="reference/dif_statistic.html">dif_statistic()</a></code>: refits the model with item-specific group differences, estimates the difference in latent means (impact) separately, and summarises the posterior of each item’s DIF. With <code>covariate_var</code>, DIF by a numeric variable such as age, without cutting it into groups</li>
+<li>
+<code><a href="reference/dif_reanchor.html">dif_reanchor()</a></code>: applies another anchor to a <code><a href="reference/dif_statistic.html">dif_statistic()</a></code> result without refitting the model</li>
 <li>
 <code><a href="reference/plot_residual_covariate.html">plot_residual_covariate()</a></code>: observed minus expected item scores along a numeric variable such as age</li>
 <li>
@@ -181,9 +186,17 @@
 </h3>
 <ul>
 <li>
-<code>facet_var</code> in <code><a href="reference/infit_statistic.html">infit_statistic()</a></code>, <code><a href="reference/item_restscore_statistic.html">item_restscore_statistic()</a></code>, <code><a href="reference/q3_statistic.html">q3_statistic()</a></code> and <code><a href="reference/plot_residual_pca.html">plot_residual_pca()</a></code>: fit with raters (or another facet), each item x rater combination treated as an item; Q3 pairs are labelled by <code>pair_type</code> (same rater, same item, other)</li>
+<code>facet_var</code> in <code><a href="reference/infit_statistic.html">infit_statistic()</a></code>, <code><a href="reference/item_restscore_statistic.html">item_restscore_statistic()</a></code>, <code><a href="reference/q3_statistic.html">q3_statistic()</a></code>, <code><a href="reference/plot_residual_pca.html">plot_residual_pca()</a></code> and <code><a href="reference/plot_calibration.html">plot_calibration()</a></code>: fit with raters (or another facet), each item x rater combination treated as an item; Q3 pairs are labelled by <code>pair_type</code> (same rater, same item, other)</li>
+<li>
+<code><a href="reference/facet_descriptives.html">facet_descriptives()</a></code>: tables of the rating design, the ratings of each rater and the agreement of rater pairs, from the raw data</li>
+<li>
+<code><a href="reference/plot_facet_design.html">plot_facet_design()</a></code>, <code><a href="reference/plot_facet_categories.html">plot_facet_categories()</a></code>, <code><a href="reference/plot_facet_profile.html">plot_facet_profile()</a></code>: persons shared by raters, category use by rater, and item profiles by rater, from the raw data</li>
 <li>
 <code><a href="reference/facet_parameters.html">facet_parameters()</a></code>: rater severity with credible intervals, number of ratings, observed and fair average rating</li>
+<li>
+<code><a href="reference/interaction_statistic.html">interaction_statistic()</a></code>: rater x item bias and differential severity between two groups of persons</li>
+<li>
+<code><a href="reference/plot_facet_map.html">plot_facet_map()</a></code>: persons, raters, items and the rating scale on one logit scale</li>
 <li>
 <code><a href="reference/contr_sum_zero.html">contr_sum_zero()</a></code>: orthonormal sum-to-zero contrasts for a small fixed facet, so every level gets the same prior variance</li>
 </ul>
@@ -195,7 +208,7 @@
 <li>
 <code><a href="reference/hurdle_acat.html">hurdle_acat()</a></code> + <code><a href="reference/hurdle_acat_stanvars.html">hurdle_acat_stanvars()</a></code>: custom <code>brms</code> family: a hurdle for any response above 0 and a partial credit model for the positive categories, each with its own person location</li>
 <li>
-<code><a href="reference/infit_statistic_hpcm.html">infit_statistic_hpcm()</a></code>, <code><a href="reference/q3_statistic_hpcm.html">q3_statistic_hpcm()</a></code>, <code><a href="reference/item_parameters_hpcm.html">item_parameters_hpcm()</a></code>, <code><a href="reference/person_parameters_hpcm.html">person_parameters_hpcm()</a></code>, <code><a href="reference/RMUreliability_hpcm.html">RMUreliability_hpcm()</a></code>, <code><a href="reference/plot_icc_hpcm.html">plot_icc_hpcm()</a></code>, <code><a href="reference/plot_targeting_hpcm.html">plot_targeting_hpcm()</a></code>: the diagnostics above for each part of the model</li>
+<code><a href="reference/infit_statistic_hpcm.html">infit_statistic_hpcm()</a></code>, <code><a href="reference/q3_statistic_hpcm.html">q3_statistic_hpcm()</a></code>, <code><a href="reference/item_parameters_hpcm.html">item_parameters_hpcm()</a></code>, <code><a href="reference/person_parameters_hpcm.html">person_parameters_hpcm()</a></code>, <code><a href="reference/RMUreliability_hpcm.html">RMUreliability_hpcm()</a></code>, <code><a href="reference/plot_icc_hpcm.html">plot_icc_hpcm()</a></code>, <code><a href="reference/plot_targeting_hpcm.html">plot_targeting_hpcm()</a></code>, <code><a href="reference/plot_calibration_hpcm.html">plot_calibration_hpcm()</a></code>: the diagnostics above for each part of the model</li>
 </ul>
 </div>
 <div class="section level3">
@@ -228,7 +241,7 @@
 <li>
 <a href="https://pgmj.github.io/easyRaschBayes/articles/hpcm-rasch-analysis.html">Hurdle partial credit model</a>, <code>phq9_nhanes</code> analysed with an ordinary and a hurdle partial credit model</li>
 <li>
-<a href="https://pgmj.github.io/easyRaschBayes/articles/mfrm-rasch-analysis.html">Many-facet Rasch models</a>, simulated ratings by raters, with rater severity, fit and halo (development version)</li>
+<a href="https://pgmj.github.io/easyRaschBayes/articles/mfrm-rasch-analysis.html">Many-facet Rasch models</a>, simulated ratings by raters, with rater severity, fit, bias and halo (development version)</li>
 </ul>
 <p>There is also a <a href="https://pgmj.github.io/rasch_bayes_comp.html" class="external-link">comparison with frequentist Rasch tools in R</a>.</p>
 </div>

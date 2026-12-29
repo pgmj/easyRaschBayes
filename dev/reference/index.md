@@ -89,6 +89,14 @@ Use `facet_var` in infit_statistic(), item_restscore_statistic(),
 q3_statistic(), plot_residual_pca() and plot_calibration() for fit with
 raters.
 
+- [`facet_descriptives()`](https://pgmj.github.io/easyRaschBayes/dev/reference/facet_descriptives.md)
+  : Descriptives for Many-Facet Data
+- [`plot_facet_design()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_design.md)
+  : Plot the Rating Design of Many-Facet Data
+- [`plot_facet_categories()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_categories.md)
+  : Plot Category Use by Rater
+- [`plot_facet_profile()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_profile.md)
+  : Plot Item Profiles by Rater
 - [`facet_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/facet_parameters.md)
   : Facet Parameters from a Many-Facet Rasch Model
 - [`interaction_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/interaction_statistic.md)

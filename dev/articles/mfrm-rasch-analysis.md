@@ -20,6 +20,18 @@ the same person gets a different score depending on who rated them. The
 model separates this from the person’s location, as long as the raters
 are linked through persons they have in common.
 
+The ratings can be described before a model is fitted:
+
+- [`facet_descriptives()`](https://pgmj.github.io/easyRaschBayes/dev/reference/facet_descriptives.md)
+  gives tables of the rating design, the ratings of each rater and the
+  agreement of rater pairs.
+- [`plot_facet_design()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_design.md),
+  [`plot_facet_categories()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_categories.md)
+  and
+  [`plot_facet_profile()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_profile.md)
+  show which persons the raters share, how each rater uses the
+  categories, and which items each rater scores higher or lower.
+
 In `brms` the rater is one more term in the formula. The functions of
 `easyRaschBayes` work on these models through a `facet_var` argument:
 
@@ -33,6 +45,8 @@ In `brms` the rater is one more term in the formula. The functions of
   check the fit of each item x rater combination, and
   [`infit_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/infit_statistic.md)
   pools the fit by rater or by item.
+- [`interaction_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/interaction_statistic.md)
+  checks whether a rater is more severe on some items than on others.
 - [`q3_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/q3_statistic.md)
   and
   [`plot_residual_pca()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_pca.md)
@@ -76,41 +90,57 @@ head(d)
 #> 4  1 crit4    R1      3    1
 #> 5  1 crit1    R2      4    1
 #> 6  1 crit2    R2      3    1
-count(d, rater)
-#>   rater   n
-#> 1    R1 300
-#> 2    R2 300
-#> 3    R3 300
-#> 4    R4 300
-#> 5    R5 300
-#> 6    R6 300
 ```
 
 The rater severities can only be compared if the raters are linked by
 persons they have rated in common. A design in which raters `R1` to `R3`
 rate one group of persons and `R4` to `R6` another cannot tell a severe
-group of raters from a group of persons with lower locations. The counts
-of shared persons for each pair of raters show the links:
+group of raters from a group of persons with lower locations.
+[`facet_descriptives()`](https://pgmj.github.io/easyRaschBayes/dev/reference/facet_descriptives.md)
+describes the design and the ratings, from the raw data in long format:
 
 ``` r
 
-rater_by_person <- xtabs(~ id + rater, distinct(d, id, rater))
-crossprod(rater_by_person)
-#>      rater
-#> rater R1 R2 R3 R4 R5 R6
-#>    R1 75 25 25 50 25 25
-#>    R2 25 75 25 25 50 25
-#>    R3 25 25 75 25 25 50
-#>    R4 50 25 25 75 25 25
-#>    R5 25 50 25 25 75 25
-#>    R6 25 25 50 25 25 75
+desc <- facet_descriptives(d, facet_var = rater, response_var = rating)
+desc$design
+#> # A tibble: 13 × 2
+#>    statistic                                   value                    
+#>    <chr>                                       <chr>                    
+#>  1 Design                                      Partly crossed, connected
+#>  2 Persons                                     150                      
+#>  3 Levels of rater                             6                        
+#>  4 Items                                       4                        
+#>  5 Ratings                                     1800                     
+#>  6 Levels of rater per person, median (range)  3                        
+#>  7 Persons per level of rater, median (range)  75                       
+#>  8 Persons with 2 or more levels of rater      150 (100%)               
+#>  9 Observed person x item x rater combinations 50%                      
+#> 10 Item x rater combinations without ratings   0 of 24                  
+#> 11 Pairs of rater levels that share persons    15 of 15                 
+#> 12 Groups of rater levels linked by persons    1                        
+#> 13 Missing links                               0
 ```
 
-The diagonal is the number of persons each rater rated (75), and every
-pair of raters shares 25 or 50 persons, so the design is connected. The
-`facet_var` functions check this, and warn if the raters or items fall
-into groups that the persons do not link. That check also catches
-designs in which some items are only ever scored by some raters.
+The raters form one linked group and there are no missing links, so the
+design is connected.
+[`plot_facet_design()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_design.md)
+shows the links:
+
+``` r
+
+plot_facet_design(d, facet_var = rater, response_var = rating)
+```
+
+![\*\*Figure 1.\*\* \*Number of persons rated by both raters in each
+pair\*](figures/mfrm-design-plot-1.png)
+
+**Figure 1.** *Number of persons rated by both raters in each pair*
+
+Each rater rated 75 persons, and every pair of raters shares 25 or 50 of
+them. The `facet_var` functions for fitted models also check the design,
+and warn if the raters or items fall into groups that the persons do not
+link. That check also catches designs in which some items are only ever
+scored by some raters.
 
 A common design in which each rater rates only their own persons, such
 as teachers rating their own students, is the extreme case: every rater
@@ -128,7 +158,105 @@ means. What a nested design does identify is how a rater’s ratings vary
 across items within persons: whether a teacher scores girls lower on
 some criteria than on others, given their total scores. Comparisons
 between groups of persons need a link, such as a subsample of persons
-rated by more than one rater.
+rated by more than one rater. In a simulation with one item and many
+raters, a set of responses scored by all raters gave more accurate rater
+estimates ([Casabianca et al. 2023](#ref-casabianca_using_2023)).
+
+### Ratings by rater
+
+The `facets` table has one row per rater:
+
+``` r
+
+desc$facets
+#> # A tibble: 6 × 9
+#>   rater n_persons n_ratings pct_shared  mean    sd pct_lowest pct_highest unused
+#>   <chr>     <int>     <int>      <dbl> <dbl> <dbl>      <dbl>       <dbl> <chr> 
+#> 1 R1           75       300        100  2.85 0.967      10.7        29.7  none  
+#> 2 R2           75       300        100  2.51 0.987      16          20    none  
+#> 3 R3           75       300        100  2.54 0.781       8.33        9.67 none  
+#> 4 R4           75       300        100  2.45 0.992      20.3        16.3  none  
+#> 5 R5           75       300        100  2.36 0.959      21          13.3  none  
+#> 6 R6           75       300        100  2.31 0.981      24          13.3  none
+```
+
+`R1` has the highest mean rating and `R6` the lowest. The raters rated
+different persons, so these differences can come from the raters or from
+the persons. The `pairs` table compares two raters on the same persons
+and criteria, which removes the differences between persons:
+
+``` r
+
+desc$pairs
+#> # A tibble: 15 × 7
+#>    rater_1 rater_2 n_persons n_ratings mean_diff pct_exact pct_within1
+#>    <chr>   <chr>       <int>     <int>     <dbl>     <dbl>       <dbl>
+#>  1 R1      R2             25       100    0.210       37          87  
+#>  2 R1      R3             25       100    0.35        32          91  
+#>  3 R1      R4             50       200    0.325       39          80  
+#>  4 R1      R5             25       100    0.42        27          81  
+#>  5 R1      R6             25       100    0.64        31          77  
+#>  6 R2      R3             25       100   -0.0100      32          81  
+#>  7 R2      R4             25       100    0.120       40          85  
+#>  8 R2      R5             50       200    0.175       34.5        82.5
+#>  9 R2      R6             25       100    0.140       30          75  
+#> 10 R3      R4             25       100   -0.0400      31          87  
+#> 11 R3      R5             25       100    0.12        39          89  
+#> 12 R3      R6             50       200    0.2         32          85  
+#> 13 R4      R5             25       100    0.100       41          80  
+#> 14 R4      R6             25       100    0.150       39          78  
+#> 15 R5      R6             25       100   -0.100       44          81
+```
+
+`mean_diff` is the first rater minus the second. `R1` gave higher
+ratings than each of the other raters, by 0.21 to 0.64 rating points.
+`R6` has a lower mean than `R5` in the `facets` table, but gave slightly
+higher ratings than `R5` to the 25 persons they share. The percentage of
+identical ratings is between 27% and 44%. Agreement depends on how the
+ratings are distributed over the categories, so there is no general
+value that is high enough. In a nested design no persons are shared and
+`pairs` is `NULL`.
+
+[`plot_facet_categories()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_categories.md)
+shows how each rater uses the rating scale. With `by_item = TRUE` there
+is one panel per item.
+
+``` r
+
+plot_facet_categories(d, facet_var = rater, response_var = rating)
+```
+
+![\*\*Figure 2.\*\* \*Category use by
+rater\*](figures/mfrm-categories-1.png)
+
+**Figure 2.** *Category use by rater*
+
+`R3` gave the fewest ratings in the lowest and highest categories, 18%
+together, against 34% to 40% for the other raters.
+
+[`plot_facet_profile()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_profile.md)
+compares the criteria within each rater. The rater’s own mean is
+subtracted, which removes the overall level of the rater and of the
+persons the rater rated. The plot can therefore also be used in a nested
+design, if each rater rates their persons on all items.
+
+``` r
+
+plot_facet_profile(d, facet_var = rater, response_var = rating)
+```
+
+![\*\*Figure 3.\*\* \*Item profile by rater, compared with the average
+of all raters\*](figures/mfrm-profile-1.png)
+
+**Figure 3.** *Item profile by rater, compared with the average of all
+raters*
+
+A rater who is severe on one criterion only would be below the average
+line at that criterion. Here no rater is more than 0.14 rating points
+from the average line. Lines based on 75 ratings per point also differ
+by chance.
+[`interaction_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/interaction_statistic.md),
+used below, tests for such differences.
 
 ## Models
 
@@ -324,6 +452,33 @@ RMUreliability(sev_draws$draws_matrix)
 #> 1    0.9146404       0.7946204       0.9954878   0.95   mean      hdci
 ```
 
+### When the raters affect the person scores
+
+If every rater rates every person on every criterion, all persons meet
+the same raters. In a model with rater severity but no halo term, the
+sum score then puts the persons in the same order as the model does.
+This holds also when the raters have their own thresholds. With a halo
+term the sum score no longer contains all the information about the
+person, so the order can differ ([Robitzsch and Steinfeld
+2018](#ref-robitzsch_item_2018)).
+
+In an incomplete design such as this one, two persons with the same sum
+score may have been rated by raters of different severity, and their
+estimated locations then differ. In a simulation study of selecting a
+fixed proportion of the persons, taking the raters into account improved
+the selection most when raters differed much in severity and each person
+was rated by few of them ([Koçak 2026](#ref-kocak_conditional_2026)).
+With a severity SD equal to the person SD and one eighth of the raters
+rating each person, accuracy was almost 7 percentage points higher than
+with a partial credit model that ignored the raters. In complete designs
+there was no difference. The simulated data had no halo effect and no
+inconsistent raters.
+
+[`person_parameters()`](https://pgmj.github.io/easyRaschBayes/dev/reference/person_parameters.md)
+gives the person locations as EAP estimates, which take the raters into
+account. It returns no WLE when a person has several ratings on the same
+criterion.
+
 ### Facet map
 
 [`plot_facet_map()`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_facet_map.md)
@@ -341,10 +496,10 @@ halo terms.
 plot_facet_map(fit_rsm_halo, facet_var = rater)
 ```
 
-![\*\*Figure 1.\*\* \*Persons, raters, criteria and the rating scale on
+![\*\*Figure 4.\*\* \*Persons, raters, criteria and the rating scale on
 one logit scale, model with halo term\*](figures/mfrm-facet-map-1.png)
 
-**Figure 1.** *Persons, raters, criteria and the rating scale on one
+**Figure 4.** *Persons, raters, criteria and the rating scale on one
 logit scale, model with halo term*
 
 The raters spread about as much as the criteria, just under one logit
@@ -359,7 +514,10 @@ each category is the most likely rating for an average rater.
 Each item x rater combination (a cell) is treated as an item, and the
 functions run as for an ordinary Rasch model, conditional on each
 person’s total score. A person rated by three raters has 12 cells, and
-the cells they were not rated in count as missing responses.
+the cells they were not rated in count as missing responses. Such
+combinations are also called virtual items, and the many-facet Rasch
+model is a partial credit model for them with restrictions on the item
+parameters ([Robitzsch and Steinfeld 2018](#ref-robitzsch_item_2018)).
 
 ### Infit by rater and by item
 
@@ -447,10 +605,10 @@ infit_cell_results$summary %>% filter(rater %in% c("R3", "R6"))
 infit_cell_results$plot
 ```
 
-![\*\*Figure 2.\*\* \*Infit for each item x rater
+![\*\*Figure 5.\*\* \*Infit for each item x rater
 combination\*](figures/mfrm-infit-cell-1.png)
 
-**Figure 2.** *Infit for each item x rater combination*
+**Figure 5.** *Infit for each item x rater combination*
 
 The pattern is consistent across criteria: all four `R6` cells underfit
 and all four `R3` cells overfit. A rater problem shows up across all of
@@ -508,10 +666,10 @@ plot_calibration(fit_rsm_halo, facet_var = rater, by = "facet",
 #> 7 of 1800 responses have Pareto k above 0.63, so their LOO predictions are unreliable. They are flagged in the pareto_k column of output = "data".
 ```
 
-![\*\*Figure 3.\*\* \*PAV-adjusted calibration by rater, LOO
+![\*\*Figure 6.\*\* \*PAV-adjusted calibration by rater, LOO
 predictions\*](figures/mfrm-calibration-rater-1.png)
 
-**Figure 3.** *PAV-adjusted calibration by rater, LOO predictions*
+**Figure 6.** *PAV-adjusted calibration by rater, LOO predictions*
 
 The curves of `R6` are flatter than the diagonal, above it at low and
 below it at high predictions. For the two lower events, about a quarter
@@ -531,6 +689,71 @@ estimate its own person’s location. `R6` then has the curves closest to
 the diagonal and the fewest points outside the band, and the other
 raters look miscalibrated. Use the default LOO predictions for this
 check.
+
+### Rater x criterion bias
+
+A rater can be severe on one criterion and lenient on another. The model
+has one severity per rater, so this is a rater x criterion interaction,
+also called bias ([Myford and Wolfe 2003](#ref-myford_detecting_2003)).
+[`interaction_statistic()`](https://pgmj.github.io/easyRaschBayes/dev/reference/interaction_statistic.md)
+estimates it for each cell, in logits, from the fitted model. Positive
+values mean lower ratings than expected, so the rater is more severe on
+that criterion than on the others.
+
+``` r
+
+bias <- interaction_statistic(fit_rsm_halo, facet_var = rater,
+                              ndraws_use = 500)
+#> `interaction_statistic()`: the model has a (1 | rater:id) term. The conditional method treats its effects as known in each draw, so the results describe fit after this dependence is accounted for.
+count(bias$summary, flag)
+#> # A tibble: 2 × 2
+#>   flag             n
+#>   <chr>        <int>
+#> 1 Inconclusive     4
+#> 2 Negligible      20
+bias$summary %>%
+  arrange(desc(abs(estimate))) %>%
+  select(cell, estimate, lower, upper, rope_percentage, flag, p_adj) %>%
+  head(5)
+#> # A tibble: 5 × 7
+#>   cell     estimate  lower upper rope_percentage flag         p_adj
+#>   <fct>       <dbl>  <dbl> <dbl>           <dbl> <chr>        <dbl>
+#> 1 crit4:R6   -0.325 -0.925 0.274           0.802 Inconclusive 0.876
+#> 2 crit3:R5    0.322 -0.255 0.899           0.824 Inconclusive 0.852
+#> 3 crit2:R3   -0.306 -0.870 0.259           0.848 Inconclusive 0.88 
+#> 4 crit2:R5   -0.295 -0.860 0.270           0.886 Inconclusive 0.916
+#> 5 crit2:R6    0.181 -0.393 0.754           0.968 Negligible   1
+```
+
+No cell is flagged as biased. In 20 of the 24 cells more than 95% of the
+draws are within the region of practical equivalence (ROPE) of -0.5 to
+0.5 logits, so any bias there is negligible. The other four are
+inconclusive. The largest estimate is about -0.3 logits (`crit4:R6`),
+and all intervals include zero. With 75 ratings per cell, the intervals
+of these four cells are about 1.2 logits wide, so a small bias cannot be
+ruled out.
+
+By default the intervals hold jointly for all 24 cells
+(`adjust = "simultaneous"`), which is why they are wide. In simulations
+with 6 or 12 raters, 4 items and 200 or 400 persons, 6% to 13% of the
+tables then had at least one false flag, and 54% to 100% of the cells
+with a bias of 1 logit were flagged ([simulation
+study](https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-interaction.html)).
+A halo in the ratings, the topic of the next section, changed these
+percentages little.
+
+With `interaction = "group"` and a `group_var`, the function instead
+estimates whether raters are more severe toward one of two groups of
+persons. That refits the model and requires that persons are rated by
+more than one rater. How well such bias is detected depends on the
+rating design ([Wind and Ge 2021](#ref-wind_detecting_2021)), and the
+output gives the number of persons each rater shares with other raters.
+If the ratings have a halo (next section), use the model with the halo
+term. Without it, more raters are flagged by mistake. With few persons
+per rater the power is low: in simulations with 33 persons per rater,
+15% to 18% of the raters with a differential severity of 1 logit were
+flagged. The example data have no person groups, so this is not shown
+here.
 
 ## Halo: dependence between ratings by the same rater
 
@@ -601,10 +824,10 @@ q3_rsm %>%
   .$plot
 ```
 
-![\*\*Figure 4.\*\* \*Q3 for the 36 same-rater pairs, model without halo
+![\*\*Figure 7.\*\* \*Q3 for the 36 same-rater pairs, model without halo
 term\*](figures/mfrm-q3-plot-1.png)
 
-**Figure 4.** *Q3 for the 36 same-rater pairs, model without halo term*
+**Figure 7.** *Q3 for the 36 same-rater pairs, model without halo term*
 
 Most observed values (points) lie to the right of the centre of their
 replicated distributions, which is the overall shift seen in the means.
@@ -634,10 +857,10 @@ pca_rsm$eigenvalue
 pca_rsm$plot
 ```
 
-![\*\*Figure 5.\*\* \*Loadings on the first residual contrast, model
+![\*\*Figure 8.\*\* \*Loadings on the first residual contrast, model
 without halo term\*](figures/mfrm-pca-1.png)
 
-**Figure 5.** *Loadings on the first residual contrast, model without
+**Figure 8.** *Loadings on the first residual contrast, model without
 halo term*
 
 ``` r
@@ -727,10 +950,10 @@ per rater, for an average criterion:
 plot_facet_map(fit_rsm_scales, facet_var = rater)
 ```
 
-![\*\*Figure 6.\*\* \*Facet map with rater-specific rating
+![\*\*Figure 9.\*\* \*Facet map with rater-specific rating
 scales\*](figures/mfrm-scales-map-1.png)
 
-**Figure 6.** *Facet map with rater-specific rating scales*
+**Figure 9.** *Facet map with rater-specific rating scales*
 
 The first and third thresholds of `R3` are about 4.7 logits apart,
 against 2.3 to 2.9 logits for the other raters. Widely spaced thresholds
@@ -850,21 +1073,25 @@ tibble(
 #> 6 R6      0.4     0.3   0.12  0.5
 ```
 
-The diagnostics found each of them: `R6` through infit, item-restscore
-and the calibration plot, `R3` through overfit, its threshold spacing
-and the calibration plot, the halo through Q3 for same-rater pairs, the
-residual PCA and the model comparison. The true severities are inside
-their intervals from the halo model. The largest gap is for `R6`, the
-inconsistent rater (0.30 against 0.40).
+No rater x criterion bias was built in, and none was flagged. The
+diagnostics found each of the departures: `R6` through infit,
+item-restscore and the calibration plot, `R3` through overfit, its
+threshold spacing and the calibration plot, the halo through Q3 for
+same-rater pairs, the residual PCA and the model comparison. The true
+severities are inside their intervals from the halo model. The largest
+gap is for `R6`, the inconsistent rater (0.30 against 0.40).
 
 ## How well the checks work
 
 The statistics were checked in a simulation with the model true, with
 dichotomous and rating scale models, 300 and 600 persons, 5 items and 8
 raters, each person rated by two raters (10 of 40 cells), and 200
-replications per condition. The script is `dev/null_mfrm_calibration.R`
-in the package’s GitHub repository. Under a true model, a two-sided
-p-value below .05 should occur for 5% of the cells.
+replications per condition. This and the other simulations in this
+section are reported in full in the [book chapter on fit statistics in
+many-facet Rasch
+models](https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-fit.html).
+Under a true model, a two-sided p-value below .05 should occur for 5% of
+the cells.
 
 - Item-restscore was calibrated, with 4% to 5% of cells flagged at .05,
   with or without a halo term in the model.
@@ -873,8 +1100,9 @@ p-value below .05 should occur for 5% of the cells.
   infit therefore misses some misfit.
 - Q3 flagged 4% to 5% of pairs without a halo term, and 3% to 4% with
   one.
-- The adjusted p-values (`p_adj`, `q3_p_adj`) kept the probability of
-  any false flag in a dataset at or below about .05.
+- With the adjusted p-values, the probability of any false flag in a
+  dataset was at most 5.5% for `p_adj`. For `q3_p_adj` it was 5% to 8%
+  without a halo term, and 2% to 5% with one.
 - With a halo in the data but not in the model, the mean Q3 of
   same-rater pairs was clearly above the replicated value, but
   `q3_p_adj` flagged single pairs in only 4% to 64% of datasets,
@@ -909,9 +1137,7 @@ adjusted over the raters as for `p_adj`. This per-rater test is not in
 the package. Averaging `q3_diff` over each rater’s same-rater pairs in
 the
 [`q3_post()`](https://pgmj.github.io/easyRaschBayes/dev/reference/q3_post.md)
-summary gives the same view without the p-value. The scripts are
-`dev/halo_test_quick.R` and `dev/halo_followup.R` in the GitHub
-repository.
+summary gives the same view without the p-value.
 
 The table shows the percentage of datasets in which a rater was flagged
 (`p_adj` \< .05), for the rating scale model with common thresholds and,
@@ -935,18 +1161,40 @@ So the checks point to different rater effects:
   predicts in the same direction.
 - Infit below 1 (overfit) points to central tendency. With
   `thres(gr = rater)` the rater’s first and third thresholds were 4.2
-  logits apart against 2.2 to 2.4 for the other raters (generating
-  values 4.3 and 2.4), and the flags went away.
-- Positive same-rater Q3 without an infit flag points to a halo, or to a
-  rater who shares persons with an inconsistent rater. If one of those
-  other raters underfits, the second reading is the more likely one.
+  logits apart (generating value 4.3), and the flags went away. The
+  thresholds of the other raters were 2.1 to 2.3 logits apart, and those
+  of the inconsistent rater 1.7 (generating value 2.4 for both). A
+  narrow spread can therefore also come from inconsistent ratings. Wind
+  and Jones ([2019](#ref-wind_effects_2019)) also found low infit for
+  raters with central tendency in three incomplete designs, while severe
+  and lenient raters had infit close to that of the other raters.
+- Positive same-rater Q3 without an infit flag has three possible
+  readings: the rater has a halo, shares persons with a halo rater, or
+  shares persons with an inconsistent rater. If one of the raters
+  sharing persons with the flagged rater underfits, the third reading is
+  likely. Otherwise the rater with the largest `q3_diff` is the most
+  likely halo rater. Of the raters flagged by Q3 only in the halo data,
+  29% (33%) had no halo themselves.
 - A halo in a single rater was flagged in about half of the datasets
   with 300 persons and four categories, and rarely with dichotomous
   ratings. No Q3 flag therefore does not rule out a halo.
 
-These results come from one rating design. In the example data every
-pair of raters shares persons, so the effect of an inconsistent rater on
-the other raters’ Q3 may be spread over all of them.
+The infit results also hold with a halo term in the model. A third
+simulation added a halo with SD 0.6 logits for all eight raters, and
+`(1 | rater:id)` to the model. Infit then flagged the inconsistent rater
+in 100% (74%) of datasets, and the rater with central tendency in 96%.
+Myford and Wolfe ([2004](#ref-myford_detecting_2004)) describe how both
+central tendency and halo can give infit above or below 1, depending on
+how much the criteria differ in difficulty. In the simulations above,
+the criteria were between -0.8 and 0.8 logits. With criteria between -2
+and 2 logits, infit flagged the rater with central tendency in only 40%
+of datasets. When the criteria differ much in difficulty, a rater
+without an infit flag can therefore still have central tendency.
+
+These results come from one rating design and one size of each rater
+effect. In the example data every pair of raters shares persons, so the
+effect of an inconsistent rater on the other raters’ Q3 may be spread
+over all of them.
 
 ## References
 
@@ -954,9 +1202,19 @@ Andrich, David. 1978. “A Rating Formulation for Ordered Response
 Categories.” *Psychometrika* 43 (4): 561–73.
 <https://doi.org/10.1007/BF02293814>.
 
+Casabianca, Jodi M., John R. Donoghue, Hyo Jeong Shin, Szu-Fu Chao, and
+Ikkyu Choi. 2023. “Using Linkage Sets to Improve Connectedness in Rater
+Response Model Estimation.” *Journal of Educational Measurement* 60 (3):
+428–54. <https://doi.org/10.1111/jedm.12360>.
+
 Eckes, Thomas. 2015. *Introduction to Many-Facet Rasch Measurement:
 Analyzing and Evaluating Rater-Mediated Assessments*. 2nd ed. Peter
 Lang.
+
+Koçak, Aslı Ece. 2026. “The Conditional Value of Correcting for Rater
+Effects: Design Density, Norm-Referenced Classification, and Rater
+Diagnosis.” *Applied Measurement in Education*, ahead of print.
+<https://doi.org/10.1080/08957347.2026.2777221>.
 
 Linacre, John Michael. 1989. *Many-Facet Rasch Measurement*. MESA Press.
 
@@ -974,6 +1232,10 @@ Myford, Carol M., and Edward W. Wolfe. 2004. “Detecting and Measuring
 Rater Effects Using Many-Facet Rasch Measurement: Part II.” *Journal of
 Applied Measurement* 5 (2): 189–227.
 
+Robitzsch, Alexander, and Jan Steinfeld. 2018. “Item Response Models for
+Human Ratings: Overview, Estimation Methods, and Implementation in R.”
+*Psychological Test and Assessment Modeling* 60 (1): 101–39.
+
 Säilynoja, Teemu, Andrew R. Johnson, Osvaldo A. Martin, and Aki Vehtari.
 2025. *Recommendations for Visual Predictive Checks in Bayesian
 Workflow*. arXiv. <https://doi.org/10.48550/arXiv.2503.01509>.
@@ -981,3 +1243,13 @@ Workflow*. arXiv. <https://doi.org/10.48550/arXiv.2503.01509>.
 Wang, Wen-Chung, and Mark Wilson. 2005. “Exploring Local Item Dependence
 Using a Random-Effects Facet Model.” *Applied Psychological Measurement*
 29 (4): 296–318. <https://doi.org/10.1177/0146621605276281>.
+
+Wind, Stefanie A., and Yuan Ge. 2021. “Detecting Rater Biases in Sparse
+Rater-Mediated Assessment Networks.” *Educational and Psychological
+Measurement* 81 (5): 996–1022.
+<https://doi.org/10.1177/0013164420988108>.
+
+Wind, Stefanie A., and Eli Jones. 2019. “The Effects of Incomplete
+Rating Designs in Combination with Rater Effects.” *Journal of
+Educational Measurement* 56 (1): 76–100.
+<https://doi.org/10.1111/jedm.12201>.

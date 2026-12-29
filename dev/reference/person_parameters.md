@@ -87,9 +87,10 @@ A list with the following elements:
   0), `eap` (posterior mean of person random effect), `eap_se`
   (posterior SD), `wle` (Warm's weighted likelihood estimate), and
   `wle_se` (asymptotic SE of the WLE). `wle` and `wle_se` are `NA` for
-  models other than `bernoulli` and `acat` with the logit link. Rows are
-  ordered to match the original person order in the model data (i.e.,
-  the order of first appearance of each person ID).
+  models other than `bernoulli` and `acat` with the logit link, and when
+  persons have several responses to the same item (see Details). Rows
+  are ordered to match the original person order in the model data
+  (i.e., the order of first appearance of each person ID).
 
 - score_table:
 
@@ -98,7 +99,8 @@ A list with the following elements:
   to the number of such persons, their mean EAP and mean EAP SE, and the
   WLE and WLE SE for that score on the complete item set. `NULL` for
   models other than `bernoulli` and `acat` with the logit link and equal
-  discrimination.
+  discrimination, and when persons have several responses to the same
+  item.
 
 - draws_matrix:
 
@@ -142,6 +144,17 @@ can then have different EAP estimates, so no table can convert sum
 scores to locations. The EAP estimates come from the fitted model and
 are returned for all of these models.
 
+The WLE is also `NA`, and `score_table` `NULL`, when a person has more
+than one response to the same item, as in many-facet models where
+several raters rate each person. The sum score is then a sum over
+raters, and its WLE would depend on which raters rated the person. Use
+the EAP estimates, which take the rater effects in the model into
+account. When each person was rated by a single rater, the WLE is
+returned, but it ignores the severity of that rater, so use the EAP
+estimates here too. In models with a person x rater (halo) term the sum
+score is not sufficient, and only the EAP can be used (Robitzsch &
+Steinfeld, 2018).
+
 When `center = TRUE` (the default), item difficulty parameters are
 shifted so their mean is zero, and EAP person parameters are shifted by
 the same constant. WLE is computed from the centered item parameters.
@@ -164,6 +177,10 @@ and Stan. *Journal of Statistical Software*, *100*, 1–54.
 
 Christensen, K. B., Kreiner, S. & Mesbah, M. (Eds.) (2013). *Rasch
 Models in Health*. Iste and Wiley, pp. 63–70.
+
+Robitzsch, A. & Steinfeld, J. (2018). Item response models for human
+ratings: Overview, estimation methods, and implementation in R.
+*Psychological Test and Assessment Modeling*, *60*(1), 101–139.
 
 ## See also
 

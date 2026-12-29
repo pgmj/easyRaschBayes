@@ -135,9 +135,10 @@ call, not other fit statistics computed on the same data.
 Each pair is compared with its own mean replicated Q3 rather than with
 the mean over all pairs. Given the total score, expected Q3 differs
 between pairs, and is highest for pairs of the easiest and hardest
-items. In simulations, a reference at the mean over all pairs made such
-a pair the most deviant one in 11% to 13% of datasets without local
-dependence, against about 2% if every pair were equally likely.
+items. In simulations without local dependence, a reference at the mean
+over all pairs made one such pair the most deviant in 6% to 10% of
+datasets with 300 persons and 14% to 20% with 1000 persons, against 2%
+to 4% if every pair were equally likely.
 
 ## References
 

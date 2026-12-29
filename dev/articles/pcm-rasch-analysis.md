@@ -466,8 +466,9 @@ The ppp flags misfit less often than its nominal level, because the item
 parameters are estimated from the same data. In simulations under a
 fitting model it rarely came close to 0 or 1, so misfit can go
 undetected. We therefore also use the item-restscore association below,
-whose ppp was close to uniform in the same simulations. The ppp is not a
-measure of the size of misfit.
+whose ppp was close to uniform in the same simulations ([simulation
+study](https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html)).
+The ppp is not a measure of the size of misfit.
 
 Three items underfit: `q9` (thoughts of self-harm, infit about 1.33),
 `q8` (moving slowly or restless, 1.27) and `q3` (sleep, 1.24), all with
@@ -749,7 +750,8 @@ miscalibrated (curves steeper than the diagonal), while an item with low
 discrimination looked best. With LOO the curves of correct models were
 close to the diagonal. See
 [`?plot_calibration`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_calibration.md)
-for the numbers.
+for the numbers, and the [simulation
+study](https://pgmj.github.io/rasch_book/chapters/bayes-pav-calibration.html).
 
 ``` r
 
@@ -886,7 +888,10 @@ in more than 17% of the posterior draws, so the anchor point is not
 sharply determined.
 [`dif_reanchor()`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_reanchor.md)
 applies another anchor to the same posterior draws without refitting the
-model, here both items:
+model. How the choice of anchor affects the results is described in a
+[simulation
+study](https://pgmj.github.io/rasch_book/chapters/bayes-dif.html). Here
+both items are used:
 
 ``` r
 
@@ -1048,7 +1053,8 @@ evidence of DIF, for two reasons:
   of the items without DIF had an interval that excluded zero (see
   [`?dif_statistic`](https://pgmj.github.io/easyRaschBayes/dev/reference/dif_statistic.md)).
   When no item had DIF, this happened for at least one item in about one
-  dataset of five.
+  dataset of five ([simulation
+  study](https://pgmj.github.io/rasch_book/chapters/bayes-dif.html)).
 - **The anchor.** No item has the highest Gini criterion in more than
   14% of the posterior draws, so the anchor is uncertain. The DIF of
   `q7` is above the mean of all items, which makes the estimates of
@@ -1078,18 +1084,25 @@ DIF by age\*](figures/pcm-dif-age-residuals-1.png)
 **Figure 13.** *Item residuals by age, from the model with linear DIF by
 age*
 
-The band is pointwise and there are nine items, so some curves leave it
-also without DIF. Read the shape and size of a departure, not whether
-the band is crossed. In the same simulation, with no DIF in any item, at
-least one of the 8 curves left the band in about one dataset of five.
-When one item had DIF that rose and then fell, by 0.8 logits, the linear
-estimate found it in 2% of the datasets and the curve in 77% (see
+The band covers one item at a time: without DIF, the whole curve of an
+item stays inside its band in about 95% of datasets. With nine items,
+some curve can therefore leave its band without DIF. In the same
+simulation, with no DIF in any item, this happened for at least one of
+the 8 items in about one dataset of three. When one item had DIF that
+rose and then fell, by 0.8 logits, the linear estimate found it in 2% of
+the datasets and the curve in 82% (see
 [`?plot_residual_covariate`](https://pgmj.github.io/easyRaschBayes/dev/reference/plot_residual_covariate.md)).
+Read the shape and size of a departure, not only whether the band is
+crossed.
 
-Here only the curve of `q3` leaves the band, at the youngest ages and
-slightly around age 33. The largest departure is about 0.2 score points,
-at age 18. The curves of the other items stay inside the band, so the
-plot gives no clear sign that a linear change with age is insufficient.
+Here the curve of `q3` leaves the band between about 19 and 24 years,
+where the observed scores are higher than expected, and slightly around
+age 33, where they are lower. The curve rises again after that, so the
+DIF of `q3` may not be linear in age. The largest residual is about 0.2
+score points, at age 18. The curve of `q9` is at the edge of its band in
+the early 50s, and the other curves stay inside. One or two curves
+outside can occur without DIF, so this is weak evidence, and a reason to
+look at `q3` in other data.
 
 The same plot for `fit_pcm`, the model without DIF, shows where along
 the age range an item departs from the Rasch model.

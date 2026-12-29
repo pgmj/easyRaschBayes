@@ -21,7 +21,7 @@ item parameters."><meta name="robots" content="noindex"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9006</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -234,6 +234,10 @@ term is handled as described in <code><a href="infit_statistic.html">infit_stati
 <p>With missing responses, the total and rest-scores are sums over the
 items a person answered, scored from 0. The conditional distribution
 is computed for each person's set of answered items.</p>
+<p><strong>Calibration.</strong> In simulations under a fitting Rasch model, the
+p-values of the conditional method were close to uniform. The simulation
+study is reported at
+<a href="https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html" class="external-link">https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html</a>.</p>
 <p>Replication uses random numbers, so call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first for
 reproducible results.</p>
     </div>

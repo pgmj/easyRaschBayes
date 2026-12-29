@@ -84,7 +84,8 @@ plot_residual_covariate(
 
 - prob:
 
-  Numeric in \\(0, 1)\\. Width of the band. Default is 0.95.
+  Numeric in \\(0, 1)\\. Share of the simulated curves of an item that
+  lie entirely within its band. Default is 0.95.
 
 - B:
 
@@ -124,13 +125,28 @@ part of that range, it stops at the lowest and highest covariate value
 among the item's responses.
 
 The band shows where the curves fall for responses simulated from the
-model's predictions. It is pointwise and covers one item at a time, so
-with several items some curves leave it also without DIF. Read the shape
-and size of a departure, not whether the band is crossed. In a
-simulation with 400 persons and 8 items without DIF, the curves of the
-linear DIF model left the band somewhere for 3\\ item in 19\\ (range 0.8
-logits), the curve left the band in 77\\ plot was not studied for the
-model without DIF.
+model's predictions. The model has been fitted to the observed
+responses, so each item's residuals are already close to 0 on average,
+and with the linear DIF model for the same covariate they also have
+almost no linear trend. The simulated curves are corrected for this:
+what the model would have fitted to the simulated responses, the item's
+location and, for that DIF model, its linear change with the covariate,
+is removed from them.
+
+The band is simultaneous over the covariate: with `prob = 0.95`, 95% of
+an item's simulated curves lie within it at all covariate values. It
+covers one item at a time, so with several items the chance that some
+curve leaves its band without DIF is higher than 5%. Read the shape and
+size of a departure as well.
+
+In a simulation with 400 persons, 8 items with 4 categories and no DIF,
+the linear DIF model gave a curve outside the band for about 5% of the
+items, and for at least one item in about one dataset of three. When one
+item had DIF that rose and then fell along the covariate, by 0.8 logits,
+its curve left the band in 82% of the datasets. About 7% of the items
+without DIF then did so, and also when there was no DIF but the latent
+mean was not linear in the covariate. The simulation study is reported
+at <https://pgmj.github.io/rasch_book/chapters/bayes-dif.html>.
 
 A difference in the latent variable along the covariate is not DIF. The
 expected scores follow each person's responses to the other items, so

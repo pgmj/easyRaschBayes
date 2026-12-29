@@ -15,7 +15,7 @@ sum scores to both scales."><meta name="robots" content="noindex"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9006</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,7 +139,8 @@ scores, each scored from 0),
 likelihood estimate), and <code>wle_se</code> (asymptotic SE
 of the WLE). <code>wle</code> and <code>wle_se</code> are <code>NA</code> for
 models other than <code>bernoulli</code> and <code>acat</code> with the logit
-link. Rows are ordered to match the original person
+link, and when persons have several responses to the same item
+(see Details). Rows are ordered to match the original person
 order in the model data (i.e., the order of first appearance
 of each person ID).</p></dd>
 
@@ -149,7 +150,8 @@ sum score observed among persons who answered every item to
 the number of such persons, their mean EAP and mean EAP SE,
 and the WLE and WLE SE for that score on the complete item
 set. <code>NULL</code> for models other than <code>bernoulli</code> and
-<code>acat</code> with the logit link and equal discrimination.</p></dd>
+<code>acat</code> with the logit link and equal discrimination, and
+when persons have several responses to the same item.</p></dd>
 
 <dt>draws_matrix</dt>
 <dd><p>(Only if <code>draws = TRUE</code>) A numeric
@@ -193,6 +195,17 @@ same sum score can then have different EAP estimates, so no table can
 convert sum scores to locations.
 The EAP estimates come from the fitted model and are
 returned for all of these models.</p>
+<p>The WLE is also <code>NA</code>, and <code>score_table</code> <code>NULL</code>, when a
+person has more than one response to the same item, as in many-facet
+models where several raters rate each person. The sum score is then a
+sum over raters, and its WLE would depend on which raters rated the
+person. Use the EAP estimates, which take the rater effects in the
+model into account.
+When each person was rated by a single rater, the
+WLE is returned, but it ignores the severity of that rater, so use the
+EAP estimates here too. In models with a person x rater (halo) term the
+sum score is not sufficient, and only the EAP can be used (Robitzsch &amp;
+Steinfeld, 2018).</p>
 <p>When <code>center = TRUE</code> (the default), item difficulty
 parameters are shifted so their mean is zero, and EAP person
 parameters are shifted by the same constant. WLE is computed
@@ -214,6 +227,10 @@ with brms and Stan. <em>Journal of Statistical Software</em>,
 <em>100</em>, 1–54. <a href="https://doi.org/10.18637/jss.v100.i05" class="external-link">doi:10.18637/jss.v100.i05</a></p>
 <p>Christensen, K. B., Kreiner, S. &amp; Mesbah, M. (Eds.) (2013).
 <em>Rasch Models in Health</em>. Iste and Wiley, pp. 63–70.</p>
+<p>Robitzsch, A. &amp; Steinfeld, J. (2018). Item response models for human
+ratings: Overview, estimation methods, and implementation in R.
+<em>Psychological Test and Assessment Modeling</em>, <em>60</em>(1),
+101–139.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

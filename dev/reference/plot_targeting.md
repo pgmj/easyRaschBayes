@@ -240,7 +240,7 @@ thresholds. `"wle"` uses the WLEs of
 [`person_parameters`](https://pgmj.github.io/easyRaschBayes/dev/reference/person_parameters.md),
 which are finite at extreme scores and use the items each person
 answered. They require `bernoulli` or `acat` with the logit link and
-equal discrimination.
+equal discrimination, and at most one response per person and item.
 
 ## References
 

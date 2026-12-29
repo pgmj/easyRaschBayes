@@ -21,7 +21,7 @@ computed given each draw's person locations instead."><meta name="robots" conten
 
     <a class="navbar-brand me-2" href="../index.html">easyRaschBayes</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9006</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.4.0.9007</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -218,7 +218,8 @@ undetected. The shortfall is largest for the easiest and hardest
 dichotomous items, so misfit in an item far from the persons' locations
 is the most likely to be missed. It is suggested to also evaluate item fit with
 <code><a href="item_restscore_statistic.html">item_restscore_statistic</a></code>, whose p-values were close to
-uniform in the same simulations.</p>
+uniform in the same simulations. The simulation study is reported at
+<a href="https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html" class="external-link">https://pgmj.github.io/rasch_book/chapters/bayes-item-fit.html</a>.</p>
 <p>With either method, the posterior predictive p-value is not a measure
 of the size of misfit. For a fixed amount of misfit it moves toward 0
 or 1 as the sample size grows.</p>
@@ -257,8 +258,22 @@ may then be missed.</p>
 flagged an inconsistent rater as underfitting and a rater with central
 tendency as overfitting. It did not react to a halo, which shows in
 <code><a href="q3_statistic.html">q3_statistic</a></code> instead. With rater-specific thresholds
-(<code>thres(gr = rater)</code>), the central-tendency rater fitted. See
-<code><a href="../articles/mfrm-rasch-analysis.html">vignette("mfrm-rasch-analysis", package = "easyRaschBayes")</a></code>.</p>
+(<code>thres(gr = rater)</code>), the central-tendency rater fitted. Wind and
+Jones (2019) also found low infit for raters with central tendency in
+three incomplete rating designs, while severe and lenient raters had
+infit close to that of the other raters. Overfit
+does not always go with central tendency: both central tendency and halo
+can give infit above or below 1, depending on how much the items differ
+in difficulty (Myford &amp; Wolfe, 2004).</p>
+<p>In simulations with a halo term in the data and the model, rater infit
+still flagged the inconsistent rater, in 74% of datasets with dichotomous
+ratings and 100% with four categories. A rater with central tendency was
+flagged in 96% of datasets when the item locations were between -0.8 and
+0.8 logits, but in only 40% when they were between -2 and 2. No overfit
+does therefore not rule out central tendency. See
+<code><a href="../articles/mfrm-rasch-analysis.html">vignette("mfrm-rasch-analysis", package = "easyRaschBayes")</a></code>. The
+studies are reported in full at
+<a href="https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-fit.html" class="external-link">https://pgmj.github.io/rasch_book/chapters/bayes-mfrm-fit.html</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -271,10 +286,16 @@ Rasch model residuals. <em>Advances in Mathematics Research</em>, 12,
 trust them? <em>Journal of Statistical Distributions and
 Applications</em>, <em>7</em>(1).
 <a href="https://doi.org/10.1186/s40488-020-00108-7" class="external-link">doi:10.1186/s40488-020-00108-7</a></p>
+<p>Myford, C. M. &amp; Wolfe, E. W. (2004). Detecting and measuring rater
+effects using many-facet Rasch measurement: Part II. <em>Journal of
+Applied Measurement</em>, <em>5</em>(2), 189–227.</p>
 <p>Robins, J. M., van der Vaart, A. &amp; Ventura, V. (2000). Asymptotic
 distribution of P values in composite null models. <em>Journal of
 the American Statistical Association</em>, <em>95</em>(452), 1143–1156.
 <a href="https://doi.org/10.1080/01621459.2000.10474310" class="external-link">doi:10.1080/01621459.2000.10474310</a></p>
+<p>Wind, S. A. &amp; Jones, E. (2019). The effects of incomplete rating designs
+in combination with rater effects. <em>Journal of Educational
+Measurement</em>, <em>56</em>(1), 76–100. <a href="https://doi.org/10.1111/jedm.12201" class="external-link">doi:10.1111/jedm.12201</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
